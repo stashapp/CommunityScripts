@@ -1510,6 +1510,172 @@
 .visage-sprite-timeline-seg.visage-confidence-good      { background: var(--v-good); }
 .visage-sprite-timeline-seg.visage-confidence-uncertain { background: var(--v-uncertain); }
 
+/* ========================
+   SCENE TAGGER (Tags and Markers review)
+   ======================== */
+
+/* Tags | Markers switch in the modal header */
+.visage-tabs { display: inline-flex; padding: 3px; border: 1px solid var(--v-border); border-radius: 9px; background: var(--v-surface-2); }
+.visage-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 6px; background: none; color: var(--v-text-2); font: 600 var(--v-fs-sm) var(--v-sans); cursor: pointer; }
+.visage-tab[aria-selected="true"] { background: var(--v-surface); color: var(--v-text); box-shadow: 0 0 0 1px var(--v-border-hover); }
+.visage-tab-count { font-weight: 500; color: var(--v-text-3); font-variant-numeric: tabular-nums; }
+.visage-tab:focus-visible, .visage-chip:focus-visible, .visage-kbd-btn:focus-visible { outline: 2px solid var(--v-accent); outline-offset: 2px; }
+.visage-mode-pill { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--v-border); color: var(--v-text-2); font: 500 var(--v-fs-xs) var(--v-sans); }
+.visage-mode-pill.visage-mode-deep { color: var(--v-accent); border-color: color-mix(in srgb, var(--v-accent) 40%, transparent); }
+.visage-header-tools { display: flex; align-items: center; gap: 8px; }
+
+/* Same strip as the stash-box banner, in the accent color, for a note that is not a problem. */
+
+/* Tag review: grouped pick list */
+.visage-tag-group { margin-bottom: 1.25rem; }
+.visage-tag-group-head { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.6rem; }
+.visage-tag-group-head h3 { margin: 0; color: var(--v-text); font: 600 var(--v-fs-md) var(--v-sans); }
+.visage-tag-group-head span { color: var(--v-text-3); font: 400 var(--v-fs-xs) var(--v-sans); }
+.visage-tag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 0.75rem; }
+.visage-tag-evidence { position: relative; aspect-ratio: 16 / 9; background: var(--v-surface-3); }
+.visage-tag-time { position: absolute; left: 6px; bottom: 6px; z-index: 3; padding: 2px 7px; border: 0; border-radius: 999px; background: rgba(0,0,0,0.62); color: #fff; font: 600 var(--v-fs-xs) var(--v-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.visage-tag-time:hover { background: var(--v-accent); }
+.visage-tag-card .visage-sprite-performer-link { font-size: var(--v-fs-md); }
+.visage-tag-card .visage-sprite-info { gap: 0.45rem; }
+/* Mapping line: where the model label lands in Stash */
+.visage-tag-map { display: flex; align-items: center; gap: 5px; min-width: 0; color: var(--v-text-2); font: 400 var(--v-fs-xs) var(--v-sans); }
+.visage-tag-map b { font-weight: 600; color: var(--v-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visage-tag-map.visage-tag-map-none { color: var(--v-warn); }
+.visage-tag-map.visage-tag-map-none b { color: var(--v-warn); }
+.visage-tag-map-btn { margin-left: auto; flex-shrink: 0; padding: 1px 7px; border: 1px solid var(--v-border); border-radius: 5px; background: none; color: var(--v-text-2); font: 500 var(--v-fs-xs) var(--v-sans); cursor: pointer; }
+.visage-tag-map-btn:hover { color: var(--v-text); border-color: var(--v-border-active); }
+.visage-kbd-hints { display: flex; gap: 0.9rem; flex-wrap: wrap; color: var(--v-text-3); font: 400 var(--v-fs-xs) var(--v-sans); }
+.visage-kbd-hints kbd { padding: 1px 5px; border: 1px solid var(--v-border-hover); border-radius: 4px; color: var(--v-text-2); font: 600 10px var(--v-sans); }
+
+/* Marker timeline: one row per label, one segment per marker */
+.visage-mk-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; color: var(--v-text-2); font: 400 var(--v-fs-xs) var(--v-sans); }
+.visage-kbd-btn { padding: 4px 10px; border: 1px solid var(--v-border); border-radius: 999px; background: none; color: var(--v-text-2); font: 500 var(--v-fs-xs) var(--v-sans); cursor: pointer; }
+.visage-kbd-btn:hover, .visage-kbd-btn[aria-pressed="true"] { color: var(--v-text); border-color: var(--v-border-active); }
+.visage-mk-legend { display: flex; align-items: center; gap: 0.9rem; margin-left: auto; }
+.visage-mk-legend i { display: inline-block; width: 22px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
+.visage-mk { --mk-label: 190px; position: relative; border: 1px solid var(--v-border); border-radius: var(--v-r); background: var(--v-surface-2); overflow: hidden; }
+.visage-mk-axis, .visage-mk-row { display: grid; grid-template-columns: var(--mk-label) 1fr; align-items: center; }
+.visage-mk-axis { height: 26px; border-bottom: 1px solid var(--v-border); color: var(--v-text-3); font: 500 10px var(--v-sans); font-variant-numeric: tabular-nums; }
+.visage-mk-axis-lane { position: relative; height: 100%; cursor: pointer; }
+.visage-mk-tick { position: absolute; bottom: 0; width: 1px; height: 5px; background: var(--v-border-hover); }
+.visage-mk-tick.visage-mk-tick-major { height: 9px; }
+.visage-mk-tick-label { position: absolute; top: 4px; transform: translateX(-50%); }
+.visage-mk-group { padding: 6px 12px 2px; color: var(--v-text-3); font: 600 10px var(--v-sans); letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid var(--v-border); }
+.visage-mk-group:first-of-type { border-top: 0; }
+.visage-mk-row { height: 26px; }
+.visage-mk-row:hover { background: color-mix(in srgb, var(--v-accent) 4%, transparent); }
+.visage-mk-label { display: flex; align-items: center; gap: 8px; min-width: 0; height: 100%; padding: 0 10px 0 12px; border: 0; background: none; color: var(--v-text); font: 500 var(--v-fs-sm) var(--v-sans); text-align: left; cursor: pointer; }
+.visage-mk-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visage-mk-label small { margin-left: auto; color: var(--v-warn); font: 500 10px var(--v-sans); flex-shrink: 0; }
+.visage-mk-box { flex-shrink: 0; width: 14px; height: 14px; border: 1.5px solid var(--v-border-hover); border-radius: 4px; }
+.visage-mk-box[data-s="all"] { border-color: var(--v-excellent); background: var(--v-excellent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.3 5 8.7l4.5-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat; }
+.visage-mk-box[data-s="some"] { border-color: var(--v-excellent); background: linear-gradient(var(--v-excellent), var(--v-excellent)) center / 8px 2px no-repeat; }
+.visage-mk-lane { position: relative; height: 100%; border-left: 1px solid var(--v-border); background-image: linear-gradient(90deg, var(--v-border) 1px, transparent 1px); background-size: calc(100% * var(--mk-step) / var(--mk-dur)) 100%; }
+.visage-mk-seg { position: absolute; top: 6px; height: 14px; min-width: 7px; padding: 0; border: 1.5px solid var(--visage-tier); border-radius: 4px; background: color-mix(in srgb, var(--visage-tier) 14%, transparent); cursor: pointer; transition: transform var(--v-dur-fast) ease; }
+.visage-mk-seg:hover { transform: scaleY(1.25); }
+.visage-mk-seg.visage-mk-selected { background: var(--visage-tier); }
+.visage-mk-seg.visage-mk-short { border-style: dashed; }
+/* Already a Stash marker with this tag at this time: shown, never written again. */
+.visage-mk-seg.visage-mk-exists { border-color: var(--v-text-3); background: repeating-linear-gradient(135deg, var(--v-text-3) 0 2px, transparent 2px 6px); cursor: default; }
+.visage-mk-seg.visage-mk-focused { outline: 2px solid var(--v-accent); outline-offset: 2px; z-index: 2; }
+.visage-mk-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--v-danger); pointer-events: none; z-index: 3; }
+.visage-mk-playhead::before { content: ''; position: absolute; top: 0; left: -4px; border: 5px solid transparent; border-top-color: var(--v-danger); }
+/* Scrub preview: the scored frame at the pointer. Outside .visage-mk, which clips its content. */
+.visage-scrub { position: relative; }
+.visage-scrub .visage-mk-axis-lane { cursor: ew-resize; touch-action: none; }
+.visage-scrub-line { position: absolute; top: 1px; bottom: 1px; width: 1px; background: var(--v-text-2); pointer-events: none; z-index: 3; }
+.visage-scrub-pop { position: absolute; z-index: 5; padding: 4px; border: 1px solid var(--v-border-hover); border-radius: var(--v-r-sm); background: var(--v-surface); box-shadow: 0 8px 24px rgba(0,0,0,0.4); pointer-events: none; }
+.visage-scrub-frame { position: relative; width: 100%; overflow: hidden; border-radius: 3px; background: var(--v-surface-3); }
+.visage-scrub-cap { display: flex; justify-content: space-between; gap: 8px; padding: 4px 3px 0; color: var(--v-text-2); font: 400 var(--v-fs-xs)/16px var(--v-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.visage-scrub-cap b { color: var(--v-text); font-weight: 600; }
+.visage-mk-fold { display: block; width: 100%; padding: 8px 12px; border: 0; border-top: 1px solid var(--v-border); background: none; color: var(--v-accent); font: 500 var(--v-fs-xs) var(--v-sans); text-align: left; cursor: pointer; }
+.visage-mk-inspector { display: grid; grid-template-columns: 128px 1fr auto; gap: 1rem; align-items: center; margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--v-border); border-radius: var(--v-r); background: var(--v-surface-2); }
+.visage-mk-inspector .visage-tag-evidence { border-radius: var(--v-r-sm); overflow: hidden; }
+.visage-mk-inspector h4 { margin: 0 0 3px; color: var(--v-text); font: 600 var(--v-fs-lg) var(--v-sans); }
+.visage-mk-inspector p { margin: 2px 0 0; color: var(--v-text-2); font: 400 var(--v-fs-sm) var(--v-sans); font-variant-numeric: tabular-nums; }
+
+/* Cast block of the Tags tab: headcount and gender mix as a time strip, on the marker timeline parts. */
+.visage-cast {
+  --cast-solo: color-mix(in srgb, var(--v-accent) 34%, var(--v-surface-3)); --cast-solo-t: #fff;
+  --cast-two: color-mix(in srgb, var(--v-accent) 54%, var(--v-surface-3)); --cast-two-t: #fff;
+  --cast-three: color-mix(in srgb, var(--v-accent) 74%, var(--v-surface-3)); --cast-three-t: #fff;
+  --cast-four: color-mix(in srgb, var(--v-accent) 88%, white); --cast-four-t: #08101f;
+  --cast-group: color-mix(in srgb, var(--v-accent) 62%, white); --cast-group-t: #08101f;
+  --cast-women-only: #b983f5; --cast-women-only-t: #140a24;
+  --cast-more-women: color-mix(in srgb, #b983f5 55%, #68728a); --cast-more-women-t: #140a24;
+  --cast-even: #68728a; --cast-even-t: #fff;
+  --cast-more-men: color-mix(in srgb, #35b5c9 55%, #68728a); --cast-more-men-t: #04181c;
+  --cast-men-only: #35b5c9; --cast-men-only-t: #04181c;
+}
+.visage-cast-sw { flex-shrink: 0; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.visage-cast-focused { outline: 2px solid var(--v-accent); outline-offset: 2px; }
+.visage-cast [data-label]:focus { outline: none; }
+.visage-cast-on { flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.09); color: var(--v-text-2); font: 600 10px/14px var(--v-sans); }
+.visage-cast-unsure { flex-shrink: 0; padding: 0 7px; border: 1px dashed var(--v-border-hover); border-radius: 999px; color: var(--v-text-2); font: 600 10px/15px var(--v-sans); white-space: nowrap; }
+.visage-cast .visage-tag-map { flex-shrink: 0; }
+.visage-cast .visage-tag-map-btn { margin-left: 3px; }
+/* Pick chip: one model label, its state and where it lands in Stash. */
+.visage-cast-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px 6px 9px; border: 1.5px solid var(--v-border); border-radius: 10px; background: var(--v-surface); color: var(--v-text); font: 500 var(--v-fs-sm) var(--v-sans); cursor: pointer; white-space: nowrap; box-sizing: border-box; max-width: 100%; }
+.visage-cast-chip:hover { border-color: var(--v-border-hover); }
+.visage-cast-chip b { font-weight: 600; }
+.visage-cast-chip.visage-cast-picked { border-color: var(--v-excellent); box-shadow: 0 0 0 1px var(--v-excellent); background: color-mix(in srgb, var(--v-excellent) 10%, var(--v-surface)); }
+.visage-cast-chip.visage-cast-existing { cursor: default; }
+.visage-cast-chip.visage-cast-existing > b, .visage-cast-chip.visage-cast-existing > .visage-cast-sw, .visage-cast-chip.visage-cast-existing > .visage-chip-pct, .visage-cast-chip.visage-cast-existing > .visage-mk-box { opacity: 0.5; }
+.visage-chip-pct { color: var(--v-text-2); font-variant-numeric: tabular-nums; }
+.visage-cast-meta { color: var(--v-text-2); font: 400 var(--v-fs-xs) var(--v-sans); font-variant-numeric: tabular-nums; }
+.visage-cast-strip { --mk-label: 68px; }
+.visage-cast-strip .visage-mk-row { height: 36px; }
+.visage-cast-lane-name { padding-left: 14px; color: var(--v-text-2); font: 600 10px var(--v-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+/* Hatched lane = frames with no label, or frames of a label with no run. */
+.visage-cast-strip .visage-mk-lane { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--v-border) 4px 5px); }
+.visage-cast-strip .visage-mk-row + .visage-mk-row .visage-mk-lane { border-top: 1px solid var(--v-border); }
+.visage-cast-seg { position: absolute; top: 5px; height: 26px; min-width: 6px; box-sizing: border-box; padding: 0 8px; border: 0; border-radius: 5px; background: var(--c); color: var(--ct); font: 600 var(--v-fs-xs) var(--v-sans); text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--v-surface-2); }
+.visage-cast-seg.visage-cast-narrow { padding: 0; }
+.visage-cast-seg.visage-cast-low { background: repeating-linear-gradient(90deg, var(--c) 0 6px, color-mix(in srgb, var(--c) 55%, transparent) 6px 9px); }
+.visage-cast-seg.visage-cast-picked { box-shadow: inset 0 0 0 2px var(--v-excellent), 0 0 0 1px var(--v-surface-2); }
+.visage-cast-seg:hover { filter: brightness(1.15); }
+/* A label that fired on single frames only: the one time the result has is its best frame. */
+.visage-cast-dot { position: absolute; top: 12px; width: 10px; height: 10px; margin-left: -5px; padding: 0; border: 1.5px dashed var(--c); border-radius: 2px; background: none; transform: rotate(45deg); cursor: pointer; }
+.visage-cast-dot.visage-cast-picked { border-style: solid; background: var(--c); }
+.visage-cast-legend { display: grid; grid-template-columns: var(--mk-label) 1fr; row-gap: 8px; align-items: center; padding: 12px 12px 12px 0; border-top: 1px solid var(--v-border); }
+.visage-cast-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) { .visage-cast-strip { --mk-label: 52px; } .visage-cast-lane-name { padding-left: 8px; } .visage-cast-chip { flex-wrap: wrap; white-space: normal; } .visage-cast .visage-tag-map { flex-shrink: 1; flex-wrap: wrap; } }
+
+/* Dock: the modal steps aside so the Stash player is visible, picks are kept. */
+.visage-dock { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1050; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border: 1px solid var(--v-border-hover); border-radius: var(--v-r); background: var(--v-surface); color: var(--v-text); font: 500 var(--v-fs-md) var(--v-sans); box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+
+/* Map dialog and mapping table */
+.visage-map-dialog { width: min(420px, 92vw); max-width: 420px; }
+.visage-map-dialog .visage-sprite-body { padding: 1rem 1.25rem; }
+.visage-map-input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--v-border-hover); border-radius: var(--v-r-sm); background: var(--v-surface-2); color: var(--v-text); font: 400 var(--v-fs-md) var(--v-sans); }
+.visage-map-list { display: flex; flex-direction: column; gap: 2px; max-height: 220px; margin-top: 8px; overflow-y: auto; }
+.visage-map-opt { padding: 7px 10px; border: 0; border-radius: 6px; background: none; color: var(--v-text); font: 400 var(--v-fs-md) var(--v-sans); text-align: left; cursor: pointer; }
+.visage-map-opt:hover, .visage-map-opt:focus-visible { background: var(--v-accent-glow); outline: none; }
+.visage-map-opt.visage-map-create { color: var(--v-accent); font-weight: 600; }
+.visage-map-opt.visage-map-ignore { color: var(--v-text-2); }
+.visage-map-note { margin: 10px 0 0; color: var(--v-text-3); font: 400 var(--v-fs-xs) / 1.45 var(--v-sans); }
+.visage-map-table { width: 100%; border-collapse: collapse; font: 400 var(--v-fs-md) var(--v-sans); color: var(--v-text); }
+.visage-map-table td, .visage-map-table th { padding: 7px 8px; border-bottom: 1px solid var(--v-border); text-align: left; }
+.visage-map-table th { color: var(--v-text-3); font: 600 10px var(--v-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* Sprite tile crop: the tile of the scene's sprite sheet. Size and position are inline (utils/tagger.ts tileStyle). */
+.visage-tag-tile { position: absolute; inset: 0; background-repeat: no-repeat; background-color: var(--v-surface-3); }
+.visage-tag-evidence { overflow: hidden; }
+
+/* Footer button that cannot run now (Deep tag on a server without deep scan). It stays clickable to show why. */
+
+/* Map dialog and hidden labels sit on top of the tagger modal. */
+.visage-map-backdrop { z-index: 1060; }
+.visage-hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; color: var(--v-text); font: 400 var(--v-fs-md) var(--v-sans); }
+.visage-theme-light .visage-sprite-timeline { background: rgba(0, 0, 0, 0.06); }
+.visage-mk-label:disabled { cursor: default; opacity: 0.6; }
+
+@media (max-width: 760px) {
+  .visage-mk { --mk-label: 120px; }
+  .visage-mk-inspector { grid-template-columns: 1fr; }
+  .visage-kbd-hints, .visage-mk-legend { display: none; }
+}
+
 
 
 /* Click hint */
@@ -2847,3 +3013,18 @@
   .visage-batch-shot { display: none; }
   .visage-batch-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* Tag review: tags that share their best frame. One card: the image once, a one line pick row per tag. */
+.visage-tag-stack { display: flex; flex-direction: column; background: var(--v-surface-2); border: 1.5px solid var(--v-border); border-radius: var(--v-r); overflow: hidden; }
+.visage-tag-row { display: flex; align-items: center; gap: 0.5rem; height: 30px; padding: 0 0.3rem 0 0.6rem; border-top: 1px solid var(--v-border); box-shadow: inset 3px 0 0 transparent; cursor: pointer; }
+.visage-tag-row:hover { background: rgba(255, 255, 255, 0.03); }
+.visage-tag-row.visage-tag-row-picked { box-shadow: inset 3px 0 0 var(--v-excellent); }
+.visage-tag-row:focus { outline: none; }
+.visage-tag-row.visage-tag-row-focused { outline: 2px solid var(--v-accent); outline-offset: -2px; }
+.visage-tag-row.visage-tag-row-existing { opacity: 0.45; cursor: default; }
+.visage-tag-row-pct { flex-shrink: 0; width: 3ch; color: var(--visage-tier); font: 700 var(--v-fs-xs) var(--v-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.visage-tag-row-label { flex: 1; min-width: 0; color: var(--v-text); font: 600 var(--v-fs-sm) var(--v-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visage-tag-row-unmapped .visage-tag-row-label { color: var(--v-warn); }
+.visage-tag-row-map { flex-shrink: 0; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--v-text-3); font: 700 14px var(--v-sans); cursor: pointer; }
+.visage-tag-row-map:hover { color: var(--v-text); background: var(--v-surface-3); }
+.visage-tag-peek { position: fixed; z-index: 2147483000; overflow: hidden; border: 1px solid var(--v-border-hover); border-radius: var(--v-r); background: var(--v-surface-3); box-shadow: 0 12px 40px rgba(0,0,0,0.6); pointer-events: none; }

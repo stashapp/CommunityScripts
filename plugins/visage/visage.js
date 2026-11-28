@@ -1,8 +1,8 @@
 (function () {
     'use strict';
 
-    const React$m = window.PluginApi.React;
-    const { createContext, useContext, useReducer, useCallback: useCallback$8 } = React$m;
+    const React$w = window.PluginApi.React;
+    const { createContext, useContext, useReducer, useCallback: useCallback$9 } = React$w;
     const initialState = {
         scenario: null,
         scenarioId: null,
@@ -86,79 +86,79 @@
             scenario: scenario || null,
             scenarioId: scenarioId || null,
         });
-        const setScenario = useCallback$8((scenario, id) => {
+        const setScenario = useCallback$9((scenario, id) => {
             dispatch({ type: 'SET_SCENARIO', scenario, id });
         }, []);
-        const setMatches = useCallback$8((matches) => {
+        const setMatches = useCallback$9((matches) => {
             dispatch({ type: 'SET_MATCHES', matches });
         }, []);
-        const setFacesData = useCallback$8((data, url) => {
+        const setFacesData = useCallback$9((data, url) => {
             dispatch({ type: 'SET_FACES_DATA', data, url });
         }, []);
-        const setSelectedFace = useCallback$8((id) => {
+        const setSelectedFace = useCallback$9((id) => {
             dispatch({ type: 'SET_SELECTED_FACE', id });
         }, []);
-        const setLoading = useCallback$8((key, value) => {
+        const setLoading = useCallback$9((key, value) => {
             dispatch({ type: 'SET_LOADING', key, value });
         }, []);
-        const clearLoading = useCallback$8((key) => {
+        const clearLoading = useCallback$9((key) => {
             dispatch({ type: 'CLEAR_LOADING', key });
         }, []);
-        const showMatchModalFn = useCallback$8((show) => {
+        const showMatchModalFn = useCallback$9((show) => {
             dispatch({ type: 'SHOW_MATCH_MODAL', show });
         }, []);
-        const showFrameSelectorFn = useCallback$8((show) => {
+        const showFrameSelectorFn = useCallback$9((show) => {
             dispatch({ type: 'SHOW_FRAME_SELECTOR', show });
         }, []);
-        const showSpriteModalFn = useCallback$8((show) => {
+        const showSpriteModalFn = useCallback$9((show) => {
             dispatch({ type: 'SHOW_SPRITE_MODAL', show });
         }, []);
-        const clearMatches = useCallback$8(() => {
+        const clearMatches = useCallback$9(() => {
             dispatch({ type: 'CLEAR_MATCHES' });
         }, []);
-        const startMatchSearch = useCallback$8(() => {
+        const startMatchSearch = useCallback$9(() => {
             dispatch({ type: 'START_MATCH_SEARCH' });
         }, []);
-        const setSpriteResult = useCallback$8((result) => {
+        const setSpriteResult = useCallback$9((result) => {
             dispatch({ type: 'SET_SPRITE_RESULT', result });
         }, []);
-        const clearSpriteResult = useCallback$8(() => {
+        const clearSpriteResult = useCallback$9(() => {
             dispatch({ type: 'CLEAR_SPRITE_RESULT' });
         }, []);
-        const setDetectionMode = useCallback$8((mode) => {
+        const setDetectionMode = useCallback$9((mode) => {
             dispatch({ type: 'SET_DETECTION_MODE', mode });
         }, []);
-        const setScanProgress = useCallback$8((progress, desc) => {
+        const setScanProgress = useCallback$9((progress, desc) => {
             dispatch({ type: 'SET_SCAN_PROGRESS', progress, desc });
         }, []);
-        const reset = useCallback$8(() => {
+        const reset = useCallback$9(() => {
             dispatch({ type: 'RESET' });
         }, []);
-        const showError = useCallback$8((message, action) => {
+        const showError = useCallback$9((message, action) => {
             dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'error', action });
         }, []);
-        const showWarning = useCallback$8((message, action) => {
+        const showWarning = useCallback$9((message, action) => {
             dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'warning', action });
         }, []);
-        const showSuccess = useCallback$8((message, action) => {
+        const showSuccess = useCallback$9((message, action) => {
             dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'success', action });
         }, []);
-        const hideErrorDialog = useCallback$8(() => {
+        const hideErrorDialog = useCallback$9(() => {
             dispatch({ type: 'HIDE_ERROR_DIALOG' });
         }, []);
-        const showHealthBanner = useCallback$8((message) => {
+        const showHealthBanner = useCallback$9((message) => {
             dispatch({ type: 'SHOW_HEALTH_BANNER', message });
         }, []);
-        const hideHealthBanner = useCallback$8(() => {
+        const hideHealthBanner = useCallback$9(() => {
             dispatch({ type: 'HIDE_HEALTH_BANNER' });
         }, []);
-        const openSettings = useCallback$8(() => {
+        const openSettings = useCallback$9(() => {
             dispatch({ type: 'SHOW_SETTINGS' });
         }, []);
-        const closeSettings = useCallback$8(() => {
+        const closeSettings = useCallback$9(() => {
             dispatch({ type: 'HIDE_SETTINGS' });
         }, []);
-        const showEmptyResult = useCallback$8((message, action) => {
+        const showEmptyResult = useCallback$9((message, action) => {
             dispatch({ type: 'SHOW_EMPTY_RESULT', result: { message, action } });
         }, []);
         const value = {
@@ -190,7 +190,7 @@
             closeSettings,
             showEmptyResult,
         };
-        return React$m.createElement(VisageContext.Provider, { value }, children);
+        return React$w.createElement(VisageContext.Provider, { value }, children);
     }
     function useVisage() {
         const context = useContext(VisageContext);
@@ -8206,6 +8206,7 @@
         // ---- ErrorDialog.tsx ----
         'error.dismiss': 'Dismiss',
         'error.retry': 'Try again',
+        'unsavedEdits.confirm': 'You have unsaved edits on this page. Visage saves to Stash, and Stash then reloads the form and discards them. Continue anyway?',
         'error.undo': 'Undo',
         'error.undone': 'Change undone.',
         'error.undoFailed': 'Could not undo: {error}',
@@ -8275,6 +8276,128 @@
         // ---- DonateFooter.tsx ----
         'donate.enjoying': 'Enjoying Visage? Help keep it alive',
         'donate.supportPatreon': 'Support on Patreon',
+        // ---- Scene tagger (TagSceneButton, SceneTagModal, TagsTab, MarkersTab, TagMapDialog) ----
+        'tag.menuItem': 'Visage: Tag scene',
+        'tag.deepMenuItem': 'Visage: Deep tag',
+        'tag.deepMenuItemTitle': 'Scores one full video frame per sprite cue on your Visage Server. More accurate than Tag scene. About 2 minutes.',
+        'tag.menuItemTitle': 'Find acts, positions and toys in this scene. Proposes tags and markers. Needs a generated sprite sheet.',
+        'tag.off': 'Scene tagging: off. This Visage Server has no tagger model. Update Visage Server, then restart it.',
+        'tag.upsellTitle': 'Tag scenes with Visage Server',
+        'tag.upsellBody': 'The scene tagger finds acts, positions and toys in a scene, then proposes tags and markers. It runs only on Visage Server, your private server, not the shared Cloud. Your videos stay on your machine. Comes with Patreon support.',
+        'tag.title': 'What happens in this scene?',
+        'tag.close': 'Close',
+        'tag.tabTags': 'Tags',
+        'tag.tabMarkers': 'Markers',
+        'tag.modeLight': 'Sprite · {frames} frames',
+        'tag.modeDeep': 'Deep · {frames} frames',
+        'tag.modeDeepRunning': 'Deep tag running',
+        'tag.modeLightTitle': 'Scored on the tiles of the sprite sheet.',
+        'tag.modeDeepTitle': 'Scored on one full video frame per sprite cue.',
+        'tag.noSprite': 'No sprite sheet found for this scene. Generate it in Scene settings, then try again.',
+        'tag.noResult': 'Visage Server sent no tag result.',
+        'tag.noBundle': 'This Visage Server has no tagger model. Update Visage Server, then restart it.',
+        'tag.deepReading': 'Reading video frames · {done} of {total}',
+        'tag.deepScoring': 'Scoring frames',
+        'tag.deepWait': 'About 2 minutes. Cancel closes this window.',
+        'tag.empty': 'No tags found in this scene’s sprite sheet. Visage: Deep tag reads full size video frames and can find more.',
+        'tag.emptyDeep': 'No tags found in this scene.',
+        'tag.group.act': 'Acts',
+        'tag.group.position': 'Positions',
+        'tag.group.climax': 'Climax',
+        'tag.group.toys': 'Toys',
+        'tag.group.kink': 'Kink',
+        'tag.group.wardrobe': 'Wardrobe',
+        'tag.group.production': 'Production',
+        'tag.group.setting': 'Setting',
+        'tag.group.composition': 'Composition',
+        'tag.group.other': 'Other',
+        'tag.group.headcount': 'Headcount',
+        'tag.group.gender_mix': 'Gender mix',
+        'tag.cast.title': 'Cast',
+        'tag.cast.sub': 'Who is on screen, over the scene. Fires on almost every scene. Not selected for you.',
+        'tag.cast.count': 'Count',
+        'tag.cast.mix': 'Mix',
+        'tag.cast.unsure': 'Unsure',
+        'tag.cast.unsureTitle': 'Best score under {percent}%',
+        'tag.cast.chipTitle': 'Fired on {fired} of {frames} frames, best score {score}%',
+        'tag.cast.segTitle': '{label}: {start} to {end}, peak {score}%',
+        'tag.cast.segOnScene': '{label}, on scene',
+        'tag.cast.dotTitle': '{label}: {count} frames, not in a row. Best frame at {time}.',
+        'tag.showLess': 'Show {count} less likely tags',
+        'tag.hideLess': 'Hide less likely tags',
+        'tag.runsOne': '1 run',
+        'tag.runsMany': '{count} runs',
+        'tag.scattered': '{count} frames, not in a row',
+        'tag.onScene': 'On scene',
+        'tag.mapMatches': 'Matches a Stash tag',
+        'tag.mapNone': 'No Stash tag',
+        'tag.mapCreates': 'Creates tag',
+        'tag.mapBtn': 'Map',
+        'tag.mapChange': 'Change',
+        'tag.mapByUser': 'Mapped to the Stash tag {tag} (set by you)',
+        'tag.mapByName': 'Stash tag with the same name',
+        'tag.mapByAlias': 'Matched an alias of the Stash tag {tag}',
+        'tag.playFrom': 'Play the scene from here. The review stays open in a dock.',
+        'tag.seekFailed': 'Could not move the player. Open the scene video first.',
+        'tag.selectedOf': '{selected} of {total} selected',
+        'tag.selectedCreates': '{selected} of {total} selected · creates {count} new Stash tag{s}',
+        'tag.clickToSelect': 'Click a tag to select it',
+        'tag.addTags': 'Add tags ({count})',
+        'tag.markersSelected': '{selected} of {total} markers selected',
+        'tag.markersClick': 'Click a segment to select it',
+        'tag.createMarkers': 'Create markers ({count})',
+        'tag.hintMove': 'move',
+        'tag.hintSelect': 'select',
+        'tag.hintPlay': 'play',
+        'tag.hintMarkers': 'markers',
+        'tag.hintTags': 'tags',
+        'tag.hintAdd': 'add',
+        'tag.hintSegment': 'segment',
+        'tag.hintRow': 'row',
+        'tag.hintSelectRow': 'select row',
+        'tag.toast.addedOne': 'Added 1 tag to this scene.',
+        'tag.toast.addedMany': 'Added {count} tags to this scene.',
+        'tag.toast.addError': 'Could not add tags: {error}',
+        'tag.toast.markersOne': 'Created 1 marker on this scene.',
+        'tag.toast.markersMany': 'Created {count} markers on this scene.',
+        'tag.toast.markersError': 'Could not create markers: {error}',
+        'tag.toast.mapError': 'Could not save the change: {error}',
+        'tag.mk.select': 'Select',
+        'tag.mk.confident': 'Confident (90% and up)',
+        'tag.mk.all': 'All',
+        'tag.mk.none': 'None',
+        'tag.mk.legendSelected': 'selected',
+        'tag.mk.legendNot': 'not selected',
+        'tag.mk.legendOnScene': 'on scene',
+        'tag.mk.labels': '{count} labels',
+        'tag.mk.newTag': 'new tag',
+        'tag.mk.rowTitle': 'Select or clear every {label} marker',
+        'tag.mk.segTitle': '{label} {start} to {end}, peak {score}%',
+        'tag.mk.segExists': ', already a marker on this scene',
+        'tag.mk.quietShow': 'Show headcount and gender mix ({count}, not offered as markers)',
+        'tag.mk.quietHide': 'Hide headcount and gender mix',
+        'tag.mk.span': '{start} to {end} · {length} long · {frames} frames · peak {score}%',
+        'tag.mk.stateExists': 'Already a marker on this scene. It is not created again.',
+        'tag.mk.stateCreates': 'Creates the Stash tag "{label}" first. Markers need a primary tag.',
+        'tag.mk.stateTitle': 'Marker title and primary tag: {tag}',
+        'tag.mk.overlap': 'At the same time: {labels}',
+        'tag.mk.scrubFrame': 'Frame at {time}',
+        'tag.mk.play': 'Play from {time}',
+        'tag.mk.pick': 'Select',
+        'tag.mk.unpick': 'Deselect',
+        'tag.mk.empty': 'No markers in this result.',
+        'tag.dock': 'Playing from {time} · {label}',
+        'tag.dockBack': 'Back to review',
+        'tag.map.title': 'Stash tag for "{label}"',
+        'tag.map.search': 'Search your Stash tags',
+        'tag.map.empty': 'No Stash tag found.',
+        'tag.map.never': 'Never suggest {label}',
+        'tag.map.note': 'Saved for every scene, in every browser. Hidden labels can be shown again from the review.',
+        'tag.hidden.button': 'Hidden labels ({count})',
+        'tag.hidden.title': 'Hidden labels',
+        'tag.hidden.show': 'Show again',
+        'tag.hidden.note': 'These labels are never suggested, in the Tags and Markers tabs.',
+        'tag.hidden.empty': 'No hidden labels.',
         // ---- FaceFrameSelector.tsx ----
         'frame.close': 'Close frame selector',
         'frame.seekFail': 'Failed to seek video player.',
@@ -8871,6 +8994,98 @@
         if ((_a = res.errors) === null || _a === void 0 ? void 0 : _a.length)
             throw new Error(res.errors[0].message);
     }
+    function toStashTag(t) {
+        var _a;
+        return { id: t.id, name: t.name, aliases: (_a = t.aliases) !== null && _a !== void 0 ? _a : [] };
+    }
+    /** Every tag in Stash, live. The tagger resolves labels against this list. */
+    async function getAllTags() {
+        const result = await getClient().query({
+            query: GQL.FindTagsDocument,
+            variables: { filter: { per_page: -1 } },
+            fetchPolicy: 'network-only',
+        });
+        return result.data.findTags.tags.map(toStashTag);
+    }
+    /** Tags whose name or alias matches `q` (Stash search), best first. For the map dialog. */
+    async function searchTags(q, limit = 20) {
+        const result = await getClient().query({
+            query: GQL.FindTagsDocument,
+            variables: { filter: { q, per_page: limit, sort: 'name' } },
+            fetchPolicy: 'network-only',
+        });
+        return result.data.findTags.tags.map(toStashTag);
+    }
+    async function createTag(name) {
+        const result = await getClient().mutate({
+            mutation: GQL.TagCreateDocument,
+            variables: { input: { name } },
+        });
+        return toStashTag(result.data.tagCreate);
+    }
+    /** The scene's tag ids and markers, live: callers write against them. */
+    async function getSceneTagState(sceneId) {
+        const result = await getClient().query({
+            query: GQL.FindSceneDocument,
+            variables: { id: sceneId },
+            fetchPolicy: 'network-only',
+        });
+        const scene = result.data.findScene;
+        return {
+            tagIds: scene.tags.map((t) => t.id),
+            markers: scene.scene_markers.map((m) => {
+                var _a;
+                return ({
+                    id: m.id,
+                    seconds: m.seconds,
+                    end_seconds: (_a = m.end_seconds) !== null && _a !== void 0 ? _a : null,
+                    primaryTagId: m.primary_tag.id,
+                });
+            }),
+        };
+    }
+    /** Replaces the scene's tag list. Undo uses it with the list from before. */
+    async function setSceneTags(sceneId, tagIds) {
+        await getClient().mutate({
+            mutation: GQL.SceneUpdateDocument,
+            variables: { input: { id: sceneId, tag_ids: tagIds } },
+        });
+    }
+    /** Adds tags to the scene and keeps the ones it has. Returns the list from before, for Undo. */
+    async function addTagsToScene(sceneId, tagIds) {
+        const { tagIds: before } = await getSceneTagState(sceneId);
+        const next = [...before, ...tagIds.filter(id => !before.includes(id))];
+        if (next.length > before.length)
+            await setSceneTags(sceneId, next);
+        return before;
+    }
+    async function deleteSceneMarkers(ids) {
+        if (ids.length === 0)
+            return;
+        await getClient().mutate({ mutation: GQL.SceneMarkersDestroyDocument, variables: { ids } });
+    }
+    /**
+     * Creates the markers one by one and returns their ids, for Undo. If one
+     * fails, the ones already created are deleted again and the error is thrown,
+     * so a failed write leaves the scene as it was.
+     */
+    async function createSceneMarkers(sceneId, markers) {
+        const created = [];
+        try {
+            for (const m of markers) {
+                const result = await getClient().mutate({
+                    mutation: GQL.SceneMarkerCreateDocument,
+                    variables: { scene_id: sceneId, title: m.title, seconds: m.seconds, end_seconds: m.end_seconds, primary_tag_id: m.primaryTagId },
+                });
+                created.push(result.data.sceneMarkerCreate.id);
+            }
+        }
+        catch (error) {
+            await deleteSceneMarkers(created).catch(() => { });
+            throw error;
+        }
+        return created;
+    }
 
     let MAX_RESULTS = 20;
     const SEARCH_THRESHOLD = 20;
@@ -8995,6 +9210,27 @@
         if (probe.kind === 'unreachable')
             return { ready: false, text: probe.message };
         return deepScanState(probe.kind === 'ok' ? probe.health : null);
+    }
+    function taggerState(health) {
+        if (typeof (health === null || health === void 0 ? void 0 : health.index_docs) !== 'number')
+            return null;
+        return health.tagger === true ? { ready: true } : { ready: false, reason: 'tag.off' };
+    }
+    /**
+     * What the scene page needs from one /health request: the tagger state and the
+     * deep scan state (the modal's "Deep tag" needs both). Both null on Cloud, with
+     * no network call. A server that does not answer gives both muted with the cause.
+     */
+    async function getTaggerSupport(endpoint = getApiEndpoint()) {
+        if (isHostedEndpoint(endpoint))
+            return { tagger: null, deep: null };
+        const probe = await probeHealth(endpoint);
+        if (probe.kind === 'unreachable') {
+            const down = { ready: false, text: probe.message };
+            return { tagger: down, deep: down };
+        }
+        const health = probe.kind === 'ok' ? probe.health : null;
+        return { tagger: taggerState(health), deep: deepScanState(health) };
     }
     function storeLocally(endpoint) {
         try {
@@ -9213,7 +9449,7 @@
                     // Generator progress yield: {"progress": 0.5, "desc": "..."}
                     if ((value === null || value === void 0 ? void 0 : value.progress) !== undefined) {
                         if (onProgress)
-                            onProgress(value.progress, value.desc || '');
+                            onProgress(value.progress, value.desc || '', value);
                         continue;
                     }
                     // Generator result yield or Gradio 4 structured response: {"data": [...]}
@@ -9233,21 +9469,26 @@
         }
         return result;
     }
-    async function identifySpritePerformers(spriteImg, vttFile, onProgress, signal) {
+    // Uploads the sprite sheet and its VTT, then runs the sprite call `endpoint`
+    // with them as the first two inputs and `extra` after.
+    async function predictSprite(endpoint, extra, spriteImg, vttFile, onProgress, signal) {
         const baseUrl = getApiEndpoint();
         const [spritePath, vttPath] = await Promise.all([
             uploadFile(baseUrl, spriteImg, 'sprite.jpg', signal),
             uploadFile(baseUrl, vttFile, 'thumbs.vtt', signal),
         ]);
         const apiFile = (path) => ({ path, meta: { _type: 'gradio.FileData' } });
-        const raw = await ssePredict(baseUrl, 'identify_sprite_performers', [
-            apiFile(spritePath),
-            apiFile(vttPath),
-            SEARCH_THRESHOLD,
-        ], onProgress, signal);
+        const raw = await ssePredict(baseUrl, endpoint, [apiFile(spritePath), apiFile(vttPath), ...extra], onProgress, signal);
         // ssePredict unwraps Gradio 5's array wrapping [value] → value.
         // Callers expect result.data[0], so wrap non-array values.
         return { data: Array.isArray(raw) ? raw : [raw] };
+    }
+    function identifySpritePerformers(spriteImg, vttFile, onProgress, signal) {
+        return predictSprite('identify_sprite_performers', [SEARCH_THRESHOLD], spriteImg, vttFile, onProgress, signal);
+    }
+    /** Scene tagger on the sprite sheet (`tag_sprite`). Visage Server with a tagger bundle only. */
+    function tagSprite(spriteImg, vttFile, onProgress, signal) {
+        return predictSprite('tag_sprite', [], spriteImg, vttFile, onProgress, signal);
     }
     async function callGradioAPI(endpoint, inputs, onProgress, signal) {
         var _a;
@@ -9782,15 +10023,15 @@
 
     // React via Stash PluginApi, matching the pattern used across the plugin.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const React$l = window.PluginApi.React;
+    const React$v = window.PluginApi.React;
     // Re-renders the component when the active locale changes. Stash does not sync
     // the <html lang> attribute to the UI locale, so the real locale is resolved
     // from the GraphQL configuration (configuration.interface.language) and applied
     // via setActiveLocale. Stash reloads the page when the language changes, so a
     // mount-time fetch is sufficient.
     function useLocale() {
-        const [locale, setLocale] = React$l.useState(() => getLocale());
-        React$l.useEffect(() => {
+        const [locale, setLocale] = React$v.useState(() => getLocale());
+        React$v.useEffect(() => {
             let cancelled = false;
             (async () => {
                 const lang = await getStashLanguage();
@@ -9812,8 +10053,8 @@
         return locale;
     }
 
-    const React$k = window.PluginApi.React;
-    const { useCallback: useCallback$7, useRef: useRef$6 } = React$k;
+    const React$u = window.PluginApi.React;
+    const { useCallback: useCallback$8, useRef: useRef$7 } = React$u;
     let overlayDiv = null;
     let selectionDiv = null;
     let keyHandler = null;
@@ -10033,9 +10274,9 @@
         const loadingKey = 'face-search';
         const isLoading = state.loading[loadingKey] || false;
         // "Select again" in the empty result reopens the overlay via the latest recognize.
-        const recognizeRef = useRef$6(() => { });
+        const recognizeRef = useRef$7(() => { });
         const reselect = () => recognizeRef.current();
-        const recognize = useCallback$7(async () => {
+        const recognize = useCallback$8(async () => {
             if (isLoading)
                 return;
             const [scenario, scenarioId] = getScenarioAndID();
@@ -10109,7 +10350,7 @@
         const onImage = getPageScenario() === 'images';
         const label = t(onImage ? 'search.identifyImage' : 'search.currentFrame');
         if (menuItem) {
-            return React$k.createElement('a', {
+            return React$u.createElement('a', {
                 href: '#',
                 className: 'bg-secondary text-white dropdown-item',
                 role: 'button',
@@ -10117,22 +10358,22 @@
                 onClick: (e) => { e.preventDefault(); closeDropdown(); recognize(); },
             }, label);
         }
-        return React$k.createElement('button', {
+        return React$u.createElement('button', {
             id: 'visage-frame-search',
             className: `visage-toolbar-button${isLoading ? ' visage-scanning' : ''}`,
             onClick: recognize,
             disabled: isLoading,
             title: label,
-        }, React$k.createElement('svg', {
+        }, React$u.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg',
-        }, React$k.createElement('path', {
+        }, React$u.createElement('path', {
             d: 'M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zm6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-.29.02-.58.05-.86 2.36-1.05 4.23-2.98 5.21-5.37C11.07 8.33 14.05 10 17.42 10c.78 0 1.53-.09 2.25-.26.21.71.33 1.47.33 2.26 0 4.41-3.59 8-8 8z',
         })));
     }
 
-    const React$j = window.PluginApi.React;
-    const { useCallback: useCallback$6 } = React$j;
+    const React$t = window.PluginApi.React;
+    const { useCallback: useCallback$7 } = React$t;
     // The performer page's main image, resolved server-side first, with a DOM
     // fallback for Stash versions that do not expose it via FindPerformer.
     async function fetchPerformerBlob(performerId) {
@@ -10154,7 +10395,7 @@
         const { state, setLoading, showWarning, showError } = visage;
         const loadingKey = 'face-search';
         const isLoading = state.loading[loadingKey] || false;
-        const identify = useCallback$6(async () => {
+        const identify = useCallback$7(async () => {
             if (isLoading)
                 return;
             const [, scenarioId] = getScenarioAndID();
@@ -10174,7 +10415,7 @@
                 setLoading(loadingKey, false);
             }
         }, [visage, isLoading]);
-        return React$j.createElement('button', {
+        return React$t.createElement('button', {
             id: 'visage-performer-identify',
             className: `btn btn-secondary visage-performer-identify${isLoading ? ' visage-scanning' : ''}`,
             onClick: identify,
@@ -10453,8 +10694,8 @@
         return data;
     }
 
-    const React$i = window.PluginApi.React;
-    const { useEffect: useEffect$9, useState: useState$7 } = React$i;
+    const React$s = window.PluginApi.React;
+    const { useEffect: useEffect$d, useState: useState$d } = React$s;
     // The backend's deep scan state (getDeepScanState) for the current endpoint.
     // Checks again when the endpoint changes (settings, startup sync) and on each
     // click that `isMenuToggle` accepts (the dropdown that holds the item opens),
@@ -10462,15 +10703,15 @@
     // reload. One /health GET per check. Always null on Cloud, with no network
     // call. Used by the scene page item and the scene list batch item.
     function useDeepScanSupport(isMenuToggle) {
-        const [endpoint, setEndpoint] = useState$7(getApiEndpoint);
-        const [state, setState] = useState$7(null);
+        const [endpoint, setEndpoint] = useState$d(getApiEndpoint);
+        const [state, setState] = useState$d(null);
         const hosted = isHostedEndpoint(endpoint);
-        useEffect$9(() => {
+        useEffect$d(() => {
             const onChange = () => setEndpoint(getApiEndpoint());
             window.addEventListener(ENDPOINT_CHANGED_EVENT, onChange);
             return () => window.removeEventListener(ENDPOINT_CHANGED_EVENT, onChange);
         }, []);
-        useEffect$9(() => {
+        useEffect$d(() => {
             setState(null);
             if (hosted)
                 return;
@@ -10521,17 +10762,17 @@
 
     const PATREON_URL = 'https://www.patreon.com/cw/cc12340';
 
-    const React$h = window.PluginApi.React;
-    const { useEffect: useEffect$8 } = React$h;
+    const React$r = window.PluginApi.React;
+    const { useEffect: useEffect$c } = React$r;
     const FOCUSABLE_SELECTOR = 'a, button, input, [tabindex]:not([tabindex="-1"])';
     // Traps focus and handles Escape. onClose may change on every render. With
     // focusShell the dialog itself takes focus, for a modal whose first control
     // must not catch a stray key.
     function useModalShell(onClose, active = true, focusShell = false) {
-        const ref = React$h.useRef(null);
-        const closeRef = React$h.useRef(onClose);
+        const ref = React$r.useRef(null);
+        const closeRef = React$r.useRef(onClose);
         closeRef.current = onClose;
-        useEffect$8(() => {
+        useEffect$c(() => {
             if (!active)
                 return;
             const container = ref.current;
@@ -10593,40 +10834,40 @@
         return ref;
     }
 
-    const React$g = window.PluginApi.React;
-    const { useEffect: useEffect$7, useState: useState$6 } = React$g;
+    const React$q = window.PluginApi.React;
+    const { useEffect: useEffect$b, useState: useState$c } = React$q;
     // Shown to Cloud users who try a Visage Server feature (batch, deep scan).
     // Offers Visage Server on Patreon, or settings for existing owners. Callers pass
     // translated text and render it in a portal to document.body.
     function ServerUpsell({ title, body, onClose }) {
         useLocale();
         const { openSettings } = useVisage();
-        const [visible, setVisible] = useState$6(false);
+        const [visible, setVisible] = useState$c(false);
         const shellRef = useModalShell(onClose, true);
-        useEffect$7(() => { requestAnimationFrame(() => setVisible(true)); }, []);
-        return React$g.createElement('div', {
+        useEffect$b(() => { requestAnimationFrame(() => setVisible(true)); }, []);
+        return React$q.createElement('div', {
             className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 onClose(); },
-        }, React$g.createElement('div', {
+        }, React$q.createElement('div', {
             ref: shellRef,
             className: `visage-modal visage-server-upsell ${visible ? 'visage-visible' : ''}`,
             role: 'dialog',
             'aria-modal': 'true',
             'aria-labelledby': 'visage-server-upsell-title',
-        }, React$g.createElement('h2', { id: 'visage-server-upsell-title' }, title), React$g.createElement('p', null, body), React$g.createElement('a', {
+        }, React$q.createElement('h2', { id: 'visage-server-upsell-title' }, title), React$q.createElement('p', null, body), React$q.createElement('a', {
             className: 'visage-ext-patreon-btn',
             href: PATREON_URL,
             target: '_blank',
             rel: 'noopener noreferrer',
-        }, t('batch.upsellCta')), React$g.createElement('div', { className: 'visage-button-group' }, React$g.createElement('button', {
+        }, t('batch.upsellCta')), React$q.createElement('div', { className: 'visage-button-group' }, React$q.createElement('button', {
             className: 'visage-btn visage-btn-secondary',
             onClick: () => { onClose(); openSettings(); },
-        }, t('batch.upsellHaveServer')), React$g.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: onClose }, t('batch.upsellClose')))));
+        }, t('batch.upsellHaveServer')), React$q.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: onClose }, t('batch.upsellClose')))));
     }
 
-    const React$f = window.PluginApi.React;
-    const { useCallback: useCallback$5 } = React$f;
+    const React$p = window.PluginApi.React;
+    const { useCallback: useCallback$6 } = React$p;
     // Both scans follow one rule: each run checks its own token (resetCancelled),
     // never a global flag, and a cancelled run writes no state. Its Cancel, a newer
     // run, or leaving the scene page (OperationsMenuPortal) cancels it. So a late
@@ -10637,7 +10878,7 @@
         const { state, setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showHealthBanner } = useVisage();
         const loadingKey = 'face-detection';
         const isLoading = state.loading[loadingKey] || false;
-        const scanScene = useCallback$5(async () => {
+        const scanScene = useCallback$6(async () => {
             const run = resetCancelled();
             const onProgress = (p, d) => { if (!run.cancelled)
                 setScanProgress(p, d); };
@@ -10696,7 +10937,7 @@
             }
         }, [setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showHealthBanner]);
         if (menuItem) {
-            return React$f.createElement('a', {
+            return React$p.createElement('a', {
                 href: '#',
                 className: 'bg-secondary text-white dropdown-item',
                 role: 'button',
@@ -10704,16 +10945,16 @@
                 onClick: (e) => { e.preventDefault(); closeDropdown(); scanScene(); },
             }, t('scene.wholeScene'));
         }
-        return React$f.createElement('button', {
+        return React$p.createElement('button', {
             id: 'visage-scene-scan',
             className: `visage-toolbar-button${isLoading ? ' visage-scanning' : ''}`,
             onClick: scanScene,
             disabled: isLoading,
             title: t('scene.wholeScene'),
-        }, React$f.createElement('svg', {
+        }, React$p.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg',
-        }, React$f.createElement('path', {
+        }, React$p.createElement('path', {
             d: 'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z',
         })));
     }
@@ -10729,7 +10970,7 @@
         const { setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showWarning, showHealthBanner } = useVisage();
         const loadingKey = 'face-detection';
         const { hosted, state } = useDeepScanSupport(isOpsMenuToggle);
-        const deepScan = useCallback$5(async () => {
+        const deepScan = useCallback$6(async () => {
             var _a, _b;
             const run = resetCancelled();
             const onProgress = (p, d) => { if (!run.cancelled)
@@ -10784,7 +11025,7 @@
         if (!hosted && state === null)
             return null;
         const offHint = hosted ? null : deepOffHint(state);
-        return React$f.createElement('a', {
+        return React$p.createElement('a', {
             href: '#',
             // Not Bootstrap's `disabled`: its pointer-events: none would hide the hint.
             className: `bg-secondary text-white dropdown-item${offHint ? ' visage-menu-item-off' : ''}`,
@@ -10806,15 +11047,15 @@
     // Shown to Cloud users who pick "Deep scan". Render it in a portal to document.body.
     function DeepScanUpsell({ onClose }) {
         useLocale();
-        return React$f.createElement(ServerUpsell, {
+        return React$p.createElement(ServerUpsell, {
             title: t('scene.deepUpsellTitle'),
             body: t('scene.deepUpsellBody'),
             onClose,
         });
     }
 
-    const React$e = window.PluginApi.React;
-    const { useState: useState$5, useEffect: useEffect$6, useCallback: useCallback$4 } = React$e;
+    const React$o = window.PluginApi.React;
+    const { useState: useState$b, useEffect: useEffect$a, useCallback: useCallback$5 } = React$o;
     // Grid navigation must not steal keys a focused control handles itself:
     // Enter/Space must click a focused button, arrows must move a focused slider.
     // Performer cards are role=button but keep arrow navigation.
@@ -10828,10 +11069,10 @@
         return target.closest(selector) !== null;
     }
     function useKeyboardNav({ faceCount, getPerformerCount, onAssign, enabled }) {
-        const [selectedFaceIndex, setSelectedFaceIndex] = useState$5(0);
-        const [selectedCardIndex, setSelectedCardIndex] = useState$5(0);
-        const [hasNavigated, setHasNavigated] = useState$5(false);
-        const handleKeydown = useCallback$4((event) => {
+        const [selectedFaceIndex, setSelectedFaceIndex] = useState$b(0);
+        const [selectedCardIndex, setSelectedCardIndex] = useState$b(0);
+        const [hasNavigated, setHasNavigated] = useState$b(false);
+        const handleKeydown = useCallback$5((event) => {
             if (!enabled || event.defaultPrevented || isOwnedByControl(event))
                 return;
             const performerCount = getPerformerCount(selectedFaceIndex);
@@ -10886,7 +11127,7 @@
                     break;
             }
         }, [enabled, faceCount, selectedFaceIndex, selectedCardIndex, getPerformerCount, onAssign]);
-        useEffect$6(() => {
+        useEffect$a(() => {
             if (!enabled)
                 return;
             document.addEventListener('keydown', handleKeydown);
@@ -10901,6 +11142,19 @@
         };
     }
 
+    // Stash's scene and image edit forms reset to the saved record whenever it
+    // changes in the Apollo cache, and a Visage write changes it. Stash enables the
+    // form's Save button only while the form has unsaved edits, so an enabled one
+    // means the write would discard them.
+    function hasUnsavedStashEdits() {
+        return document.querySelector('.edit-buttons .edit-button.btn-primary:not(:disabled)') !== null;
+    }
+    // Call at the start of a click handler that writes to the open scene or image.
+    // True to go on: the form is clean, or the user accepted losing the edits.
+    function confirmDiscardUnsavedEdits() {
+        return !hasUnsavedStashEdits() || window.confirm(t('unsavedEdits.confirm'));
+    }
+
     // Call before adding performers to a scene or image. The returned "Undo"
     // action restores the performer list as it was at snapshot time:
     //   const undo = await snapshot(scenario, id);
@@ -10913,6 +11167,8 @@
             return {
                 label: t('error.undo'),
                 run: async () => {
+                    if (!confirmDiscardUnsavedEdits())
+                        return;
                     try {
                         await setContentPerformers(scenario, contentId, before);
                         showSuccess(t('error.undone'));
@@ -10925,10 +11181,10 @@
         };
     }
 
-    const React$d = window.PluginApi.React;
-    const { useCallback: useCallback$3 } = React$d;
+    const React$n = window.PluginApi.React;
+    const { useCallback: useCallback$4 } = React$n;
     function useSmoothLoad(duration = 400) {
-        return useCallback$3((node) => {
+        return useCallback$4((node) => {
             if (!node)
                 return;
             node.style.opacity = '0';
@@ -10957,7 +11213,7 @@
                 : 'visage-confidence-uncertain';
     }
 
-    const React$c = window.PluginApi.React;
+    const React$m = window.PluginApi.React;
     const TIER_LABEL = {
         'visage-confidence-excellent': 'card.excellent',
         'visage-confidence-good': 'card.good',
@@ -10965,7 +11221,7 @@
     };
     // "96%" with a quieter percent sign. Tabular digits keep widths steady.
     function ConfidenceNumber({ value }) {
-        return React$c.createElement('span', { className: 'visage-conf-num' }, String(value), React$c.createElement('span', { className: 'visage-conf-unit' }, '%'));
+        return React$m.createElement('span', { className: 'visage-conf-num' }, String(value), React$m.createElement('span', { className: 'visage-conf-unit' }, '%'));
     }
     // Activity-ring style arc: rounded caps on a track tinted in the tier color.
     // The arc draws in on mount (see .visage-conf-arc in visage.css).
@@ -10978,18 +11234,18 @@
         const offset = circumference * (1 - value / 100);
         const center = size / 2;
         const tierLabel = `${t(TIER_LABEL[tier])}, ${value}%`;
-        return React$c.createElement('span', {
+        return React$m.createElement('span', {
             className: `visage-conf-ring ${tier}`,
             style: { width: size, height: size },
             role: label ? 'img' : undefined,
             'aria-label': label ? tierLabel : undefined,
             'aria-hidden': label ? undefined : true,
             title: label ? tierLabel : undefined,
-        }, React$c.createElement('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}` }, React$c.createElement('circle', {
+        }, React$m.createElement('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}` }, React$m.createElement('circle', {
             className: 'visage-conf-track',
             cx: center, cy: center, r,
             fill: 'none', strokeWidth: stroke,
-        }), React$c.createElement('circle', {
+        }), React$m.createElement('circle', {
             className: 'visage-conf-arc',
             cx: center, cy: center, r,
             fill: 'none', strokeWidth: stroke,
@@ -10998,22 +11254,22 @@
             strokeDashoffset: offset,
             transform: `rotate(-90 ${center} ${center})`,
             style: { '--visage-arc-length': `${circumference}px` },
-        })), label && React$c.createElement(ConfidenceNumber, { value }));
+        })), label && React$m.createElement(ConfidenceNumber, { value }));
     }
     // Frosted capsule for photo overlays: a small ring plus the number.
     function ConfidenceBadge({ confidence }) {
         const value = Math.max(0, Math.min(100, Math.round(confidence)));
         const tier = getConfidenceClass(value);
         const tierLabel = `${t(TIER_LABEL[tier])}, ${value}%`;
-        return React$c.createElement('span', {
+        return React$m.createElement('span', {
             className: `visage-conf-badge ${tier}`,
             role: 'img',
             'aria-label': tierLabel,
             title: tierLabel,
-        }, React$c.createElement(ConfidenceRing, { confidence: value, size: 16, stroke: 2.5, label: false }), React$c.createElement(ConfidenceNumber, { value }));
+        }, React$m.createElement(ConfidenceRing, { confidence: value, size: 16, stroke: 2.5, label: false }), React$m.createElement(ConfidenceNumber, { value }));
     }
 
-    const React$b = window.PluginApi.React;
+    const React$l = window.PluginApi.React;
     const SOURCE_BASE_URLS = {
         stashdb: 'https://stashdb.org',
         javstash: 'https://javstash.org',
@@ -11045,7 +11301,7 @@
         if (!cfg)
             return null;
         const label = t(cfg.label);
-        return React$b.createElement('span', {
+        return React$l.createElement('span', {
             className: `visage-gender-badge ${cfg.className}`,
             title: label,
             'aria-label': label,
@@ -11080,7 +11336,7 @@
                 handleClick(e);
             }
         }
-        return React$b.createElement('div', {
+        return React$l.createElement('div', {
             className: cardClasses,
             'data-performer-id': performer.id,
             onClick: handleClick,
@@ -11094,43 +11350,43 @@
                 : t(isSelected ? 'card.deselect' : 'card.select', { name: performer.name }),
         }, 
         // Portrait image area
-        React$b.createElement('div', { className: 'visage-card-portrait' }, React$b.createElement('img', {
+        React$l.createElement('div', { className: 'visage-card-portrait' }, React$l.createElement('img', {
             ref: imgRef,
             className: 'visage-portrait-img',
             alt: performer.name,
             src: imgSrc$1(performer.image),
         }), 
         // Gradient overlay
-        React$b.createElement('div', { className: 'visage-card-img-overlay' }), 
+        React$l.createElement('div', { className: 'visage-card-img-overlay' }), 
         // Country flag
-        performer.country && React$b.createElement('span', {
+        performer.country && React$l.createElement('span', {
             className: `visage-country-flag fi fi-${performer.country.toLowerCase()}`,
         }), 
         // Source badge
-        performer.source && React$b.createElement('span', {
+        performer.source && React$l.createElement('span', {
             className: `visage-source-badge visage-source-${performer.source}`,
             title: performer.source,
         }, performer.source[0].toUpperCase()), 
         // Gender badge
         genderBadge(performer.gender), 
         // Selected check badge
-        isSelected && React$b.createElement('div', { className: 'visage-card-check-badge' }, React$b.createElement('svg', {
+        isSelected && React$l.createElement('div', { className: 'visage-card-check-badge' }, React$l.createElement('svg', {
             width: 16, height: 16, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 3,
-        }, React$b.createElement('polyline', { points: '20 6 9 17 4 12' }))), 
+        }, React$l.createElement('polyline', { points: '20 6 9 17 4 12' }))), 
         // Text overlay: name + confidence
-        React$b.createElement('div', { className: 'visage-card-meta' }, React$b.createElement('a', {
+        React$l.createElement('div', { className: 'visage-card-meta' }, React$l.createElement('a', {
             href: performerUrl(performer.id, performer.source),
             title: t('card.openOn', { source: (performer.source || 'stashdb').toLowerCase() }),
             target: '_blank',
             rel: 'noopener noreferrer',
             className: 'visage-performer-name',
             onClick: (e) => e.stopPropagation(),
-        }, performer.name), React$b.createElement('div', { className: 'visage-card-stats' }, React$b.createElement(ConfidenceBadge, { confidence }), existingLabel && React$b.createElement('span', { className: 'visage-card-existing-tag' }, existingLabel)))));
+        }, performer.name), React$l.createElement('div', { className: 'visage-card-stats' }, React$l.createElement(ConfidenceBadge, { confidence }), existingLabel && React$l.createElement('span', { className: 'visage-card-existing-tag' }, existingLabel)))));
     }
 
-    const React$a = window.PluginApi.React;
-    const { useEffect: useEffect$5, useRef: useRef$5, useState: useState$4 } = React$a;
+    const React$k = window.PluginApi.React;
+    const { useEffect: useEffect$9, useRef: useRef$6, useState: useState$a } = React$k;
     const CLOUD_URL = VISAGE_API_URL;
     const LOCAL_DEFAULT = 'http://localhost:7860';
     const TEST_FEEDBACK = {
@@ -11187,54 +11443,54 @@
     }
     function SettingsCloseButton({ onClick }) {
         useLocale();
-        return React$a.createElement('button', {
+        return React$k.createElement('button', {
             className: 'visage-backend-settings-close',
             onClick,
             'aria-label': t('backendSettings.closeAria'),
-        }, React$a.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$a.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$a.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })));
+        }, React$k.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$k.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$k.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })));
     }
     function SettingsButton({ onClick }) {
         useLocale();
-        return React$a.createElement('button', {
+        return React$k.createElement('button', {
             className: 'visage-modal-settings',
             onClick,
             'aria-label': t('backendSettings.backendAria'),
             title: t('backendSettings.changeBackend'),
-        }, React$a.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$a.createElement('path', { d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }), React$a.createElement('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' })));
+        }, React$k.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$k.createElement('path', { d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }), React$k.createElement('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' })));
     }
     function BackendSettings({ onClose, initialMode }) {
         useLocale();
         const current = getApiEndpoint();
-        const [mode, setMode] = useState$4(() => {
+        const [mode, setMode] = useState$a(() => {
             if (initialMode)
                 return initialMode;
             return isHostedEndpoint(current) ? 'cloud' : 'local';
         });
-        const [url, setUrl] = useState$4(() => {
+        const [url, setUrl] = useState$a(() => {
             if (initialMode === 'local')
                 return isHostedEndpoint(current) ? LOCAL_DEFAULT : current;
             return current || LOCAL_DEFAULT;
         });
-        const [testStatus, setTestStatus] = useState$4(null);
-        const [testLines, setTestLines] = useState$4([]);
+        const [testStatus, setTestStatus] = useState$a(null);
+        const [testLines, setTestLines] = useState$a([]);
         // Save ran the test and it failed: the next Save stores the URL anyway.
-        const [saveAnyway, setSaveAnyway] = useState$4(false);
+        const [saveAnyway, setSaveAnyway] = useState$a(false);
         // Bumped when Stash's CSP is read, so the block hint updates.
-        const [, setCspLoaded] = useState$4(false);
+        const [, setCspLoaded] = useState$a(false);
         // 'off': the server answered without a Stash url, or without the route.
-        const [stashStatus, setStashStatus] = useState$4(null);
-        const [syncStatus, setSyncStatus] = useState$4('idle');
+        const [stashStatus, setStashStatus] = useState$a(null);
+        const [syncStatus, setSyncStatus] = useState$a('idle');
         // Open sync progress stream. Closed on unmount so it does not outlive the dialog.
-        const syncStreamRef = useRef$5(null);
-        useEffect$5(() => () => { var _a; return (_a = syncStreamRef.current) === null || _a === void 0 ? void 0 : _a.close(); }, []);
-        const [syncError, setSyncError] = useState$4('');
-        useEffect$5(() => {
+        const syncStreamRef = useRef$6(null);
+        useEffect$9(() => () => { var _a; return (_a = syncStreamRef.current) === null || _a === void 0 ? void 0 : _a.close(); }, []);
+        const [syncError, setSyncError] = useState$a('');
+        useEffect$9(() => {
             let live = true;
             loadStashCsp().then(() => { if (live)
                 setCspLoaded(true); });
             return () => { live = false; };
         }, []);
-        useEffect$5(() => {
+        useEffect$9(() => {
             function onKey(e) {
                 if (e.key === 'Escape') {
                     e.preventDefault();
@@ -11245,7 +11501,7 @@
             document.addEventListener('keydown', onKey, true);
             return () => document.removeEventListener('keydown', onKey, true);
         }, [onClose]);
-        useEffect$5(() => {
+        useEffect$9(() => {
             if (mode !== 'local') {
                 setStashStatus(null);
                 return;
@@ -11362,28 +11618,28 @@
         // A browser block for this address (Stash's CSP, mixed content, localhost
         // from another device), shown before any request.
         const blockHint = mode === 'local' && url.trim() !== '' ? blockReason(normalizeEndpoint(url)) : null;
-        return React$a.createElement('div', {
+        return React$k.createElement('div', {
             className: 'visage-backend-settings-backdrop',
             onClick: (e) => { if (e.target === e.currentTarget)
                 onClose(); },
-        }, React$a.createElement('div', {
+        }, React$k.createElement('div', {
             className: 'visage-backend-settings',
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': t('backendSettings.backendAria'),
-        }, React$a.createElement('div', { className: 'visage-backend-settings-header' }, React$a.createElement('h2', { className: 'visage-backend-settings-title' }, t('backendSettings.title')), React$a.createElement(SettingsCloseButton, { onClick: onClose })), React$a.createElement('div', { className: 'visage-backend-settings-body' }, React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.backendLabel')), React$a.createElement('div', { className: 'visage-backend-settings-seg' }, React$a.createElement('button', {
+        }, React$k.createElement('div', { className: 'visage-backend-settings-header' }, React$k.createElement('h2', { className: 'visage-backend-settings-title' }, t('backendSettings.title')), React$k.createElement(SettingsCloseButton, { onClick: onClose })), React$k.createElement('div', { className: 'visage-backend-settings-body' }, React$k.createElement('div', { className: 'visage-backend-settings-field' }, React$k.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.backendLabel')), React$k.createElement('div', { className: 'visage-backend-settings-seg' }, React$k.createElement('button', {
             className: `visage-backend-seg-opt${mode === 'local' ? ' visage-backend-seg-active' : ''}`,
             onClick: () => selectMode('local'),
-        }, t('backendSettings.local')), React$a.createElement('button', {
+        }, t('backendSettings.local')), React$k.createElement('button', {
             className: `visage-backend-seg-opt${mode === 'cloud' ? ' visage-backend-seg-active' : ''}`,
             onClick: () => selectMode('cloud'),
-        }, t('backendSettings.cloud')))), mode === 'cloud' && React$a.createElement('div', { className: 'visage-backend-settings-note' }, t('backendSettings.cloudNote')), mode === 'cloud' && React$a.createElement('p', { className: 'visage-backend-settings-hint' }, t('backendSettings.hintPrefix'), React$a.createElement('a', {
+        }, t('backendSettings.cloud')))), mode === 'cloud' && React$k.createElement('div', { className: 'visage-backend-settings-note' }, t('backendSettings.cloudNote')), mode === 'cloud' && React$k.createElement('p', { className: 'visage-backend-settings-hint' }, t('backendSettings.hintPrefix'), React$k.createElement('a', {
             className: 'visage-backend-settings-hint-link',
             href: PATREON_URL,
             target: '_blank',
             rel: 'noopener noreferrer',
-        }, t('backendSettings.hintLink')), '.'), React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('label', { className: 'visage-backend-settings-label', htmlFor: 'visage-backend-url' }, t('backendSettings.urlLabel')), mode === 'local'
-            ? React$a.createElement('input', {
+        }, t('backendSettings.hintLink')), '.'), React$k.createElement('div', { className: 'visage-backend-settings-field' }, React$k.createElement('label', { className: 'visage-backend-settings-label', htmlFor: 'visage-backend-url' }, t('backendSettings.urlLabel')), mode === 'local'
+            ? React$k.createElement('input', {
                 id: 'visage-backend-url',
                 className: 'visage-backend-settings-input',
                 type: 'text',
@@ -11391,12 +11647,12 @@
                 onChange: (e) => { setUrl(e.target.value); clearTest(); },
                 placeholder: LOCAL_DEFAULT,
             })
-            : React$a.createElement('div', { className: 'visage-backend-settings-cloud-url' }, url)), blockHint && React$a.createElement('div', { className: 'visage-backend-settings-warn' }, blockHint), React$a.createElement('div', {
+            : React$k.createElement('div', { className: 'visage-backend-settings-cloud-url' }, url)), blockHint && React$k.createElement('div', { className: 'visage-backend-settings-warn' }, blockHint), React$k.createElement('div', {
             className: `visage-backend-settings-status${testStatus ? ` visage-backend-${testStatus}` : ''}`,
             role: 'status',
-        }, statusLines.map((line, i) => React$a.createElement('div', { key: i }, line))), stashStatus && !stashStatus.configured && React$a.createElement('div', { className: 'visage-backend-settings-note visage-sync-off' }, t('backendSettings.sync.off')), (stashStatus === null || stashStatus === void 0 ? void 0 : stashStatus.configured) && React$a.createElement('div', { className: 'visage-backend-settings-sync' }, React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.sync.title')), React$a.createElement('div', { className: 'visage-sync-info' }, React$a.createElement('div', { className: 'visage-sync-last' }, stashStatus.lastSyncAt
+        }, statusLines.map((line, i) => React$k.createElement('div', { key: i }, line))), stashStatus && !stashStatus.configured && React$k.createElement('div', { className: 'visage-backend-settings-note visage-sync-off' }, t('backendSettings.sync.off')), (stashStatus === null || stashStatus === void 0 ? void 0 : stashStatus.configured) && React$k.createElement('div', { className: 'visage-backend-settings-sync' }, React$k.createElement('div', { className: 'visage-backend-settings-field' }, React$k.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.sync.title')), React$k.createElement('div', { className: 'visage-sync-info' }, React$k.createElement('div', { className: 'visage-sync-last' }, stashStatus.lastSyncAt
             ? t('backendSettings.sync.lastSynced', { time: new Date(stashStatus.lastSyncAt).toLocaleString() })
-            : t('backendSettings.sync.neverSynced')), React$a.createElement('div', { className: 'visage-sync-count' }, t('backendSettings.sync.performers', { count: String(stashStatus.performerCount) })), stashStatus.lastError && React$a.createElement('div', { className: 'visage-sync-error' }, t('backendSettings.sync.lastError', { error: stashStatus.lastError }))), React$a.createElement('div', { className: 'visage-sync-actions' }, React$a.createElement('button', {
+            : t('backendSettings.sync.neverSynced')), React$k.createElement('div', { className: 'visage-sync-count' }, t('backendSettings.sync.performers', { count: String(stashStatus.performerCount) })), stashStatus.lastError && React$k.createElement('div', { className: 'visage-sync-error' }, t('backendSettings.sync.lastError', { error: stashStatus.lastError }))), React$k.createElement('div', { className: 'visage-sync-actions' }, React$k.createElement('button', {
             className: `visage-btn visage-btn-secondary${syncStatus === 'syncing' ? ' visage-syncing' : ''}`,
             onClick: handleSync,
             disabled: syncStatus === 'syncing',
@@ -11404,21 +11660,21 @@
             ? t('backendSettings.sync.syncing')
             : syncStatus === 'done'
                 ? t('backendSettings.sync.done')
-                : t('backendSettings.sync.button')), syncStatus === 'already_running' && React$a.createElement('span', { className: 'visage-sync-note' }, t('backendSettings.sync.alreadyRunning')), syncStatus === 'error' && React$a.createElement('span', { className: 'visage-sync-error' }, syncError))))), React$a.createElement('div', { className: 'visage-backend-settings-actions' }, React$a.createElement('button', {
+                : t('backendSettings.sync.button')), syncStatus === 'already_running' && React$k.createElement('span', { className: 'visage-sync-note' }, t('backendSettings.sync.alreadyRunning')), syncStatus === 'error' && React$k.createElement('span', { className: 'visage-sync-error' }, syncError))))), React$k.createElement('div', { className: 'visage-backend-settings-actions' }, React$k.createElement('button', {
             className: 'visage-btn visage-btn-secondary',
             onClick: handleTest,
             disabled: testStatus === 'testing',
-        }, testStatus === 'testing' ? t('backendSettings.testingShort') : t('backendSettings.testConnection')), React$a.createElement('button', {
+        }, testStatus === 'testing' ? t('backendSettings.testingShort') : t('backendSettings.testConnection')), React$k.createElement('button', {
             className: 'visage-btn visage-btn-secondary',
             onClick: onClose,
-        }, t('backendSettings.cancel')), React$a.createElement('button', {
+        }, t('backendSettings.cancel')), React$k.createElement('button', {
             className: 'visage-btn visage-btn-primary',
             onClick: handleSave,
             disabled: testStatus === 'testing',
         }, t(saveAnyway ? 'backendSettings.saveAnyway' : 'backendSettings.save')))));
     }
 
-    const React$9 = window.PluginApi.React;
+    const React$j = window.PluginApi.React;
     /**
      * Passive indicator of the resolved active backend, shown in the result modal
      * header next to the settings gear. Cloud only for the *.hf.space host. Not interactive - the adjacent gear
@@ -11432,15 +11688,15 @@
         const label = isLocal ? t('badge.local') : t('badge.cloud');
         const variant = isLocal ? 'local' : 'cloud';
         const title = t('badge.title', { label });
-        return React$9.createElement('span', {
+        return React$j.createElement('span', {
             className: `visage-backend-badge visage-backend-${variant}`,
             'aria-label': title,
             title,
         }, label);
     }
 
-    const React$8 = window.PluginApi.React;
-    const { useCallback: useCallback$2, useEffect: useEffect$4, useRef: useRef$4, useState: useState$3 } = React$8;
+    const React$i = window.PluginApi.React;
+    const { useCallback: useCallback$3, useEffect: useEffect$8, useRef: useRef$5, useState: useState$9 } = React$i;
     const imgSrc = (value, fallback = '') => {
         if (!value)
             return fallback;
@@ -11470,17 +11726,17 @@
         const { matches: rawMatches, loading: loadingState } = state;
         const snapshotForUndo = useUndoSnapshot();
         const matches = Array.isArray(rawMatches) ? rawMatches : [];
-        const [selectedPerformer, setSelectedPerformer] = useState$3(() => preselect$1(matches, new Set()));
-        const [adding, setAdding] = useState$3(false);
-        const [visible, setVisible] = useState$3(false);
-        const [sceneStashIds, setSceneStashIds] = useState$3(new Set());
-        const [stashboxStatus, setStashboxStatus] = useState$3(null);
+        const [selectedPerformer, setSelectedPerformer] = useState$9(() => preselect$1(matches, new Set()));
+        const [adding, setAdding] = useState$9(false);
+        const [visible, setVisible] = useState$9(false);
+        const [sceneStashIds, setSceneStashIds] = useState$9(new Set());
+        const [stashboxStatus, setStashboxStatus] = useState$9(null);
         // "Show more" lifts the auto threshold for the current result set only.
-        const [showAll, setShowAll] = useState$3(false);
+        const [showAll, setShowAll] = useState$9(false);
         // Each new result set resets "Show more" and pre-selects confident matches.
         // Derived during render (not in an effect) because the modal opens before
         // the search returns, when `matches` is still empty.
-        const [resultsFor, setResultsFor] = useState$3(rawMatches);
+        const [resultsFor, setResultsFor] = useState$9(rawMatches);
         if (resultsFor !== rawMatches) {
             setResultsFor(rawMatches);
             setShowAll(false);
@@ -11488,7 +11744,7 @@
         }
         // Threshold low enough that every face keeps at least three performers:
         // take each face's 3rd-best score and use the smallest of those.
-        const autoConfidence = React$8.useMemo(() => {
+        const autoConfidence = React$i.useMemo(() => {
             let threshold = Infinity;
             for (const face of matches) {
                 const scores = face.performers
@@ -11502,14 +11758,14 @@
             return Number.isFinite(threshold) ? threshold : 0;
         }, [matches]);
         const minConfidence = showAll ? 0 : autoConfidence;
-        const close = useCallback$2(() => {
+        const close = useCallback$3(() => {
             setVisible(false);
             setTimeout(() => showMatchModal(false), 300);
         }, []);
         // Focus the dialog, not its first button, so Enter reaches keyboard nav.
         const modalRef = useModalShell(close, state.showMatchModal, true);
-        const abortRef = useRef$4(false);
-        useEffect$4(() => {
+        const abortRef = useRef$5(false);
+        useEffect$8(() => {
             requestAnimationFrame(() => setVisible(true));
             const [scenario, id] = getScenarioAndID();
             if (scenario === 'scenes') {
@@ -11556,18 +11812,18 @@
         }, []);
         // Existing ids load after the results can arrive. Drop any pre-selection
         // that turns out to be in the scene already.
-        useEffect$4(() => {
+        useEffect$8(() => {
             setSelectedPerformer(prev => {
                 const next = new Map([...prev].filter(([, e]) => !sceneStashIds.has(e.id)));
                 return next.size === prev.size ? prev : next;
             });
         }, [sceneStashIds]);
-        const getPerformerCount = useCallback$2((faceIndex) => {
+        const getPerformerCount = useCallback$3((faceIndex) => {
             var _a;
             const face = matches[faceIndex];
             return ((_a = face === null || face === void 0 ? void 0 : face.performers) === null || _a === void 0 ? void 0 : _a.filter((p) => (p.confidence || 0) >= minConfidence).length) || 0;
         }, [matches, minConfidence]);
-        const handleSelectFromKeyboard = useCallback$2((faceIndex, cardIndex) => {
+        const handleSelectFromKeyboard = useCallback$3((faceIndex, cardIndex) => {
             const face = matches[faceIndex];
             if (!face)
                 return;
@@ -11576,7 +11832,7 @@
                 selectPerformer(faceIndex, performer.id);
             }
         }, [matches, loadingState]);
-        const handleQuickAddCard = useCallback$2(async (stashId, source) => {
+        const handleQuickAddCard = useCallback$3(async (stashId, source) => {
             if (adding || sceneStashIds.has(stashId))
                 return;
             const [scenario, scenarioId] = getScenarioAndID();
@@ -11588,6 +11844,8 @@
                     close();
                     return;
                 }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 const ok = await addSinglePerformer(stashId, source);
                 if (ok) {
@@ -11684,6 +11942,8 @@
                     close();
                     return;
                 }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 const addedIds = [];
                 for (const { id: stashId, source: sourceName } of entries) {
@@ -11728,65 +11988,65 @@
             : selectedId
                 ? (_e = (_d = activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers) === null || _d === void 0 ? void 0 : _d.findIndex((p) => p.id === selectedId)) !== null && _e !== void 0 ? _e : 0
                 : inSceneIdx >= 0 ? inSceneIdx : 0;
-        return React$8.createElement('div', {
+        return React$i.createElement('div', {
             className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 close(); },
-        }, React$8.createElement('div', {
+        }, React$i.createElement('div', {
             ref: modalRef,
             className: `visage-modal ${visible ? 'visage-visible' : ''}`,
             role: 'dialog',
             'aria-modal': 'true',
             tabIndex: -1,
-        }, React$8.createElement('div', { className: 'visage-modal-header' }, React$8.createElement('div', { className: 'visage-modal-title' }, React$8.createElement('h2', null, t(`faceMatch.title.${scenario}`))), React$8.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$8.createElement(BackendBadge, null), React$8.createElement(SettingsButton, { onClick: openSettings }), React$8.createElement('button', {
+        }, React$i.createElement('div', { className: 'visage-modal-header' }, React$i.createElement('div', { className: 'visage-modal-title' }, React$i.createElement('h2', null, t(`faceMatch.title.${scenario}`))), React$i.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$i.createElement(BackendBadge, null), React$i.createElement(SettingsButton, { onClick: openSettings }), React$i.createElement('button', {
             className: 'visage-modal-close',
             onClick: close,
             'aria-label': t('faceMatch.close'),
-        }, React$8.createElement('svg', {
+        }, React$i.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-        }, React$8.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$8.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$8.createElement('div', { className: 'visage-stashbox-banner' }, React$8.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$8.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$8.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$8.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$8.createElement('span', { className: 'visage-stashbox-banner-text' }, React$8.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
+        }, React$i.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$i.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$i.createElement('div', { className: 'visage-stashbox-banner' }, React$i.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$i.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$i.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$i.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$i.createElement('span', { className: 'visage-stashbox-banner-text' }, React$i.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
             ? t('faceMatch.stashboxMissingBody')
-            : t('faceMatch.stashboxWrongNameBody'), React$8.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), emptyResult
-            ? React$8.createElement('div', { className: 'visage-empty-result' }, React$8.createElement('p', null, emptyResult.message), React$8.createElement('div', { className: 'visage-button-group' }, React$8.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('faceMatch.close')), emptyResult.action && React$8.createElement('button', {
+            : t('faceMatch.stashboxWrongNameBody'), React$i.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), emptyResult
+            ? React$i.createElement('div', { className: 'visage-empty-result' }, React$i.createElement('p', null, emptyResult.message), React$i.createElement('div', { className: 'visage-button-group' }, React$i.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('faceMatch.close')), emptyResult.action && React$i.createElement('button', {
                 className: 'visage-btn visage-btn-primary',
                 onClick: () => { showMatchModal(false); emptyResult.action.run(); },
             }, emptyResult.action.label)))
             : isSearching
-                ? React$8.createElement('div', { className: 'visage-modal-loading' }, React$8.createElement('div', { className: 'visage-face-scan' }, React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('svg', {
+                ? React$i.createElement('div', { className: 'visage-modal-loading' }, React$i.createElement('div', { className: 'visage-face-scan' }, React$i.createElement('span', { className: 'visage-face-scan-corner' }), React$i.createElement('span', { className: 'visage-face-scan-corner' }), React$i.createElement('span', { className: 'visage-face-scan-corner' }), React$i.createElement('span', { className: 'visage-face-scan-corner' }), React$i.createElement('svg', {
                     viewBox: '0 0 100 120',
                     fill: 'none',
                     stroke: 'currentColor',
                     strokeWidth: 1.5,
                     strokeLinecap: 'round',
-                }, React$8.createElement('path', { d: 'M50 7 C29 7 15 22 16 45 C16.5 57 20 65 24 71' }), React$8.createElement('path', { d: 'M50 7 C71 7 85 22 84 45 C83.5 57 80 65 76 71' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C37 15 27 26 27 42' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C63 15 73 26 73 42' }), React$8.createElement('path', { d: 'M27 42 C27 61 34 77 43 85 C46 88 54 88 57 85 C66 77 73 61 73 42' }), React$8.createElement('path', { d: 'M33 52 C36.5 55 42.5 55 46 52' }), React$8.createElement('path', { d: 'M54 52 C57.5 55 63.5 55 67 52' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M35 54.6 L33.8 57 M39.5 55.6 L39 58.2 M44 54.6 L45 57' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M56 54.6 L55 57 M60.5 55.6 L61 58.2 M65 54.6 L66.2 57' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M32 46 C36 43.6 43 43.6 47 46' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M53 46 C57 43.6 64 43.6 68 46' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 54 C50 60 49.4 63 48.8 65.2 C49.6 66.4 50.4 66.4 51.2 65.2' }), React$8.createElement('path', { d: 'M42 75 C45 72.5 48 73.8 50 74.8 C52 73.8 55 72.5 58 75 C55 79.5 45 79.5 42 75 Z' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M44.5 80.5 C47 82.5 53 82.5 55.5 80.5' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M42 87.5 C42 94 40.5 99 38 104' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M58 87.5 C58 94 59.5 99 62 104' }), ...([
+                }, React$i.createElement('path', { d: 'M50 7 C29 7 15 22 16 45 C16.5 57 20 65 24 71' }), React$i.createElement('path', { d: 'M50 7 C71 7 85 22 84 45 C83.5 57 80 65 76 71' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C37 15 27 26 27 42' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C63 15 73 26 73 42' }), React$i.createElement('path', { d: 'M27 42 C27 61 34 77 43 85 C46 88 54 88 57 85 C66 77 73 61 73 42' }), React$i.createElement('path', { d: 'M33 52 C36.5 55 42.5 55 46 52' }), React$i.createElement('path', { d: 'M54 52 C57.5 55 63.5 55 67 52' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M35 54.6 L33.8 57 M39.5 55.6 L39 58.2 M44 54.6 L45 57' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M56 54.6 L55 57 M60.5 55.6 L61 58.2 M65 54.6 L66.2 57' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M32 46 C36 43.6 43 43.6 47 46' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M53 46 C57 43.6 64 43.6 68 46' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M50 54 C50 60 49.4 63 48.8 65.2 C49.6 66.4 50.4 66.4 51.2 65.2' }), React$i.createElement('path', { d: 'M42 75 C45 72.5 48 73.8 50 74.8 C52 73.8 55 72.5 58 75 C55 79.5 45 79.5 42 75 Z' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M44.5 80.5 C47 82.5 53 82.5 55.5 80.5' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M42 87.5 C42 94 40.5 99 38 104' }), React$i.createElement('path', { strokeWidth: 1.2, d: 'M58 87.5 C58 94 59.5 99 62 104' }), ...([
                     [25, 52], [75, 52], [35, 68], [65, 68], [60.5, 82],
-                ].map(([cx, cy], i) => React$8.createElement('circle', {
+                ].map(([cx, cy], i) => React$i.createElement('circle', {
                     key: i, className: 'visage-face-scan-dot', cx, cy, r: i === 4 ? 1.5 : 1.8, stroke: 'none',
-                })))), React$8.createElement('div', { className: 'visage-face-scan-beam' })), React$8.createElement('span', { className: 'visage-loading-label' }, t('faceMatch.scanning')))
-                : React$8.createElement(React$8.Fragment, null, visibleFaceCount > 1 && React$8.createElement('div', { className: 'visage-face-tabs' }, matches.map((face, idx) => {
+                })))), React$i.createElement('div', { className: 'visage-face-scan-beam' })), React$i.createElement('span', { className: 'visage-loading-label' }, t('faceMatch.scanning')))
+                : React$i.createElement(React$i.Fragment, null, visibleFaceCount > 1 && React$i.createElement('div', { className: 'visage-face-tabs' }, matches.map((face, idx) => {
                     if (getPerformerCount(idx) === 0)
                         return null;
-                    return React$8.createElement('button', {
+                    return React$i.createElement('button', {
                         key: idx,
                         className: `visage-face-tab ${idx === activeFaceIndex ? 'visage-face-tab-active' : ''}`,
                         onClick: () => { setSelectedFaceIndex(idx); setSelectedCardIndex(0); },
-                    }, React$8.createElement('img', {
+                    }, React$i.createElement('img', {
                         src: `data:image/jpg;base64,${face.image}`,
                         alt: t('faceMatch.faceAlt', { index: idx + 1 }),
                         className: 'visage-face-tab-image',
                     }));
-                })), React$8.createElement('div', { className: 'visage-modal-body' }, React$8.createElement('div', { className: 'visage-left-panel' }, activeFace && React$8.createElement(React$8.Fragment, null, React$8.createElement('div', null, React$8.createElement('span', { className: 'visage-section-label' }, t('faceMatch.detected')), React$8.createElement('div', { className: 'visage-detect-frame' }, React$8.createElement('img', {
+                })), React$i.createElement('div', { className: 'visage-modal-body' }, React$i.createElement('div', { className: 'visage-left-panel' }, activeFace && React$i.createElement(React$i.Fragment, null, React$i.createElement('div', null, React$i.createElement('span', { className: 'visage-section-label' }, t('faceMatch.detected')), React$i.createElement('div', { className: 'visage-detect-frame' }, React$i.createElement('img', {
                     src: `data:image/jpg;base64,${activeFace.image}`,
                     alt: t('faceMatch.detectedFaceAlt'),
                     className: 'visage-detect-image',
-                }))), activeFace.performers[previewIdx] && React$8.createElement(React$8.Fragment, null, React$8.createElement('div', { className: 'visage-vs-divider' }, t('faceMatch.vs')), React$8.createElement('div', null, React$8.createElement('span', { className: 'visage-section-label-name' }, activeFace.performers[previewIdx].name), React$8.createElement('div', { className: 'visage-match-frame' }, React$8.createElement('img', {
+                }))), activeFace.performers[previewIdx] && React$i.createElement(React$i.Fragment, null, React$i.createElement('div', { className: 'visage-vs-divider' }, t('faceMatch.vs')), React$i.createElement('div', null, React$i.createElement('span', { className: 'visage-section-label-name' }, activeFace.performers[previewIdx].name), React$i.createElement('div', { className: 'visage-match-frame' }, React$i.createElement('img', {
                     src: imgSrc(activeFace.performers[previewIdx].image),
                     alt: activeFace.performers[previewIdx].name,
                     className: 'visage-match-image',
-                })))))), React$8.createElement('div', { className: 'visage-right-panel' }, React$8.createElement('div', { className: 'visage-performer-grid' }, activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers.filter((p) => (p.confidence || 0) >= minConfidence).map((performer, cardIdx) => {
+                })))))), React$i.createElement('div', { className: 'visage-right-panel' }, React$i.createElement('div', { className: 'visage-performer-grid' }, activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers.filter((p) => (p.confidence || 0) >= minConfidence).map((performer, cardIdx) => {
                     var _a;
-                    return React$8.createElement(PerformerCard, {
+                    return React$i.createElement(PerformerCard, {
                         key: performer.id,
                         performer,
                         isLoading: loadingState[`add-performer-${performer.id}`] || false,
@@ -11796,21 +12056,21 @@
                         onToggle: (stashId) => selectPerformer(activeFaceIndex, stashId),
                         onQuickAdd: handleQuickAddCard,
                     });
-                })), (hiddenCount > 0 || showAll) && React$8.createElement('button', {
+                })), (hiddenCount > 0 || showAll) && React$i.createElement('button', {
                     className: 'visage-show-more',
                     onClick: () => setShowAll(v => !v),
-                }, showAll ? t('faceMatch.showFewer') : t('faceMatch.showMore', { count: hiddenCount })))), React$8.createElement('div', { className: 'visage-modal-footer' }, React$8.createElement('div', { className: 'visage-footer-main' }, React$8.createElement('a', {
+                }, showAll ? t('faceMatch.showFewer') : t('faceMatch.showMore', { count: hiddenCount })))), React$i.createElement('div', { className: 'visage-modal-footer' }, React$i.createElement('div', { className: 'visage-footer-main' }, React$i.createElement('a', {
                     className: 'visage-ext-patreon-btn',
                     href: PATREON_URL,
                     target: '_blank',
                     rel: 'noopener noreferrer',
-                }, React$8.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$8.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$8.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('faceMatch.supportPatreon')), React$8.createElement('div', { className: 'visage-progress-info' }, React$8.createElement('span', { className: 'visage-matches-assigned' }, selectedPerformer.size > 0
+                }, React$i.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$i.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$i.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('faceMatch.supportPatreon')), React$i.createElement('div', { className: 'visage-progress-info' }, React$i.createElement('span', { className: 'visage-matches-assigned' }, selectedPerformer.size > 0
                     ? t('faceMatch.ofSelected', { selected: selectedPerformer.size, total: matches.length })
                     : allExisting
                         ? t(`faceMatch.allExisting.${scenario}`)
                         : t('faceMatch.clickToSelect')), 
                 // Shown once the user starts using the keyboard, to keep the footer calm.
-                hasNavigated && React$8.createElement('div', { className: 'visage-keyboard-hints' }, React$8.createElement('kbd', null, '\u2191\u2193'), ' ' + t('faceMatch.kbSwitch') + ' \u2022 ', React$8.createElement('kbd', null, '\u2190\u2192'), ' ' + t('faceMatch.kbSelect') + ' \u2022 ', React$8.createElement('kbd', null, 'Enter'), ' ' + t('faceMatch.kbToggle') + ' \u2022 ', t('faceMatch.kbAddInstant'))), React$8.createElement('div', { className: 'visage-button-group' }, React$8.createElement('button', {
+                hasNavigated && React$i.createElement('div', { className: 'visage-keyboard-hints' }, React$i.createElement('kbd', null, '\u2191\u2193'), ' ' + t('faceMatch.kbSwitch') + ' \u2022 ', React$i.createElement('kbd', null, '\u2190\u2192'), ' ' + t('faceMatch.kbSelect') + ' \u2022 ', React$i.createElement('kbd', null, 'Enter'), ' ' + t('faceMatch.kbToggle') + ' \u2022 ', t('faceMatch.kbAddInstant'))), React$i.createElement('div', { className: 'visage-button-group' }, React$i.createElement('button', {
                     className: 'visage-btn visage-btn-primary',
                     onClick: addConfirmed,
                     disabled: selectedPerformer.size === 0 || adding,
@@ -11825,25 +12085,25 @@
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     }
 
-    const React$7 = window.PluginApi.React;
+    const React$h = window.PluginApi.React;
     function ScanConveyor() {
-        return React$7.createElement('div', { className: 'visage-conveyor' }, React$7.createElement('div', { className: 'visage-conveyor-track' }, Array.from({ length: 14 }, (_, i) => React$7.createElement('div', { key: i, className: 'visage-conveyor-frame' }))), React$7.createElement('div', { className: 'visage-conveyor-beam' }), React$7.createElement('div', { className: 'visage-conveyor-rail' }));
+        return React$h.createElement('div', { className: 'visage-conveyor' }, React$h.createElement('div', { className: 'visage-conveyor-track' }, Array.from({ length: 14 }, (_, i) => React$h.createElement('div', { key: i, className: 'visage-conveyor-frame' }))), React$h.createElement('div', { className: 'visage-conveyor-beam' }), React$h.createElement('div', { className: 'visage-conveyor-rail' }));
     }
 
-    const React$6 = window.PluginApi.React;
-    const { useEffect: useEffect$3, useMemo: useMemo$2, useState: useState$2, useRef: useRef$3, useCallback: useCallback$1 } = React$6;
+    const React$g = window.PluginApi.React;
+    const { useEffect: useEffect$7, useMemo: useMemo$3, useState: useState$8, useRef: useRef$4, useCallback: useCallback$2 } = React$g;
     function useSpriteModalData(spriteResult, onError) {
-        const [performerCache, setPerformerCache] = useState$2({});
-        const [loadingPerformers, setLoadingPerformers] = useState$2(new Set());
-        const [sceneStashIds, setSceneStashIds] = useState$2(new Set());
-        const [stashboxStatus, setStashboxStatus] = useState$2(null);
-        const abortRef = useRef$3(false);
-        const performers = useMemo$2(() => {
+        const [performerCache, setPerformerCache] = useState$8({});
+        const [loadingPerformers, setLoadingPerformers] = useState$8(new Set());
+        const [sceneStashIds, setSceneStashIds] = useState$8(new Set());
+        const [stashboxStatus, setStashboxStatus] = useState$8(null);
+        const abortRef = useRef$4(false);
+        const performers = useMemo$3(() => {
             if (!(spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.performers))
                 return [];
             return Object.values(spriteResult.performers).sort((a, b) => b.confidence - a.confidence);
         }, [spriteResult]);
-        const maxEndTime = useMemo$2(() => {
+        const maxEndTime = useMemo$3(() => {
             var _a, _b, _c;
             let max = 0;
             for (const p of performers) {
@@ -11857,7 +12117,7 @@
             }
             return max || 600;
         }, [performers]);
-        const fetchStashData = useCallback$1(async (stashId, sourceName) => {
+        const fetchStashData = useCallback$2(async (stashId, sourceName) => {
             var _a;
             try {
                 // A private match's id is the Stash performer id.
@@ -11897,7 +12157,7 @@
                 }
             }
         }, []);
-        useEffect$3(() => {
+        useEffect$7(() => {
             const [scenario, id] = getScenarioAndID();
             if (scenario === 'scenes') {
                 (async () => {
@@ -11930,7 +12190,7 @@
             })();
             return () => { abortRef.current = true; };
         }, []);
-        useEffect$3(() => {
+        useEffect$7(() => {
             for (const p of performers) {
                 if (p.id in performerCache || loadingPerformers.has(p.id))
                     continue;
@@ -11948,8 +12208,8 @@
         };
     }
 
-    const React$5 = window.PluginApi.React;
-    const { useEffect: useEffect$2, useMemo: useMemo$1, useState: useState$1, useRef: useRef$2, useCallback } = React$5;
+    const React$f = window.PluginApi.React;
+    const { useEffect: useEffect$6, useMemo: useMemo$2, useState: useState$7, useRef: useRef$3, useCallback: useCallback$1 } = React$f;
     const GENDER_SYMBOLS = {
         MALE: '\u2642',
         FEMALE: '\u2640',
@@ -11980,45 +12240,45 @@
         const emptyMessage = (_a = state.emptyResult) === null || _a === void 0 ? void 0 : _a.message;
         const { spriteResult, loading: loadingState, scanProgress, scanProgressDesc } = state;
         const snapshotForUndo = useUndoSnapshot();
-        const [visible, setVisible] = useState$1(false);
-        const [confirmedIds, setConfirmedIds] = useState$1(() => preselectIds(spriteResult, new Set()));
-        const [adding, setAdding] = useState$1(false);
+        const [visible, setVisible] = useState$7(false);
+        const [confirmedIds, setConfirmedIds] = useState$7(() => preselectIds(spriteResult, new Set()));
+        const [adding, setAdding] = useState$7(false);
         // Matches under LIKELY_MIN stay folded until the user asks for them.
-        const [showUnlikely, setShowUnlikely] = useState$1(false);
-        const [focusedIndex, setFocusedIndex] = useState$1(0);
+        const [showUnlikely, setShowUnlikely] = useState$7(false);
+        const [focusedIndex, setFocusedIndex] = useState$7(0);
         const isProcessing = loadingState['face-detection'] && spriteResult === null;
-        const abortRef = useRef$2(false);
+        const abortRef = useRef$3(false);
         const { performers, maxEndTime, performerCache, loadingPerformers, sceneStashIds, stashboxStatus, } = useSpriteModalData(spriteResult);
-        useEffect$2(() => {
+        useEffect$6(() => {
             requestAnimationFrame(() => setVisible(true));
             return () => { abortRef.current = true; };
         }, []);
         // New matches first, by confidence. Performers already in the scene go last.
-        const sortedPerformers = useMemo$1(() => {
+        const sortedPerformers = useMemo$2(() => {
             var _a;
             const list = Object.values((_a = spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.performers) !== null && _a !== void 0 ? _a : {});
             const rank = (p) => (sceneStashIds.has(p.id) ? 1 : 0);
             return list.sort((a, b) => rank(a) - rank(b) || b.confidence - a.confidence);
         }, [spriteResult, sceneStashIds]);
         const unlikelyCount = sortedPerformers.filter(p => p.confidence < LIKELY_MIN).length;
-        const visiblePerformers = useMemo$1(() => (showUnlikely
+        const visiblePerformers = useMemo$2(() => (showUnlikely
             ? sortedPerformers
             : sortedPerformers.filter(p => p.confidence >= LIKELY_MIN)), [sortedPerformers, showUnlikely]);
         // Pre-select confident new matches once per result, so Add is one click.
         // Ids that load later as already in the scene are dropped.
-        const [resultFor, setResultFor] = useState$1(spriteResult);
+        const [resultFor, setResultFor] = useState$7(spriteResult);
         if (resultFor !== spriteResult) {
             setResultFor(spriteResult);
             setShowUnlikely(false);
             setConfirmedIds(preselectIds(spriteResult, sceneStashIds));
         }
-        useEffect$2(() => {
+        useEffect$6(() => {
             setConfirmedIds(prev => {
                 const next = new Set([...prev].filter(id => !sceneStashIds.has(id)));
                 return next.size === prev.size ? prev : next;
             });
         }, [sceneStashIds]);
-        useEffect$2(() => {
+        useEffect$6(() => {
             if (!visible)
                 return;
             const count = visiblePerformers.length;
@@ -12084,6 +12344,8 @@
                 const pid = await resolvePid(stashId);
                 if (!pid)
                     return;
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 await addPerformerToContent(scenario, scenarioId, pid);
                 showSuccess(t('faceMatch.toast.added.scenes', { name: (_b = (_a = performers.find(p => p.id === stashId)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : '' }), undo);
@@ -12111,6 +12373,8 @@
             let addedCount = 0;
             let lastAddedId = '';
             try {
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 for (const stashId of ids) {
                     const key = `sprite-add-${stashId}`;
@@ -12186,36 +12450,36 @@
             const entries = Array.isArray(timeRanges) ? timeRanges : Object.values(timeRanges !== null && timeRanges !== void 0 ? timeRanges : {});
             return [...entries].sort((a, b) => { var _a, _b, _c, _d; return Number((_b = (_a = a === null || a === void 0 ? void 0 : a[0]) !== null && _a !== void 0 ? _a : a === null || a === void 0 ? void 0 : a.start) !== null && _b !== void 0 ? _b : 0) - Number((_d = (_c = b === null || b === void 0 ? void 0 : b[0]) !== null && _c !== void 0 ? _c : b === null || b === void 0 ? void 0 : b.start) !== null && _d !== void 0 ? _d : 0); });
         }
-        return React$5.createElement('div', {
+        return React$f.createElement('div', {
             className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 close(); },
-        }, React$5.createElement('div', {
+        }, React$f.createElement('div', {
             ref: shellRef,
             className: `visage-modal visage-sprite-modal ${visible ? 'visage-visible' : ''}`,
             role: 'dialog',
             'aria-modal': 'true',
-        }, React$5.createElement('div', { className: 'visage-modal-header' }, React$5.createElement('div', { className: 'visage-modal-title' }, React$5.createElement('h2', null, t('sprite.title'))), React$5.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$5.createElement(BackendBadge, null), React$5.createElement(SettingsButton, { onClick: openSettings }), React$5.createElement('button', {
+        }, React$f.createElement('div', { className: 'visage-modal-header' }, React$f.createElement('div', { className: 'visage-modal-title' }, React$f.createElement('h2', null, t('sprite.title'))), React$f.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$f.createElement(BackendBadge, null), React$f.createElement(SettingsButton, { onClick: openSettings }), React$f.createElement('button', {
             className: 'visage-modal-close',
             onClick: close,
             'aria-label': t('sprite.close'),
-        }, React$5.createElement('svg', {
+        }, React$f.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-        }, React$5.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$5.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$5.createElement('div', { className: 'visage-stashbox-banner' }, React$5.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$5.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$5.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$5.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$5.createElement('span', { className: 'visage-stashbox-banner-text' }, React$5.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
+        }, React$f.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$f.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$f.createElement('div', { className: 'visage-stashbox-banner' }, React$f.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$f.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$f.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$f.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$f.createElement('span', { className: 'visage-stashbox-banner-text' }, React$f.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
             ? t('faceMatch.stashboxMissingBody')
-            : t('faceMatch.stashboxWrongNameBody'), React$5.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), isProcessing
-            ? React$5.createElement('div', { className: 'visage-modal-loading' }, React$5.createElement(ScanConveyor, null), (scanProgress > 0 || scanProgressDesc) && React$5.createElement('div', { className: 'visage-scan-progress' }, React$5.createElement('div', { className: 'visage-scan-progress-bar' }, React$5.createElement('div', {
+            : t('faceMatch.stashboxWrongNameBody'), React$f.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), isProcessing
+            ? React$f.createElement('div', { className: 'visage-modal-loading' }, React$f.createElement(ScanConveyor, null), (scanProgress > 0 || scanProgressDesc) && React$f.createElement('div', { className: 'visage-scan-progress' }, React$f.createElement('div', { className: 'visage-scan-progress-bar' }, React$f.createElement('div', {
                 className: 'visage-scan-progress-fill',
                 style: { width: `${Math.round(scanProgress * 100)}%` },
-            }))), React$5.createElement('span', { className: 'visage-loading-label' }, scanProgressDesc || t('sprite.scanning')), React$5.createElement('button', {
+            }))), React$f.createElement('span', { className: 'visage-loading-label' }, scanProgressDesc || t('sprite.scanning')), React$f.createElement('button', {
                 className: 'visage-btn visage-btn-secondary',
                 onClick: close,
                 style: { marginTop: 12 },
             }, t('sprite.cancel')))
-            : React$5.createElement(React$5.Fragment, null, React$5.createElement('div', { className: 'visage-sprite-body' }, performers.length === 0
-                ? React$5.createElement('div', { className: 'visage-empty-result' }, React$5.createElement('p', null, emptyMessage !== null && emptyMessage !== void 0 ? emptyMessage : t('sprite.empty')), React$5.createElement('div', { className: 'visage-button-group' }, React$5.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('sprite.close'))))
-                : React$5.createElement(React$5.Fragment, null, React$5.createElement('div', { className: 'visage-sprite-grid' }, visiblePerformers.map((p, idx) => {
+            : React$f.createElement(React$f.Fragment, null, React$f.createElement('div', { className: 'visage-sprite-body' }, performers.length === 0
+                ? React$f.createElement('div', { className: 'visage-empty-result' }, React$f.createElement('p', null, emptyMessage !== null && emptyMessage !== void 0 ? emptyMessage : t('sprite.empty')), React$f.createElement('div', { className: 'visage-button-group' }, React$f.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('sprite.close'))))
+                : React$f.createElement(React$f.Fragment, null, React$f.createElement('div', { className: 'visage-sprite-grid' }, visiblePerformers.map((p, idx) => {
                     const alreadyInScene = sceneStashIds.has(p.id);
                     const isConfirmed = confirmedIds.has(p.id);
                     const isFocused = idx === focusedIndex;
@@ -12242,7 +12506,7 @@
                             toggleConfirm(p.id);
                         }
                     }
-                    return React$5.createElement('div', {
+                    return React$f.createElement('div', {
                         key: p.id,
                         className: cardClass,
                         onClick: onSpriteCardClick,
@@ -12250,39 +12514,39 @@
                         tabIndex: 0,
                         'aria-pressed': isConfirmed,
                         'aria-disabled': alreadyInScene || undefined,
-                    }, React$5.createElement('div', { className: 'visage-sprite-compare' }, React$5.createElement('div', { className: 'visage-sprite-face' }, React$5.createElement('img', {
+                    }, React$f.createElement('div', { className: 'visage-sprite-compare' }, React$f.createElement('div', { className: 'visage-sprite-face' }, React$f.createElement('img', {
                         src: `data:image/jpeg;base64,${p.thumbnail}`,
                         alt: t('sprite.detectedFaceAlt'),
                         className: 'visage-sprite-face-img',
-                    })), React$5.createElement('div', { className: 'visage-sprite-performer-img' }, React$5.createElement('div', { className: 'visage-sprite-img-placeholder' }, React$5.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$5.createElement('path', { d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2' }), React$5.createElement('circle', { cx: 12, cy: 7, r: 4 }))), isLoadingImg && React$5.createElement('div', { className: 'visage-sprite-img-loading' }), stashImg && React$5.createElement('img', {
+                    })), React$f.createElement('div', { className: 'visage-sprite-performer-img' }, React$f.createElement('div', { className: 'visage-sprite-img-placeholder' }, React$f.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$f.createElement('path', { d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2' }), React$f.createElement('circle', { cx: 12, cy: 7, r: 4 }))), isLoadingImg && React$f.createElement('div', { className: 'visage-sprite-img-loading' }), stashImg && React$f.createElement('img', {
                         src: stashImg,
                         alt: p.name,
                         className: 'visage-sprite-performer-img-src',
                         onError: (e) => { e.target.remove(); },
-                    }), (cached === null || cached === void 0 ? void 0 : cached.gender) && React$5.createElement('span', {
+                    }), (cached === null || cached === void 0 ? void 0 : cached.gender) && React$f.createElement('span', {
                         className: 'visage-sprite-gender-badge visage-gender-badge visage-gender-' + cached.gender.toLowerCase().replace(/_/g, '-'),
                         title: GENDER_NAME_KEY[cached.gender]
                             ? t(GENDER_NAME_KEY[cached.gender])
                             : cached.gender.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
-                    }, GENDER_SYMBOLS[cached.gender] || '?'), (cached === null || cached === void 0 ? void 0 : cached.country) && React$5.createElement('span', {
+                    }, GENDER_SYMBOLS[cached.gender] || '?'), (cached === null || cached === void 0 ? void 0 : cached.country) && React$f.createElement('span', {
                         className: 'visage-sprite-country-flag fi fi-' + cached.country.toLowerCase(),
-                    })), alreadyInScene && React$5.createElement('div', { className: 'visage-sprite-in-scene' }, t('card.existing.scenes')), isConfirmed && React$5.createElement('div', { className: 'visage-sprite-check-badge' }, React$5.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3 }, React$5.createElement('polyline', { points: '20 6 9 17 4 12' })))), React$5.createElement('div', { className: 'visage-sprite-info' }, React$5.createElement('div', { className: 'visage-sprite-summary' }, React$5.createElement(ConfidenceRing, { confidence: p.confidence }), React$5.createElement('div', { className: 'visage-sprite-summary-text' }, React$5.createElement('a', {
+                    })), alreadyInScene && React$f.createElement('div', { className: 'visage-sprite-in-scene' }, t('card.existing.scenes')), isConfirmed && React$f.createElement('div', { className: 'visage-sprite-check-badge' }, React$f.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3 }, React$f.createElement('polyline', { points: '20 6 9 17 4 12' })))), React$f.createElement('div', { className: 'visage-sprite-info' }, React$f.createElement('div', { className: 'visage-sprite-summary' }, React$f.createElement(ConfidenceRing, { confidence: p.confidence }), React$f.createElement('div', { className: 'visage-sprite-summary-text' }, React$f.createElement('a', {
                         href: p.performer_url,
                         target: '_blank',
                         rel: 'noopener noreferrer',
                         className: 'visage-sprite-performer-link',
                         onClick: (e) => e.stopPropagation(),
-                    }, p.name), React$5.createElement('div', { className: 'visage-sprite-stats-row' }, React$5.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.hitsCount', { count: p.hit_count, s: p.hit_count !== 1 ? 's' : '' })), React$5.createElement('span', { className: 'visage-sprite-stat-sep' }, '\u00B7'), React$5.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.totalTime', { time: formatTime(sortedRanges.reduce((sum, r) => {
+                    }, p.name), React$f.createElement('div', { className: 'visage-sprite-stats-row' }, React$f.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.hitsCount', { count: p.hit_count, s: p.hit_count !== 1 ? 's' : '' })), React$f.createElement('span', { className: 'visage-sprite-stat-sep' }, '\u00B7'), React$f.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.totalTime', { time: formatTime(sortedRanges.reduce((sum, r) => {
                             var _a, _b, _c, _d;
                             const end = Number((_b = (_a = r === null || r === void 0 ? void 0 : r[1]) !== null && _a !== void 0 ? _a : r === null || r === void 0 ? void 0 : r.end) !== null && _b !== void 0 ? _b : 0);
                             const start = Number((_d = (_c = r === null || r === void 0 ? void 0 : r[0]) !== null && _c !== void 0 ? _c : r === null || r === void 0 ? void 0 : r.start) !== null && _d !== void 0 ? _d : 0);
                             return sum + (end - start);
-                        }, 0)) }))))), React$5.createElement('div', { className: 'visage-sprite-timeline-wrap' }, React$5.createElement('div', { className: 'visage-sprite-timeline' }, segments.map((seg, i) => {
+                        }, 0)) }))))), React$f.createElement('div', { className: 'visage-sprite-timeline-wrap' }, React$f.createElement('div', { className: 'visage-sprite-timeline' }, segments.map((seg, i) => {
                         var _a, _b, _c, _d;
                         const range = sortedRanges[i];
                         const start = Number((_b = (_a = range === null || range === void 0 ? void 0 : range[0]) !== null && _a !== void 0 ? _a : range === null || range === void 0 ? void 0 : range.start) !== null && _b !== void 0 ? _b : 0);
                         const end = Number((_d = (_c = range === null || range === void 0 ? void 0 : range[1]) !== null && _c !== void 0 ? _c : range === null || range === void 0 ? void 0 : range.end) !== null && _d !== void 0 ? _d : 0);
-                        return React$5.createElement('div', {
+                        return React$f.createElement('div', {
                             key: i,
                             className: `visage-sprite-timeline-seg ${confClass}`,
                             style: { left: `${seg.left}%`, width: `${seg.width}%` },
@@ -12290,21 +12554,1378 @@
                             title: `${formatTime(start)}\u2013${formatTime(end)}`,
                         });
                     })))));
-                })), unlikelyCount > 0 && React$5.createElement('button', {
+                })), unlikelyCount > 0 && React$f.createElement('button', {
                     className: 'visage-show-more',
                     onClick: () => { setShowUnlikely(v => !v); setFocusedIndex(0); },
-                }, showUnlikely ? t('sprite.showFewer') : t('sprite.showMore', { count: unlikelyCount })))), React$5.createElement('div', { className: 'visage-modal-footer' }, React$5.createElement('div', { className: 'visage-footer-main' }, React$5.createElement('a', {
+                }, showUnlikely ? t('sprite.showFewer') : t('sprite.showMore', { count: unlikelyCount })))), React$f.createElement('div', { className: 'visage-modal-footer' }, React$f.createElement('div', { className: 'visage-footer-main' }, React$f.createElement('a', {
                 className: 'visage-ext-patreon-btn',
                 href: PATREON_URL,
                 target: '_blank',
                 rel: 'noopener noreferrer',
-            }, React$5.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$5.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$5.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('sprite.supportPatreon')), React$5.createElement('div', { className: 'visage-progress-info' }, confirmedIds.size > 0
-                ? React$5.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmedCount', { confirmed: confirmedIds.size, total: performers.length }))
-                : React$5.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmHint'))), React$5.createElement('div', { className: 'visage-button-group' }, React$5.createElement('button', {
+            }, React$f.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$f.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$f.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('sprite.supportPatreon')), React$f.createElement('div', { className: 'visage-progress-info' }, confirmedIds.size > 0
+                ? React$f.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmedCount', { confirmed: confirmedIds.size, total: performers.length }))
+                : React$f.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmHint'))), React$f.createElement('div', { className: 'visage-button-group' }, React$f.createElement('button', {
                 className: 'visage-btn visage-btn-primary',
                 onClick: addConfirmed,
                 disabled: confirmedIds.size === 0 || adding,
             }, adding ? t('sprite.adding') : t('sprite.confirm', { count: confirmedIds.size }))))))));
+    }
+
+    const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    /**
+     * The Stash tag a label writes to, or null when it has none. Order: the
+     * user's stored mapping (label to tag id, ignored when that tag is gone), a
+     * tag with the same name (case insensitive), a tag with the label as an alias.
+     */
+    function resolveLabelTag(label, userMap, tags) {
+        const chosen = userMap[label] && tags.find(t => t.id === userMap[label]);
+        if (chosen)
+            return { tag: chosen, by: 'user' };
+        const byName = tags.find(t => same(t.name, label));
+        if (byName)
+            return { tag: byName, by: 'name' };
+        const byAlias = tags.find(t => t.aliases.some(a => same(a, label)));
+        return byAlias ? { tag: byAlias, by: 'alias' } : null;
+    }
+    async function loadTagPrefs() {
+        var _a, _b;
+        const s = await getPluginSettings();
+        return { userMap: (_a = s.tagMap) !== null && _a !== void 0 ? _a : {}, never: (_b = s.tagNever) !== null && _b !== void 0 ? _b : [] };
+    }
+    // setPluginSettings merges one level only, so write the whole map back.
+    async function saveTagMapping(label, tagId) {
+        const current = await getPluginSettings();
+        await setPluginSettings({ tagMap: { ...current.tagMap, [label]: tagId } });
+    }
+    async function saveNeverSuggest(labels) {
+        await setPluginSettings({ tagNever: labels });
+    }
+    /**
+     * The Stash tag for a label that is about to be written: its resolved tag, else
+     * a tag found in Stash by now (made in another tab), else a new tag named like
+     * the label.
+     */
+    async function ensureLabelTag(label, resolved) {
+        if (resolved)
+            return resolved.tag;
+        const found = resolveLabelTag(label, {}, await searchTags(label, 50));
+        return found ? found.tag : createTag(label);
+    }
+
+    // A light tag scan that Visage Server could not do. Shown with Try again.
+    class TagScanError extends Error {
+    }
+    // 501: the server runs without a tagger bundle.
+    const NO_BUNDLE = 501;
+    function readResult(data) {
+        return Array.isArray(data === null || data === void 0 ? void 0 : data.tags) && Array.isArray(data === null || data === void 0 ? void 0 : data.markers) ? data : null;
+    }
+    /**
+     * Light scene tag scan: sends the scene's Stash sprite sheet and VTT to
+     * `tag_sprite`. Returns the result and the sprite URL (the tiles are cropped
+     * from it), or null when the scene has no sprite sheet or the run was
+     * cancelled. Throws TagScanError for a server failure. `signal` is the run's
+     * cancel signal: an abort rejects with an AbortError, callers check their own token.
+     */
+    async function tryTagLight(sceneId, onProgress, signal) {
+        var _a;
+        const spriteUrl = await getSpritePath(sceneId);
+        if (!spriteUrl || (signal === null || signal === void 0 ? void 0 : signal.aborted))
+            return null;
+        const vttUrl = spriteUrl.replace(/_sprite\.jpg$/, '_thumbs.vtt');
+        const [spriteResponse, vttResponse] = await Promise.all([fetch(spriteUrl, { signal }), fetch(vttUrl, { signal })]);
+        if (!spriteResponse.ok || !vttResponse.ok)
+            return null;
+        const [imageBlob, vttBlob] = await Promise.all([spriteResponse.blob(), vttResponse.blob()]);
+        let reply;
+        try {
+            reply = await tagSprite(imageBlob, vttBlob, onProgress, signal);
+        }
+        catch (error) {
+            if (error instanceof BackendHttpError && error.status === NO_BUNDLE)
+                throw new TagScanError(t('tag.noBundle'));
+            throw error;
+        }
+        const data = (_a = reply === null || reply === void 0 ? void 0 : reply.data) === null || _a === void 0 ? void 0 : _a[0];
+        if (typeof (data === null || data === void 0 ? void 0 : data.error) === 'string')
+            throw new TagScanError(t('scene.serverScanFailed', { error: data.error }));
+        const result = readResult(data);
+        if (!result)
+            throw new TagScanError(t('tag.noResult'));
+        return { result, spriteUrl };
+    }
+    /**
+     * Deep scene tag scan (`tag_deep`, about 2 minutes): the server reads full size
+     * frames from its own Stash. `onProgress` gets the bar value and the line, which
+     * carries `done` and `total`. Returns null when the scene has no file oshash or
+     * the run was cancelled. Throws DeepScanError for a refusal or failure (the
+     * same cases as the face deep scan), and passes a busy or unreachable backend
+     * through for describeBackendError.
+     */
+    async function tryTagDeep(sceneId, onProgress, signal) {
+        var _a;
+        const oshash = await getSceneOshash(sceneId);
+        if (!oshash || (signal === null || signal === void 0 ? void 0 : signal.aborted))
+            return null;
+        let reply;
+        try {
+            reply = await callGradioAPI('tag_deep', [oshash], onProgress, signal);
+        }
+        catch (error) {
+            if (error instanceof BackendHttpError) {
+                if (error.status === 403) {
+                    throw new DeepScanError(t('scene.deepRefusedOrigin', { origin: window.location.origin }), false, true);
+                }
+                if (error.status === NO_BUNDLE)
+                    throw new DeepScanError(t('tag.noBundle'), false, true);
+                if (error.status !== 429 && error.status !== 503 && error.detail)
+                    throw await deepError(error.detail);
+            }
+            throw error;
+        }
+        if (signal === null || signal === void 0 ? void 0 : signal.aborted)
+            return null;
+        const data = (_a = reply === null || reply === void 0 ? void 0 : reply.data) === null || _a === void 0 ? void 0 : _a[0];
+        if (typeof (data === null || data === void 0 ? void 0 : data.error) === 'string')
+            throw await deepError(data.error);
+        const result = readResult(data);
+        if (!result)
+            throw new DeepScanError(t('tag.noResult'));
+        return result;
+    }
+
+    // Pure rules of the scene tagger review. The modal holds state, these decide.
+    const PRESELECT_SCORE = 0.9;
+    const LIKELY_SCORE = 0.7;
+    // Fire on almost every scene: never preselected, not offered as markers. The
+    // Tags tab shows them in the Cast block (CastStrip), not as cards.
+    const QUIET_GROUPS = ['headcount', 'gender_mix'];
+    // The order for a server that sends no `groups` with its result.
+    const GROUP_ORDER = ['act', 'position', 'climax', 'toys', 'kink', 'wardrobe', 'setting', 'production', 'composition', 'other', 'headcount', 'gender_mix'];
+    const isQuiet = (group) => QUIET_GROUPS.includes(group);
+    /**
+     * Groups in screen order: the server's list (`TaggerResult.groups`), or
+     * GROUP_ORDER without one. A group of `present` that the list does not name
+     * goes last, so a new facet in the bundle shows with no change here.
+     */
+    function groupOrder(groups, present) {
+        const base = (groups === null || groups === void 0 ? void 0 : groups.length) ? groups.map(g => g.id) : GROUP_ORDER;
+        return [...new Set([...base, ...present])];
+    }
+    /** Title of a group: the translated one when there is one, else the server's name, else the id in words. */
+    function groupTitle(group, groups) {
+        var _a, _b;
+        const key = `tag.group.${group}`;
+        const text = t(key);
+        if (text !== key)
+            return text;
+        const words = (_b = (_a = groups === null || groups === void 0 ? void 0 : groups.find(g => g.id === group)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : group.replace(/_/g, ' ');
+        return words.charAt(0).toUpperCase() + words.slice(1);
+    }
+    /** Labels to select up front: score 0.90 and up, a Stash tag, not on the scene, not headcount or gender mix. */
+    function preselectTags(tags, tagFor, sceneTagIds) {
+        const picks = new Set();
+        for (const t of tags) {
+            const stash = tagFor(t.label);
+            if (t.score >= PRESELECT_SCORE && !isQuiet(t.group) && stash && !sceneTagIds.has(stash.id))
+                picks.add(t.label);
+        }
+        return picks;
+    }
+    /**
+     * True when the scene already has a marker with this tag as primary tag that
+     * overlaps at least half of the proposed marker. A point marker (no end) has no
+     * length, so it never overlaps.
+     */
+    function isDuplicateMarker(m, tagId, existing) {
+        const length = m.end - m.start;
+        if (!tagId || length <= 0)
+            return false;
+        return existing.some(e => {
+            var _a;
+            if (e.primaryTagId !== tagId)
+                return false;
+            const overlap = Math.min((_a = e.end_seconds) !== null && _a !== void 0 ? _a : e.seconds, m.end) - Math.max(e.seconds, m.start);
+            return overlap >= length / 2;
+        });
+    }
+    /** Indexes of the markers (in `markers`) to select up front: peak 0.90 and up, a Stash tag, not a duplicate, not quiet. */
+    function preselectMarkers(markers, tagFor, existing) {
+        const picks = new Set();
+        markers.forEach((m, i) => {
+            const stash = tagFor(m.label);
+            if (m.peak_score >= PRESELECT_SCORE && !isQuiet(m.group) && stash && !isDuplicateMarker(m, stash.id, existing))
+                picks.add(i);
+        });
+        return picks;
+    }
+    /**
+     * Drops picks that can no longer be written: a tag the scene has now, a marker
+     * that became a duplicate, a hidden label. Call after anything that changes the
+     * scene or the mapping.
+     */
+    function prunePicks(picks, result, tagFor, sceneTagIds, existing, hidden) {
+        const tags = new Set([...picks.tags].filter(label => {
+            const stash = tagFor(label);
+            return !hidden.has(label) && !(stash && sceneTagIds.has(stash.id));
+        }));
+        const markers = new Set([...picks.markers].filter(i => {
+            var _a;
+            const m = result.markers[i];
+            return m && !hidden.has(m.label) && !isDuplicateMarker(m, (_a = tagFor(m.label)) === null || _a === void 0 ? void 0 : _a.id, existing);
+        }));
+        return { tags, markers };
+    }
+    /** Axis tick spacing in seconds: the smallest round step that gives 12 labels or fewer. */
+    function tickStep(duration) {
+        var _a;
+        return (_a = [10, 30, 60, 120, 300, 600, 900, 1800, 3600].find(s => duration / s <= 12)) !== null && _a !== void 0 ? _a : 7200;
+    }
+    /** Tags by group in screen order (`groupOrder`), then by frame into cards, best score first. Empty groups are left out. Cast groups (headcount, gender mix) are not cards: see `castLanes`. */
+    function groupTags(tags, groups) {
+        return groupOrder(groups, tags.map(tag => tag.group)).filter(group => !isQuiet(group))
+            .map(group => {
+            var _a;
+            const byFrame = new Map();
+            // Sorted first, so each card is best first and the cards are in order of their best tag.
+            for (const tag of tags.filter(t => t.group === group).sort((a, b) => b.score - a.score)) {
+                byFrame.set(tag.frame, [...((_a = byFrame.get(tag.frame)) !== null && _a !== void 0 ? _a : []), tag]);
+            }
+            return { group, title: groupTitle(group, groups), cards: [...byFrame.values()] };
+        })
+            .filter(s => s.cards.length > 0);
+    }
+    /**
+     * One row per label, rows in group order (`groupOrder`) then by first start. Quiet groups are
+     * not offered as markers: they come back apart, for the folded reference list.
+     */
+    function markerRows(markers, hidden = new Set(), groups) {
+        const byLabel = new Map();
+        markers.forEach((marker, index) => {
+            var _a;
+            if (hidden.has(marker.label))
+                return;
+            const row = (_a = byLabel.get(marker.label)) !== null && _a !== void 0 ? _a : { group: marker.group, title: groupTitle(marker.group, groups), label: marker.label, markers: [] };
+            row.markers.push({ index, marker });
+            byLabel.set(marker.label, row);
+        });
+        const all = [...byLabel.values()];
+        all.forEach(r => r.markers.sort((a, b) => a.marker.start - b.marker.start));
+        const screen = groupOrder(groups, all.map(r => r.group));
+        const order = (r) => screen.indexOf(r.group) * 1e7 + r.markers[0].marker.start;
+        all.sort((a, b) => order(a) - order(b));
+        return { rows: all.filter(r => !isQuiet(r.group)), quiet: all.filter(r => isQuiet(r.group)) };
+    }
+    const isCast = (group) => group === 'headcount' || group === 'gender_mix';
+    /** Share of the scene's frames where a label fired, in whole percent. */
+    function sharePercent(fired, frames) {
+        return frames > 0 ? Math.min(100, Math.round((fired / frames) * 100)) : 0;
+    }
+    /** Left and width of a time span on the strip, in percent of the scene. */
+    function segmentGeometry(start, end, duration) {
+        return { left: (start / duration) * 100, width: ((end - start) / duration) * 100 };
+    }
+    /**
+     * True when a segment of `widthPercent` has room for its text. The strip width is
+     * not known here, so this assumes a lane of about 900 px and 6.6 px per character.
+     */
+    function labelFits(widthPercent, label) {
+        return widthPercent * 9 >= label.length * 6.6 + 18;
+    }
+    /** Name of the colour variable of a cast label, `--cast-women-only` for "Women Only". */
+    const castColorVar = (label) => `--cast-${label.toLowerCase().replace(/\s+/g, '-')}`;
+    /**
+     * The Cast block: a lane per group that has tags (Count, then Mix), labels left
+     * to right by first run start. A label with no run goes last, best score first.
+     * `tags` is what the review shows (hidden labels already out), unsure ones included.
+     */
+    function castLanes(tags, markers, frames, duration) {
+        return ['headcount', 'gender_mix'].map(group => {
+            const labels = tags.filter(t => t.group === group).map((tag) => {
+                const segments = markers
+                    .filter(m => m.label === tag.label)
+                    .sort((a, b) => a.start - b.start)
+                    .map(run => ({ run, ...segmentGeometry(run.start, run.end, duration) }));
+                return {
+                    tag, segments,
+                    share: sharePercent(tag.fired, frames),
+                    unsure: tag.score < LIKELY_SCORE,
+                    diamond: segments.length === 0 ? (tag.time / duration) * 100 : null,
+                };
+            });
+            const first = (l) => { var _a, _b; return (_b = (_a = l.segments[0]) === null || _a === void 0 ? void 0 : _a.run.start) !== null && _b !== void 0 ? _b : Infinity; };
+            labels.sort((a, b) => (first(a) === first(b) ? b.tag.score - a.tag.score : first(a) < first(b) ? -1 : 1));
+            return { group, labels };
+        }).filter(lane => lane.labels.length > 0);
+    }
+    /** Index of the scored frame to show at `time`: the last one that started by then, or the first. -1 for an empty timeline. */
+    function frameAt(timeline, time) {
+        if (timeline.length === 0)
+            return -1;
+        let at = 0;
+        for (let i = 1; i < timeline.length && timeline[i].start <= time; i++)
+            at = i;
+        return at;
+    }
+    /** Next card in a grid by screen position: left and right step by one, up and down go to the nearest card in the row above or below. */
+    function moveInGrid(rects, current, key) {
+        if (!rects[current])
+            return current;
+        if (key === 'ArrowRight')
+            return Math.min(rects.length - 1, current + 1);
+        if (key === 'ArrowLeft')
+            return Math.max(0, current - 1);
+        const cur = rects[current];
+        const down = key === 'ArrowDown';
+        let best = current;
+        let bestCost = Infinity;
+        rects.forEach((r, i) => {
+            const dy = down ? r.top - cur.top : cur.top - r.top;
+            if (dy < 8)
+                return;
+            const cost = dy * 4 + Math.abs(r.left - cur.left);
+            if (cost < bestCost) {
+                bestCost = cost;
+                best = i;
+            }
+        });
+        return best;
+    }
+    /** The marker index to focus after an arrow key: left and right walk the segments in screen order, up and down change row and stay near the same time. */
+    function moveMarkerFocus(rows, current, key) {
+        var _a, _b, _c, _d;
+        const flat = rows.flatMap(r => r.markers);
+        const at = flat.findIndex(m => m.index === current);
+        if (at < 0)
+            return (_b = (_a = flat[0]) === null || _a === void 0 ? void 0 : _a.index) !== null && _b !== void 0 ? _b : current;
+        if (key === 'ArrowRight' || key === 'ArrowLeft')
+            return (_d = (_c = flat[at + (key === 'ArrowRight' ? 1 : -1)]) === null || _c === void 0 ? void 0 : _c.index) !== null && _d !== void 0 ? _d : current;
+        const r = rows.findIndex(row => row.markers.some(m => m.index === current));
+        const target = rows[r + (key === 'ArrowDown' ? 1 : -1)];
+        if (!target)
+            return current;
+        const mid = (m) => (m.start + m.end) / 2;
+        const now = mid(flat[at].marker);
+        return target.markers.reduce((a, b) => Math.abs(mid(b.marker) - now) < Math.abs(mid(a.marker) - now) ? b : a).index;
+    }
+    /**
+     * CSS for a sprite tile: the crop of `sheet` that `offset` names, stretched to
+     * fill its box. Percent positions need the sheet size, so null until it is known.
+     */
+    function tileStyle(offset, sheet) {
+        if (!sheet)
+            return null;
+        const [x, y, w, h] = offset;
+        const pos = (at, size, total) => (total > size ? `${(at / (total - size)) * 100}%` : '0%');
+        return {
+            backgroundSize: `${(sheet.width / w) * 100}% ${(sheet.height / h) * 100}%`,
+            backgroundPosition: `${pos(x, w, sheet.width)} ${pos(y, h, sheet.height)}`,
+        };
+    }
+    /**
+     * Where the enlarged frame goes when the pointer is on a card image: beside the image
+     * (right, else left, else on top of it), vertically centred on it, kept inside the viewport.
+     * 16:9, at most `max` wide.
+     */
+    function peekRect(anchor, view, max = 560) {
+        const gap = 12;
+        const width = Math.min(max, view.width - 2 * gap);
+        const height = (width * 9) / 16;
+        const left = anchor.right + gap + width <= view.width ? anchor.right + gap
+            : anchor.left - gap - width >= 0 ? anchor.left - gap - width
+                : (view.width - width) / 2;
+        const top = Math.min(Math.max(gap, anchor.top + anchor.height / 2 - height / 2), view.height - height - gap);
+        return { left, top, width, height };
+    }
+
+    const React$e = window.PluginApi.React;
+    const { useEffect: useEffect$5, useState: useState$6 } = React$e;
+    // Loads the scene's sprite sheet once to learn its size. Null until it is
+    // loaded, and when it fails to load (the tiles then stay empty).
+    function useSpriteSheet(url) {
+        const [sheet, setSheet] = useState$6(null);
+        useEffect$5(() => {
+            setSheet(null);
+            if (!url)
+                return;
+            const img = new Image();
+            let live = true;
+            img.onload = () => { if (live)
+                setSheet({ url, width: img.naturalWidth, height: img.naturalHeight }); };
+            img.src = url;
+            return () => { live = false; };
+        }, [url]);
+        return sheet;
+    }
+    // One frame: `thumb` (an image of that frame from the server, sent by a deep
+    // scan) or else the sprite sheet cropped by `offset`. Fills its
+    // parent, which sets the size (.visage-tag-evidence, .visage-scrub-frame).
+    function SpriteTile({ sheet, offset, thumb }) {
+        const crop = thumb ? null : tileStyle(offset, sheet);
+        const style = thumb ? { backgroundImage: `url("${thumb}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : crop && sheet ? { ...crop, backgroundImage: `url("${sheet.url}")` } : undefined;
+        return React$e.createElement('div', { className: 'visage-tag-tile', style });
+    }
+
+    const React$d = window.PluginApi.React;
+    const { useState: useState$5 } = React$d;
+    const FRAME_HEIGHT = 144;
+    const MAX_FRAME_WIDTH = 256;
+    const POP_PADDING = 10; // padding and border, left plus right or top plus bottom
+    const CAPTION = 20;
+    const GAP = 14; // between the pointer and the popup
+    // Wraps the marker timeline. The pointer over any lane shows the frame the model
+    // scored at that time, and a drag on the axis also moves the playhead. Holds the
+    // pointer state itself, so a move does not render the rows again.
+    function MarkerScrub({ duration, timeline, sheet, thumbs, onPlayhead, children }) {
+        const [spot, setSpot] = useState$5(null);
+        const index = spot && timeline ? frameAt(timeline, spot.time) : -1;
+        const frame = timeline === null || timeline === void 0 ? void 0 : timeline[index];
+        // Without a sprite the offset is all 0: the server's images are 16:9 then, as on the cards.
+        const aspect = frame && frame.offset[3] > 0 ? frame.offset[2] / frame.offset[3] : 16 / 9;
+        const frameWidth = Math.min(MAX_FRAME_WIDTH, FRAME_HEIGHT * aspect);
+        const popWidth = Math.max(frameWidth, 150) + POP_PADDING;
+        // Null when the pointer is left of the lanes (on the labels) and not dragging.
+        const spotOf = (e, dragging) => {
+            var _a, _b;
+            const wrap = e.currentTarget;
+            const lane = wrap.querySelector('.visage-mk-axis-lane').getBoundingClientRect();
+            if (lane.width <= 0 || (!dragging && e.clientX < lane.left))
+                return null;
+            const x = Math.max(lane.left, Math.min(lane.right, e.clientX));
+            const box = wrap.getBoundingClientRect();
+            const top = (_b = (_a = wrap.closest('.visage-sprite-body')) === null || _a === void 0 ? void 0 : _a.getBoundingClientRect().top) !== null && _b !== void 0 ? _b : 0;
+            return {
+                time: ((x - lane.left) / lane.width) * duration,
+                x: x - box.left, y: e.clientY - box.top, width: box.width,
+                below: e.clientY - top < FRAME_HEIGHT + CAPTION + POP_PADDING + GAP,
+            };
+        };
+        const onAxis = (e) => e.target.closest('.visage-mk-axis-lane');
+        return React$d.createElement('div', {
+            className: 'visage-scrub',
+            onPointerDown: (e) => {
+                var _a;
+                const axis = onAxis(e);
+                if (!axis || e.button !== 0)
+                    return;
+                (_a = axis.setPointerCapture) === null || _a === void 0 ? void 0 : _a.call(axis, e.pointerId);
+                const next = spotOf(e, true);
+                setSpot(next);
+                if (next)
+                    onPlayhead(next.time);
+            },
+            onPointerMove: (e) => {
+                const dragging = !!onAxis(e) && (e.buttons & 1) === 1;
+                const next = spotOf(e, dragging);
+                setSpot(next);
+                if (next && dragging)
+                    onPlayhead(next.time);
+            },
+            onPointerLeave: () => setSpot(null),
+            onPointerCancel: () => setSpot(null),
+        }, children, spot && frame && React$d.createElement(React$d.Fragment, null, React$d.createElement('div', { className: 'visage-scrub-line', style: { left: spot.x } }), React$d.createElement('div', {
+            className: 'visage-scrub-pop', 'data-frame': index,
+            style: {
+                width: popWidth,
+                left: Math.max(0, Math.min(spot.width - popWidth, spot.x - popWidth / 2)),
+                top: spot.below ? spot.y + GAP : spot.y - GAP,
+                transform: spot.below ? undefined : 'translateY(-100%)',
+            },
+        }, React$d.createElement('div', { className: 'visage-scrub-frame', style: { width: frameWidth, aspectRatio: String(aspect), margin: '0 auto' } }, React$d.createElement(SpriteTile, { sheet, offset: frame.offset, thumb: thumbs === null || thumbs === void 0 ? void 0 : thumbs[index] })), React$d.createElement('div', { className: 'visage-scrub-cap' }, React$d.createElement('b', null, formatTime(spot.time)), React$d.createElement('span', null, t('tag.mk.scrubFrame', { time: formatTime(frame.start) }))))));
+    }
+
+    const React$c = window.PluginApi.React;
+    const { useState: useState$4 } = React$c;
+    const pct = (m) => Math.round(m.peak_score * 100);
+    function Axis$1({ duration, count }) {
+        const step = tickStep(duration);
+        const ticks = [];
+        for (let s = 0; s <= duration; s += step)
+            ticks.push(s);
+        return React$c.createElement('div', { className: 'visage-mk-axis' }, React$c.createElement('span', { style: { paddingLeft: 12 } }, t('tag.mk.labels', { count })), React$c.createElement('div', { className: 'visage-mk-axis-lane' }, ticks.map(s => React$c.createElement(React$c.Fragment, { key: s }, React$c.createElement('i', { className: 'visage-mk-tick visage-mk-tick-major', style: { left: `${(s / duration) * 100}%` } }), React$c.createElement('span', { className: 'visage-mk-tick-label', style: { left: `${(s / duration) * 100}%` } }, formatTime(s))))));
+    }
+    // The Markers tab: one row per label on a shared time axis, one segment per
+    // proposed marker, and an inspector for the focused segment.
+    function MarkersTab(props) {
+        const { markers, rows, quiet, duration, duplicates, picks, focus, playhead, sheet, timeline, thumbs, stashName } = props;
+        const [showQuiet, setShowQuiet] = useState$4(false);
+        const step = tickStep(duration);
+        const nameOf = (label) => { var _a; return (_a = stashName(label)) !== null && _a !== void 0 ? _a : label; };
+        const rowGroup = (group, title) => React$c.createElement('div', { key: `g-${group}`, className: 'visage-mk-group' }, title);
+        let lastGroup = '';
+        const rowEls = rows.flatMap(row => {
+            const free = row.markers.filter(m => !duplicates.has(m.index));
+            const chosen = free.filter(m => picks.has(m.index)).length;
+            const state = chosen === 0 ? 'none' : chosen === free.length ? 'all' : 'some';
+            const head = row.group !== lastGroup ? [rowGroup(row.group, row.title)] : [];
+            lastGroup = row.group;
+            return [...head, React$c.createElement('div', { key: row.label, className: 'visage-mk-row' }, React$c.createElement('button', {
+                    type: 'button', className: 'visage-mk-label', 'data-row': row.label,
+                    title: t('tag.mk.rowTitle', { label: nameOf(row.label) }),
+                    'aria-pressed': state === 'all',
+                    disabled: free.length === 0,
+                    onClick: () => props.onToggleRow(row.label),
+                }, React$c.createElement('i', { className: 'visage-mk-box', 'data-s': state }), React$c.createElement('span', null, nameOf(row.label)), !stashName(row.label) && React$c.createElement('small', null, t('tag.mk.newTag'))), React$c.createElement('div', { className: 'visage-mk-lane' }, row.markers.map(({ index, marker }) => {
+                    const exists = duplicates.has(index);
+                    const className = [
+                        'visage-mk-seg', getConfidenceClass(pct(marker)),
+                        exists ? 'visage-mk-exists' : '',
+                        picks.has(index) ? 'visage-mk-selected' : '',
+                        index === focus ? 'visage-mk-focused' : '',
+                    ].filter(Boolean).join(' ');
+                    return React$c.createElement('button', {
+                        key: index, type: 'button', className, 'data-mk': index,
+                        style: { left: `${(marker.start / duration) * 100}%`, width: `${((marker.end - marker.start) / duration) * 100}%` },
+                        title: t('tag.mk.segTitle', { label: nameOf(row.label), start: formatTime(marker.start), end: formatTime(marker.end), score: pct(marker) }) + (exists ? t('tag.mk.segExists') : ''),
+                        'aria-pressed': picks.has(index),
+                        onClick: () => { props.onFocus(index); if (!exists)
+                            props.onToggle(index); },
+                        onFocus: () => props.onFocus(index),
+                    });
+                })))];
+        });
+        const quietEls = showQuiet && [
+            React$c.createElement('div', { key: 'qg', className: 'visage-mk-group' }, `${t('tag.group.headcount')} / ${t('tag.group.gender_mix')}`),
+            ...quiet.map(row => React$c.createElement('div', { key: `q-${row.label}`, className: 'visage-mk-row' }, React$c.createElement('div', { className: 'visage-mk-label', style: { cursor: 'default' } }, React$c.createElement('i', { className: 'visage-mk-box' }), React$c.createElement('span', null, nameOf(row.label))), React$c.createElement('div', { className: 'visage-mk-lane' }, row.markers.map(({ index, marker }) => React$c.createElement('span', {
+                key: index, className: `visage-mk-seg ${getConfidenceClass(pct(marker))}`, style: {
+                    left: `${(marker.start / duration) * 100}%`, width: `${((marker.end - marker.start) / duration) * 100}%`, cursor: 'default',
+                },
+            }))))),
+        ];
+        const f = markers[focus];
+        const overlaps = f ? [...new Set(rows.flatMap(r => r.markers)
+                .filter(({ index, marker }) => index !== focus && marker.start < f.end && marker.end > f.start)
+                .map(({ marker }) => nameOf(marker.label)))] : [];
+        const fStash = f ? stashName(f.label) : null;
+        const fState = !f ? '' : duplicates.has(focus) ? t('tag.mk.stateExists')
+            : !fStash ? t('tag.mk.stateCreates', { label: f.label })
+                : t('tag.mk.stateTitle', { tag: fStash });
+        const legend = (cls, style, label) => React$c.createElement('span', null, React$c.createElement('i', { className: cls, style }), t(label));
+        return React$c.createElement(React$c.Fragment, null, React$c.createElement('div', { className: 'visage-mk-tools' }, React$c.createElement('span', null, t('tag.mk.select')), React$c.createElement('button', { type: 'button', className: 'visage-kbd-btn', onClick: () => props.onSelect('confident') }, t('tag.mk.confident')), React$c.createElement('button', { type: 'button', className: 'visage-kbd-btn', onClick: () => props.onSelect('all') }, t('tag.mk.all')), React$c.createElement('button', { type: 'button', className: 'visage-kbd-btn', onClick: () => props.onSelect('none') }, t('tag.mk.none')), React$c.createElement('span', { className: 'visage-mk-legend' }, legend('', { background: 'var(--v-excellent)' }, 'tag.mk.legendSelected'), legend('', { border: '1.5px solid var(--v-good)', boxSizing: 'border-box' }, 'tag.mk.legendNot'), legend('visage-mk-seg visage-mk-exists', { position: 'static', minWidth: 22, height: 10 }, 'tag.mk.legendOnScene'))), rows.length === 0 && quiet.length === 0
+            ? React$c.createElement('div', { className: 'visage-empty-result' }, React$c.createElement('p', null, t('tag.mk.empty')))
+            : React$c.createElement(MarkerScrub, { duration, timeline, sheet, thumbs, onPlayhead: props.onPlayhead }, React$c.createElement('div', { className: 'visage-mk', style: { '--mk-dur': duration, '--mk-step': step } }, React$c.createElement(Axis$1, { duration, count: rows.length }), rowEls, quietEls, quiet.length > 0 && React$c.createElement('button', {
+                type: 'button', className: 'visage-mk-fold', onClick: () => setShowQuiet(!showQuiet),
+            }, showQuiet ? t('tag.mk.quietHide') : t('tag.mk.quietShow', { count: quiet.length })), React$c.createElement('div', {
+                className: 'visage-mk-playhead',
+                style: { left: `calc(var(--mk-label) + (100% - var(--mk-label)) * ${Math.min(1, playhead / duration)})` },
+            }))), f && React$c.createElement('div', { className: 'visage-mk-inspector' }, React$c.createElement('div', { className: 'visage-tag-evidence' }, React$c.createElement(SpriteTile, { sheet, offset: f.offset, thumb: thumbs === null || thumbs === void 0 ? void 0 : thumbs[f.peak_frame] })), React$c.createElement('div', null, React$c.createElement('h4', null, nameOf(f.label)), React$c.createElement('p', null, t('tag.mk.span', {
+            start: formatTime(f.start), end: formatTime(f.end), length: formatTime(f.end - f.start), frames: f.frames, score: pct(f),
+        })), React$c.createElement('p', null, fState), overlaps.length > 0 && React$c.createElement('p', null, t('tag.mk.overlap', { labels: overlaps.join(', ') }))), React$c.createElement('div', { className: 'visage-button-group' }, React$c.createElement(ConfidenceRing, { confidence: pct(f), size: 44 }), React$c.createElement('button', {
+            type: 'button', className: 'visage-btn visage-btn-secondary', onClick: () => props.onSeek(f.start, nameOf(f.label)),
+        }, t('tag.mk.play', { time: formatTime(f.start) })), !duplicates.has(focus) && React$c.createElement('button', {
+            type: 'button', className: 'visage-btn visage-btn-secondary', onClick: () => props.onToggle(focus),
+        }, picks.has(focus) ? t('tag.mk.unpick') : t('tag.mk.pick')))));
+    }
+
+    const React$b = window.PluginApi.React;
+    // Where a label lands in Stash, with the button that changes it.
+    function MapLine({ tag, info, picked, onMap }) {
+        const { resolved } = info;
+        const stop = (e) => e.stopPropagation();
+        const button = (label) => React$b.createElement('button', {
+            type: 'button', className: 'visage-tag-map-btn',
+            onClick: (e) => { stop(e); onMap(); },
+            onKeyDown: stop,
+        }, t(label));
+        if (!resolved) {
+            return React$b.createElement('div', { className: 'visage-tag-map visage-tag-map-none' }, React$b.createElement('span', null, t(picked ? 'tag.mapCreates' : 'tag.mapNone')), picked && React$b.createElement('b', null, tag.label), button('tag.mapBtn'));
+        }
+        const sameName = resolved.tag.name === tag.label;
+        const title = resolved.by === 'user' ? t('tag.mapByUser', { tag: resolved.tag.name })
+            : resolved.by === 'alias' ? t('tag.mapByAlias', { tag: resolved.tag.name })
+                : t('tag.mapByName');
+        return React$b.createElement('div', { className: 'visage-tag-map', title }, sameName
+            ? React$b.createElement('span', null, t('tag.mapMatches'))
+            : React$b.createElement(React$b.Fragment, null, React$b.createElement('span', null, '→'), React$b.createElement('b', null, resolved.tag.name)), button('tag.mapChange'));
+    }
+
+    const React$a = window.PluginApi.React;
+    // Category colours are `--cast-<label>` tokens (visage.css). An unknown label falls back to the accent.
+    const colorStyle = (label) => ({ '--c': `var(${castColorVar(label)}, var(--v-accent))`, '--ct': `var(${castColorVar(label)}-t, #fff)` });
+    const laneName = (group) => t(group === 'headcount' ? 'tag.cast.count' : 'tag.cast.mix');
+    function Axis({ duration }) {
+        const step = tickStep(duration);
+        const ticks = [];
+        for (let s = 0; s <= duration; s += step)
+            ticks.push(s);
+        return React$a.createElement('div', { className: 'visage-mk-axis' }, React$a.createElement('span', null), React$a.createElement('div', { className: 'visage-mk-axis-lane', style: { cursor: 'default' } }, ticks.map(s => React$a.createElement(React$a.Fragment, { key: s }, React$a.createElement('i', { className: 'visage-mk-tick visage-mk-tick-major', style: { left: `${(s / duration) * 100}%` } }), s > 0 && s < duration - step / 4 && React$a.createElement('span', { className: 'visage-mk-tick-label', style: { left: `${(s / duration) * 100}%` } }, formatTime(s))))));
+    }
+    // Segments and diamonds are mouse shortcuts for the chip of their label: not
+    // tab or arrow stops. After a click the chip takes the focus, so the keys go on from there.
+    function Lane({ lane, info, picks, onPick }) {
+        const marks = lane.labels.flatMap(({ tag, segments, diamond, unsure }) => {
+            const onScene = info(tag).onScene;
+            const picked = picks.has(tag.label);
+            const name = onScene ? t('tag.cast.segOnScene', { label: tag.label }) : tag.label;
+            const state = `${picked ? ' visage-cast-picked' : ''}${unsure ? ' visage-cast-low' : ''}`;
+            const common = { type: 'button', tabIndex: -1, 'aria-pressed': picked, 'aria-disabled': onScene || undefined, 'data-toggle': tag.label, onClick: (e) => onPick(tag, e) };
+            if (diamond !== null) {
+                return [React$a.createElement('button', {
+                        ...common, key: tag.label, className: `visage-cast-dot${picked ? ' visage-cast-picked' : ''}`,
+                        style: { ...colorStyle(tag.label), left: `${diamond}%` },
+                        title: t('tag.cast.dotTitle', { label: name, count: tag.fired, time: formatTime(tag.time) }),
+                    })];
+            }
+            return segments.map(({ run, left, width }, i) => {
+                const fits = labelFits(width, tag.label);
+                return React$a.createElement('button', {
+                    ...common, key: `${tag.label}-${i}`, className: `visage-cast-seg${state}${fits ? '' : ' visage-cast-narrow'}`,
+                    style: { ...colorStyle(tag.label), left: `${left}%`, width: `${width}%` },
+                    title: t('tag.cast.segTitle', { label: name, start: formatTime(run.start), end: formatTime(run.end), score: Math.round(run.peak_score * 100) }),
+                }, fits ? `${picked ? '✓ ' : ''}${tag.label}` : null);
+            });
+        });
+        return React$a.createElement('div', { className: 'visage-mk-row' }, React$a.createElement('span', { className: 'visage-cast-lane-name' }, laneName(lane.group)), React$a.createElement('div', { className: 'visage-mk-lane' }, marks));
+    }
+    // One pick target per label. Same keyboard stop as a tag card: role button, data-label.
+    function Chip({ item, tagInfo, picked, focused, frames, onToggle, onFocus, onMap }) {
+        const { tag, share, unsure, segments } = item;
+        const className = [
+            'visage-cast-chip',
+            picked ? 'visage-cast-picked' : '',
+            tagInfo.onScene ? 'visage-cast-existing' : '',
+            focused ? 'visage-cast-focused' : '',
+        ].filter(Boolean).join(' ');
+        return React$a.createElement('div', {
+            className, role: 'button', tabIndex: 0, 'aria-pressed': picked, 'aria-disabled': tagInfo.onScene || undefined, 'data-label': tag.label,
+            title: t('tag.cast.chipTitle', { fired: tag.fired, frames, score: Math.round(tag.score * 100) }),
+            onClick: () => { onFocus(); if (!tagInfo.onScene)
+                onToggle(); },
+            onFocus,
+        }, React$a.createElement('i', { className: 'visage-mk-box', 'data-s': picked ? 'all' : 'none' }), React$a.createElement('span', { className: 'visage-cast-sw', style: colorStyle(tag.label) }), React$a.createElement('b', null, tag.label), React$a.createElement('span', { className: 'visage-chip-pct' }, `${share}%`), segments.length === 0 && React$a.createElement('span', { className: 'visage-cast-meta' }, t('tag.scattered', { count: tag.fired })), unsure && React$a.createElement('span', { className: 'visage-cast-unsure', title: t('tag.cast.unsureTitle', { percent: Math.round(LIKELY_SCORE * 100) }) }, t('tag.cast.unsure')), tagInfo.onScene && React$a.createElement('span', { className: 'visage-cast-on' }, t('tag.onScene')), React$a.createElement(MapLine, { tag, info: tagInfo, picked, onMap }));
+    }
+    // The Cast block of the Tags tab: headcount (Count) and gender mix (Mix) on scene
+    // time, built from the marker runs, with the pick chips under the strip.
+    function CastStrip({ lanes, info, picks, focusLabel, duration, frames, onToggle, onFocus, onMap }) {
+        const onPick = (tag, e) => {
+            var _a, _b, _c;
+            onFocus(tag.label);
+            if (!info(tag).onScene)
+                onToggle(tag.label);
+            const chips = (_b = (_a = e.currentTarget.closest('.visage-cast')) === null || _a === void 0 ? void 0 : _a.querySelectorAll('.visage-cast-chip')) !== null && _b !== void 0 ? _b : [];
+            (_c = [...chips].find(el => el.dataset.label === tag.label)) === null || _c === void 0 ? void 0 : _c.focus();
+        };
+        return React$a.createElement('section', { className: 'visage-tag-group visage-cast' }, React$a.createElement('div', { className: 'visage-tag-group-head' }, React$a.createElement('h3', null, t('tag.cast.title')), React$a.createElement('span', null, t('tag.cast.sub'))), React$a.createElement('div', { className: 'visage-mk visage-cast-strip' }, React$a.createElement(Axis, { duration }), lanes.map(lane => React$a.createElement(Lane, { key: lane.group, lane, info, picks, onPick })), React$a.createElement('div', { className: 'visage-cast-legend' }, lanes.map(lane => React$a.createElement(React$a.Fragment, { key: lane.group }, React$a.createElement('span', { className: 'visage-cast-lane-name' }, laneName(lane.group)), React$a.createElement('div', { className: 'visage-cast-chips' }, lane.labels.map(item => React$a.createElement(Chip, {
+            key: item.tag.label, item, frames,
+            tagInfo: info(item.tag),
+            picked: picks.has(item.tag.label),
+            focused: focusLabel === item.tag.label,
+            onToggle: () => onToggle(item.tag.label),
+            onFocus: () => onFocus(item.tag.label),
+            onMap: () => onMap(item.tag.label),
+        }))))))));
+    }
+
+    const React$9 = window.PluginApi.React;
+    const ReactDOM$1 = window.PluginApi.ReactDOM;
+    // The frame image with its play from button. One per card, shared by the tags of a stack.
+    // Hover shows the frame larger beside the card, in a portal so the scroll area does not clip it.
+    function Evidence({ tag, sheet, thumb, onSeek, children }) {
+        const [peek, setPeek] = React$9.useState(null);
+        return React$9.createElement('div', {
+            className: 'visage-tag-evidence',
+            onMouseEnter: (e) => setPeek(peekRect(e.currentTarget.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight })),
+            onMouseLeave: () => setPeek(null),
+        }, React$9.createElement(SpriteTile, { sheet, offset: tag.offset, thumb }), React$9.createElement('button', {
+            type: 'button',
+            className: 'visage-tag-time',
+            title: t('tag.playFrom'),
+            onClick: (e) => { e.stopPropagation(); onSeek(); },
+            onKeyDown: (e) => e.stopPropagation(),
+        }, formatTime(tag.time)), children, peek && ReactDOM$1.createPortal(React$9.createElement('div', { className: 'visage-tag-peek', style: peek }, React$9.createElement(SpriteTile, { sheet, offset: tag.offset, thumb })), document.body));
+    }
+    // On scene pill or check badge, on the card image.
+    function PickState({ onScene, picked }) {
+        return onScene
+            ? React$9.createElement('div', { className: 'visage-sprite-in-scene' }, t('tag.onScene'))
+            : picked ? React$9.createElement('div', { className: 'visage-sprite-check-badge' }, React$9.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3 }, React$9.createElement('polyline', { points: '20 6 9 17 4 12' }))) : null;
+    }
+    // Pick target attributes, shared by a card and a stacked row. `data-label` is the keyboard stop.
+    const pickTarget = ({ tag, info, picked, onToggle, onFocus }, className) => ({
+        className,
+        role: 'button',
+        tabIndex: 0,
+        'aria-pressed': picked,
+        'aria-disabled': info.onScene || undefined,
+        'data-label': tag.label,
+        onClick: () => { onFocus(); if (!info.onScene)
+            onToggle(); },
+        onFocus, // Tab focus moves the keyboard stop too, so Space acts on this target.
+    });
+    // One line per tag under a shared image (see the stack in TagsTab): score, label, map button.
+    // The mapping is in the tooltip. The label turns amber when no Stash tag matches.
+    function TagRow(props) {
+        const { tag, info, picked, focused, onMap } = props;
+        const percent = Math.round(tag.score * 100);
+        const { resolved } = info;
+        const className = ['visage-tag-card visage-tag-row', info.onScene ? 'visage-tag-row-existing' : '',
+            picked ? 'visage-tag-row-picked' : '', focused ? 'visage-tag-row-focused' : '',
+            resolved ? '' : 'visage-tag-row-unmapped'].filter(Boolean).join(' ');
+        const mapping = !resolved ? t(picked ? 'tag.mapCreates' : 'tag.mapNone')
+            : resolved.tag.name === tag.label ? t('tag.mapMatches') : `→ ${resolved.tag.name}`;
+        const title = [tag.label, mapping, info.onScene ? t('tag.onScene') : ''].filter(Boolean).join(' · ');
+        const stop = (e) => e.stopPropagation();
+        return React$9.createElement('div', { ...pickTarget(props, className), title }, React$9.createElement('span', { className: `visage-tag-row-pct ${getConfidenceClass(percent)}` }, percent), React$9.createElement('span', { className: 'visage-tag-row-label' }, tag.label), React$9.createElement('button', {
+            type: 'button', className: 'visage-tag-row-map',
+            title: t(resolved ? 'tag.mapChange' : 'tag.mapBtn'), 'aria-label': t(resolved ? 'tag.mapChange' : 'tag.mapBtn'),
+            onClick: (e) => { stop(e); onMap(); },
+            onKeyDown: stop,
+        }, '⋯'));
+    }
+    // One pick target with its own image.
+    function TagCard(props) {
+        const { tag, info, picked, focused, duration, sheet, thumb, onMap, onSeek } = props;
+        const percent = Math.round(tag.score * 100);
+        const total = info.runs.reduce((sum, m) => sum + (m.end - m.start), 0);
+        const className = [
+            'visage-sprite-card visage-tag-card',
+            info.onScene ? 'visage-sprite-existing' : '',
+            picked ? 'visage-sprite-confirmed' : '',
+            focused ? 'visage-sprite-focused' : '',
+        ].filter(Boolean).join(' ');
+        return React$9.createElement('div', pickTarget(props, className), React$9.createElement(Evidence, { tag, sheet, thumb, onSeek }, React$9.createElement(PickState, { onScene: info.onScene, picked })), React$9.createElement('div', { className: 'visage-sprite-info' }, React$9.createElement('div', { className: 'visage-sprite-summary' }, React$9.createElement(ConfidenceRing, { confidence: percent, size: 40 }), React$9.createElement('div', { className: 'visage-sprite-summary-text' }, React$9.createElement('span', { className: 'visage-sprite-performer-link' }, tag.label), React$9.createElement('div', { className: 'visage-sprite-stats-row' }, info.runs.length === 0
+            ? React$9.createElement('span', { className: 'visage-sprite-stat' }, t('tag.scattered', { count: tag.fired }))
+            : React$9.createElement(React$9.Fragment, null, React$9.createElement('span', { className: 'visage-sprite-stat' }, info.runs.length === 1 ? t('tag.runsOne') : t('tag.runsMany', { count: info.runs.length })), React$9.createElement('span', { className: 'visage-sprite-stat-sep' }, '·'), React$9.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.totalTime', { time: formatTime(total) })))))), React$9.createElement(MapLine, { tag, info, picked, onMap }), info.runs.length > 0 && React$9.createElement('div', { className: 'visage-sprite-timeline' }, info.runs.map((m, i) => React$9.createElement('div', {
+            key: i,
+            className: `visage-sprite-timeline-seg ${getConfidenceClass(m.peak_score * 100)}`,
+            style: { left: `${(m.start / duration) * 100}%`, width: `${Math.max(((m.end - m.start) / duration) * 100, 0.6)}%` },
+        })))));
+    }
+    // The Tags tab: cards in groups, then the Cast block (headcount and gender mix).
+    function TagsTab(props) {
+        const { sections, cast, info, picks, focusLabel, duration, sheet, thumbs } = props;
+        return React$9.createElement(React$9.Fragment, null, sections.map(section => React$9.createElement('section', {
+            key: section.group,
+            className: 'visage-tag-group',
+        }, React$9.createElement('div', { className: 'visage-tag-group-head' }, React$9.createElement('h3', null, section.title), React$9.createElement('span', null, section.cards.flat().length)), React$9.createElement('div', { className: 'visage-tag-grid' }, section.cards.map(card => {
+            const rows = card.map(tag => React$9.createElement(card.length > 1 ? TagRow : TagCard, {
+                key: tag.label,
+                tag,
+                info: info(tag),
+                picked: picks.has(tag.label),
+                focused: focusLabel === tag.label,
+                duration,
+                sheet,
+                thumb: thumbs === null || thumbs === void 0 ? void 0 : thumbs[tag.frame],
+                onToggle: () => props.onToggle(tag.label),
+                onFocus: () => props.onFocus(tag.label),
+                onMap: () => props.onMap(tag.label),
+                onSeek: () => props.onSeek(tag.time, tag.label),
+            }));
+            if (card.length === 1)
+                return rows[0];
+            // Tags with the same best frame: the image once, a pick row per tag.
+            const lead = card[0];
+            return React$9.createElement('div', { key: `frame-${lead.frame}`, className: 'visage-tag-stack' }, React$9.createElement(Evidence, { tag: lead, sheet, thumb: thumbs === null || thumbs === void 0 ? void 0 : thumbs[lead.frame], onSeek: () => props.onSeek(lead.time, lead.label) }), ...rows);
+        })))), cast.length > 0 && React$9.createElement(CastStrip, {
+            lanes: cast, info, picks, focusLabel, duration, frames: props.frames,
+            onToggle: props.onToggle, onFocus: props.onFocus, onMap: props.onMap,
+        }), (props.unlikelyCount > 0 || props.showUnlikely) && React$9.createElement('button', {
+            type: 'button', className: 'visage-show-more', onClick: props.onToggleUnlikely,
+        }, props.showUnlikely ? t('tag.hideLess') : t('tag.showLess', { count: props.unlikelyCount })));
+    }
+
+    const React$8 = window.PluginApi.React;
+    const { useEffect: useEffect$4, useState: useState$3 } = React$8;
+    const CLOSE_ICON = React$8.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$8.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$8.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }));
+    // Small dialog on top of the tagger modal. Closes on Esc, the backdrop and X.
+    function DialogFrame({ title, onClose, children }) {
+        const shellRef = useModalShell(onClose, true);
+        return React$8.createElement('div', {
+            className: 'visage-modal-backdrop visage-visible visage-map-backdrop',
+            onClick: (e) => { if (e.target === e.currentTarget)
+                onClose(); },
+        }, React$8.createElement('div', { ref: shellRef, className: 'visage-modal visage-visible visage-map-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, React$8.createElement('div', { className: 'visage-modal-header' }, React$8.createElement('div', { className: 'visage-modal-title' }, React$8.createElement('h2', null, title)), React$8.createElement('button', { className: 'visage-modal-close', onClick: onClose, 'aria-label': t('tag.close') }, CLOSE_ICON)), React$8.createElement('div', { className: 'visage-sprite-body' }, children)));
+    }
+    // "Map" and "Change" on a tag card: search the Stash tags and pick one, or
+    // never suggest the label. The caller saves the choice.
+    function TagMapDialog({ label, onPick, onNever, onClose }) {
+        const [query, setQuery] = useState$3('');
+        const [hits, setHits] = useState$3([]);
+        // The newest search wins: answers can come back out of order.
+        useEffect$4(() => {
+            let live = true;
+            searchTags(query).then(found => { if (live)
+                setHits(found); }).catch(() => { if (live)
+                setHits([]); });
+            return () => { live = false; };
+        }, [query]);
+        return React$8.createElement(DialogFrame, { title: t('tag.map.title', { label }), onClose }, React$8.createElement('input', {
+            className: 'visage-map-input',
+            value: query,
+            autoFocus: true,
+            autoComplete: 'off',
+            placeholder: t('tag.map.search'),
+            'aria-label': t('tag.map.search'),
+            onChange: (e) => setQuery(e.target.value),
+        }), React$8.createElement('div', { className: 'visage-map-list' }, hits.length === 0 && React$8.createElement('p', { className: 'visage-map-note' }, t('tag.map.empty')), hits.map(tag => React$8.createElement('button', {
+            key: tag.id, type: 'button', className: 'visage-map-opt', onClick: () => onPick(tag),
+        }, tag.name)), React$8.createElement('button', { type: 'button', className: 'visage-map-opt visage-map-ignore', onClick: onNever }, t('tag.map.never', { label }))), React$8.createElement('p', { className: 'visage-map-note' }, t('tag.map.note')));
+    }
+    // The labels the user hid with "Never suggest", with a way to show one again.
+    function HiddenLabelsDialog({ labels, onShow, onClose }) {
+        return React$8.createElement(DialogFrame, { title: t('tag.hidden.title'), onClose }, React$8.createElement('p', { className: 'visage-map-note', style: { marginTop: 0 } }, t('tag.hidden.note')), React$8.createElement('div', { className: 'visage-map-list' }, labels.length === 0 && React$8.createElement('p', { className: 'visage-map-note' }, t('tag.hidden.empty')), labels.map(label => React$8.createElement('div', { key: label, className: 'visage-hidden-row' }, React$8.createElement('span', null, label), React$8.createElement('button', { type: 'button', className: 'visage-tag-map-btn', onClick: () => onShow(label) }, t('tag.hidden.show'))))));
+    }
+
+    const React$7 = window.PluginApi.React;
+    const { useCallback, useEffect: useEffect$3, useMemo: useMemo$1, useRef: useRef$2, useState: useState$2 } = React$7;
+    // Keyboard stops of the Tags tab: a tag card or a cast chip.
+    const STOPS = '.visage-tag-card, .visage-cast-chip';
+    const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    // The scene tagging review: Tags and Markers tabs fed by one scan. Mounting it
+    // starts the scan of `mode`: 'light' is the sprite scan (`tag_sprite`), 'deep'
+    // the full size frame scan (`tag_deep`, about 2 minutes). `onClose` unmounts it,
+    // `onRetry` mounts a fresh one (the Try again of a failed scan). Cancelling is
+    // by run token, so closing or leaving the scene stops a running scan
+    // (utils/cancel.ts).
+    function SceneTagModal({ sceneId, mode, onClose, onRetry }) {
+        var _a, _b, _c, _d;
+        useLocale();
+        const { showError, showSuccess, showWarning, showHealthBanner, openSettings } = useVisage();
+        const [visible, setVisible] = useState$2(false);
+        const [phase, setPhase] = useState$2('loading');
+        const [message, setMessage] = useState$2('');
+        const [progress, setProgress] = useState$2({ value: 0, label: '' });
+        const [result, setResult] = useState$2(null);
+        const [ctx, setCtx] = useState$2(null);
+        const [spriteUrl, setSpriteUrl] = useState$2(null);
+        const [picks, setPicks] = useState$2({ tags: new Set(), markers: new Set() });
+        const [tab, setTab] = useState$2('tags');
+        const [canRetry, setCanRetry] = useState$2(false);
+        const [showUnlikely, setShowUnlikely] = useState$2(false);
+        const [focusLabel, setFocusLabel] = useState$2(null);
+        const [focusMarker, setFocusMarker] = useState$2(-1);
+        const [playhead, setPlayhead] = useState$2(0);
+        const [docked, setDocked] = useState$2(null);
+        const [mapFor, setMapFor] = useState$2(null);
+        const [hiddenOpen, setHiddenOpen] = useState$2(false);
+        const [writing, setWriting] = useState$2(false);
+        const sheet = useSpriteSheet(spriteUrl);
+        // Latest values for async callbacks and the key handler, which outlive a render.
+        const live = useRef$2({ result, ctx, picks, writing: false, alive: true });
+        live.current.result = result;
+        live.current.ctx = ctx;
+        live.current.picks = picks;
+        // ---- Stash facts: label to tag, scene tags, duplicates ----
+        const resolve = useCallback((label, c = ctx) => c ? resolveLabelTag(label, c.userMap, c.tags) : null, [ctx]);
+        const stashTagOf = useCallback((label, c = ctx) => { var _a, _b; return (_b = (_a = resolve(label, c)) === null || _a === void 0 ? void 0 : _a.tag) !== null && _b !== void 0 ? _b : null; }, [resolve]);
+        const hidden = useMemo$1(() => { var _a; return new Set((_a = ctx === null || ctx === void 0 ? void 0 : ctx.never) !== null && _a !== void 0 ? _a : []); }, [ctx]);
+        const sceneTags = useMemo$1(() => { var _a; return new Set((_a = ctx === null || ctx === void 0 ? void 0 : ctx.sceneTagIds) !== null && _a !== void 0 ? _a : []); }, [ctx]);
+        const duplicates = useMemo$1(() => {
+            const out = new Set();
+            result === null || result === void 0 ? void 0 : result.markers.forEach((m, i) => {
+                var _a, _b;
+                if (isDuplicateMarker(m, (_a = stashTagOf(m.label)) === null || _a === void 0 ? void 0 : _a.id, (_b = ctx === null || ctx === void 0 ? void 0 : ctx.markers) !== null && _b !== void 0 ? _b : []))
+                    out.add(i);
+            });
+            return out;
+        }, [result, ctx, stashTagOf]);
+        // Visible tags: not hidden, and the unlikely ones only on request (or when picked).
+        // Headcount and gender mix are the Cast block: always visible, never folded.
+        const shownTags = useMemo$1(() => { var _a; return ((_a = result === null || result === void 0 ? void 0 : result.tags) !== null && _a !== void 0 ? _a : []).filter(tag => !hidden.has(tag.label)); }, [result, hidden]);
+        const cast = useMemo$1(() => (result ? castLanes(shownTags, result.markers, result.frames, result.duration) : []), [result, shownTags]);
+        const cardTags = shownTags.filter(tag => !isCast(tag.group));
+        const likelyTags = cardTags.filter(tag => tag.score >= LIKELY_SCORE || picks.tags.has(tag.label));
+        const unlikelyCount = cardTags.length - likelyTags.length;
+        const sections = useMemo$1(() => groupTags(showUnlikely ? cardTags : likelyTags, result === null || result === void 0 ? void 0 : result.groups), [shownTags, likelyTags.length, showUnlikely, result]);
+        // Keyboard stops in screen order: cards, then the cast chips.
+        const order = useMemo$1(() => [...sections.flatMap(s => s.cards.flat().map(tag => tag.label)), ...cast.flatMap(lane => lane.labels.map(l => l.tag.label))], [sections, cast]);
+        const { rows, quiet } = useMemo$1(() => { var _a; return markerRows((_a = result === null || result === void 0 ? void 0 : result.markers) !== null && _a !== void 0 ? _a : [], hidden, result === null || result === void 0 ? void 0 : result.groups); }, [result, hidden]);
+        // The focused marker, or the first one shown: never a quiet (headcount, gender mix) or hidden run.
+        const focusAt = rows.some(r => r.markers.some(m => m.index === focusMarker)) ? focusMarker : (_c = (_b = (_a = rows[0]) === null || _a === void 0 ? void 0 : _a.markers[0]) === null || _b === void 0 ? void 0 : _b.index) !== null && _c !== void 0 ? _c : -1;
+        // ---- Scan ----
+        const close = useCallback(() => {
+            if (phase === 'loading')
+                cancelDetection();
+            setVisible(false);
+            setTimeout(onClose, 200);
+        }, [phase, onClose]);
+        const defaultPicks = (r, c) => ({
+            tags: preselectTags(r.tags, l => stashTagOf(l, c), new Set(c.sceneTagIds)),
+            markers: preselectMarkers(r.markers, l => stashTagOf(l, c), c.markers),
+        });
+        useEffect$3(() => {
+            live.current.alive = true;
+            requestAnimationFrame(() => setVisible(true));
+            const run = resetCancelled();
+            const onProgress = (value, desc, line) => {
+                var _a;
+                if (run.cancelled)
+                    return;
+                if (mode === 'light') {
+                    setProgress({ value, label: desc });
+                    return;
+                }
+                setProgress({
+                    value,
+                    label: desc === 'scoring' ? t('tag.deepScoring') : (line === null || line === void 0 ? void 0 : line.total) ? t('tag.deepReading', { done: (_a = line.done) !== null && _a !== void 0 ? _a : 0, total: line.total }) : '',
+                });
+            };
+            (async () => {
+                var _a, _b, _c;
+                try {
+                    const [scan, scene, prefs, tags] = await Promise.all([
+                        mode === 'light'
+                            ? tryTagLight(sceneId, onProgress, run.signal)
+                            // The sprite sheet only crops the tiles, so a missing one is not an error.
+                            : Promise.all([tryTagDeep(sceneId, onProgress, run.signal), getSpritePath(sceneId).catch(() => null)])
+                                .then(([result, spriteUrl]) => result && { result, spriteUrl }),
+                        getSceneTagState(sceneId), loadTagPrefs(), getAllTags(),
+                    ]);
+                    if (run.cancelled)
+                        return;
+                    if (!scan) {
+                        setMessage(t(mode === 'light' ? 'tag.noSprite' : 'scene.deepNoFile'));
+                        setPhase('message');
+                        return;
+                    }
+                    const c = { tags, sceneTagIds: scene.tagIds, markers: scene.markers, userMap: prefs.userMap, never: prefs.never };
+                    setCtx(c);
+                    setResult(scan.result);
+                    setSpriteUrl(scan.spriteUrl);
+                    setPicks(defaultPicks(scan.result, c));
+                    setPhase('ready');
+                }
+                catch (error) {
+                    // A cancelled run's fetches reject with an AbortError: not a failure.
+                    if (run.cancelled)
+                        return;
+                    console.error(`[Visage] scene ${mode} tag error:`, error);
+                    const backend = describeBackendError(error);
+                    if (mode === 'deep') {
+                        // The deep scan names its own failures: show them here, with Try again when a retry can work.
+                        if (backend === null || backend === void 0 ? void 0 : backend.unreachable) {
+                            onClose();
+                            showHealthBanner(backend.message);
+                            return;
+                        }
+                        const deepError = error instanceof DeepScanError ? error : null;
+                        setMessage((_b = (_a = deepError === null || deepError === void 0 ? void 0 : deepError.message) !== null && _a !== void 0 ? _a : backend === null || backend === void 0 ? void 0 : backend.message) !== null && _b !== void 0 ? _b : t('scene.failed', { error: getErrorMessage(error) }));
+                        setCanRetry(!deepError || deepError.retry);
+                        setPhase('message');
+                        return;
+                    }
+                    onClose();
+                    if (backend === null || backend === void 0 ? void 0 : backend.unreachable) {
+                        showHealthBanner(backend.message);
+                        return;
+                    }
+                    const text = error instanceof TagScanError ? error.message : (_c = backend === null || backend === void 0 ? void 0 : backend.message) !== null && _c !== void 0 ? _c : t('scene.failed', { error: getErrorMessage(error) });
+                    showError(text, { label: t('error.retry'), run: onRetry });
+                }
+            })();
+            return () => { live.current.alive = false; run.cancel(); };
+        }, []);
+        // ---- Picks ----
+        const refreshStash = async () => {
+            const c = live.current.ctx;
+            if (!c)
+                return null;
+            const [scene, tags] = await Promise.all([getSceneTagState(sceneId), getAllTags()]);
+            return { ...c, tags, sceneTagIds: scene.tagIds, markers: scene.markers };
+        };
+        // Stores a changed context and drops picks that can no longer be written.
+        const applyContext = (c) => {
+            const r = live.current.result;
+            setCtx(c);
+            if (r)
+                setPicks(p => prunePicks(p, r, l => stashTagOf(l, c), new Set(c.sceneTagIds), c.markers, new Set(c.never)));
+        };
+        const toggleTag = (label) => setPicks(p => {
+            const tags = new Set(p.tags);
+            if (!tags.delete(label))
+                tags.add(label);
+            return { ...p, tags };
+        });
+        const toggleMarkers = (indexes, on) => setPicks(p => {
+            const markers = new Set(p.markers);
+            indexes.forEach(i => (on ? markers.add(i) : markers.delete(i)));
+            return { ...p, markers };
+        });
+        const toggleMarker = (index) => toggleMarkers([index], !picks.markers.has(index));
+        const toggleRow = (label) => {
+            var _a, _b;
+            const free = (_b = (_a = rows.find(r => r.label === label)) === null || _a === void 0 ? void 0 : _a.markers.filter(m => !duplicates.has(m.index)).map(m => m.index)) !== null && _b !== void 0 ? _b : [];
+            toggleMarkers(free, !free.every(i => picks.markers.has(i)));
+        };
+        const selectMarkers = (what) => {
+            const free = rows.flatMap(r => r.markers).filter(m => !duplicates.has(m.index));
+            const chosen = what === 'none' ? [] : free.filter(m => what === 'all' || m.marker.peak_score >= 0.9).map(m => m.index);
+            setPicks(p => ({ ...p, markers: new Set(chosen) }));
+        };
+        // ---- Writes ----
+        // Both writes keep the modal open, offer Undo, and turn written items into "On scene".
+        const write = async (work, errorKey) => {
+            if (live.current.writing)
+                return;
+            live.current.writing = true;
+            setWriting(true);
+            try {
+                const done = await work();
+                if (!done)
+                    return;
+                const { message, undo } = done;
+                // The write worked: a failed re-read must not hide Undo or invite a second write.
+                const fresh = await refreshStash().catch(() => null);
+                if (fresh && live.current.alive)
+                    applyContext(fresh);
+                const action = {
+                    label: t('error.undo'),
+                    run: async () => {
+                        try {
+                            await undo();
+                            const after = await refreshStash();
+                            if (after && live.current.alive)
+                                applyContext(after);
+                            showSuccess(t('error.undone'));
+                        }
+                        catch (error) {
+                            showError(t('error.undoFailed', { error: getErrorMessage(error) }));
+                        }
+                    },
+                };
+                showSuccess(message, action);
+            }
+            catch (error) {
+                console.error('[Visage] tag write error:', error);
+                showError(t(errorKey, { error: getErrorMessage(error) }));
+                const fresh = await refreshStash().catch(() => null);
+                if (fresh && live.current.alive)
+                    applyContext(fresh);
+            }
+            finally {
+                live.current.writing = false;
+                if (live.current.alive)
+                    setWriting(false);
+            }
+        };
+        // The Stash tag ids for labels, creating the ones that have none.
+        const tagsForLabels = async (labels) => {
+            const out = new Map();
+            for (const label of labels)
+                out.set(label, await ensureLabelTag(label, resolve(label)));
+            return out;
+        };
+        const writablePicks = () => ({
+            labels: [...picks.tags].filter(l => !hidden.has(l) && !(stashTagOf(l) && sceneTags.has(stashTagOf(l).id))),
+            markers: [...picks.markers].filter(i => !duplicates.has(i) && (result === null || result === void 0 ? void 0 : result.markers[i]) && !hidden.has(result.markers[i].label)),
+        });
+        const applyTags = () => confirmDiscardUnsavedEdits() ? write(async () => {
+            const { labels } = writablePicks();
+            if (labels.length === 0)
+                return null;
+            const tags = await tagsForLabels(labels);
+            const before = await addTagsToScene(sceneId, [...tags.values()].map(x => x.id));
+            const added = [...tags.values()].map(x => x.id).filter(id => !before.includes(id));
+            return {
+                message: labels.length === 1 ? t('tag.toast.addedOne') : t('tag.toast.addedMany', { count: labels.length }),
+                // Removes only what this write added, so tags set meanwhile stay.
+                undo: async () => {
+                    const { tagIds } = await getSceneTagState(sceneId);
+                    await setSceneTags(sceneId, tagIds.filter(id => !added.includes(id)));
+                },
+            };
+        }, 'tag.toast.addError') : undefined;
+        const applyMarkers = () => write(async () => {
+            const { markers: indexes } = writablePicks();
+            if (indexes.length === 0)
+                return null;
+            const chosen = indexes.map(i => result.markers[i]);
+            const tags = await tagsForLabels([...new Set(chosen.map(m => m.label))]);
+            const ids = await createSceneMarkers(sceneId, chosen.map(m => {
+                const tag = tags.get(m.label);
+                return { title: tag.name, seconds: m.start, end_seconds: m.end, primaryTagId: tag.id };
+            }));
+            return {
+                message: ids.length === 1 ? t('tag.toast.markersOne') : t('tag.toast.markersMany', { count: ids.length }),
+                undo: () => deleteSceneMarkers(ids),
+            };
+        }, 'tag.toast.markersError');
+        // ---- Mapping and hidden labels ----
+        const saveChange = async (save) => {
+            try {
+                const next = await save();
+                if (next && live.current.alive)
+                    applyContext(next);
+            }
+            catch (error) {
+                showError(t('tag.toast.mapError', { error: getErrorMessage(error) }));
+            }
+        };
+        const mapLabel = (label, tag) => saveChange(async () => {
+            await saveTagMapping(label, tag.id);
+            const c = live.current.ctx;
+            return { ...c, userMap: { ...c.userMap, [label]: tag.id }, tags: c.tags.some(x => x.id === tag.id) ? c.tags : [...c.tags, tag] };
+        }).then(() => setMapFor(null));
+        const setNever = (labels) => saveChange(async () => {
+            await saveNeverSuggest(labels);
+            return { ...live.current.ctx, never: labels };
+        });
+        const neverSuggest = (label) => { var _a; return setNever([...((_a = ctx === null || ctx === void 0 ? void 0 : ctx.never) !== null && _a !== void 0 ? _a : []), label]).then(() => setMapFor(null)); };
+        // ---- Seek and dock ----
+        const seek = async (time, label) => {
+            try {
+                await seekVideo(time);
+            }
+            catch (error) {
+                console.warn('[Visage] seek failed:', error);
+                showWarning(t('tag.seekFailed'));
+                return;
+            }
+            setPlayhead(time);
+            setDocked({ time, label });
+        };
+        // ---- Keys ----
+        const focusEl = (selector) => requestAnimationFrame(() => { var _a; return (_a = document.querySelector(selector)) === null || _a === void 0 ? void 0 : _a.focus(); });
+        const keyHandler = useRef$2((_e) => { });
+        keyHandler.current = (e) => {
+            var _a, _b, _c;
+            if (docked) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setDocked(null);
+                }
+                return;
+            }
+            if (phase !== 'ready' || mapFor !== null || hiddenOpen || e.defaultPrevented || e.altKey)
+                return;
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                if (tab === 'tags')
+                    applyTags();
+                else
+                    applyMarkers();
+                return;
+            }
+            const onCard = e.target instanceof Element && e.target.closest(`${STOPS}, .visage-mk-seg`);
+            if (!onCard && isOwnedByControl(e))
+                return;
+            const key = e.key.toLowerCase();
+            if (tab === 'tags') {
+                const index = Math.max(0, order.indexOf(focusLabel !== null && focusLabel !== void 0 ? focusLabel : ''));
+                if (ARROWS.includes(e.key)) {
+                    e.preventDefault();
+                    const rects = [...document.querySelectorAll(STOPS)].map(el => el.getBoundingClientRect());
+                    const label = order[moveInGrid(rects, index, e.key)];
+                    if (label) {
+                        setFocusLabel(label);
+                        focusEl(`:is(${STOPS})[data-label="${CSS.escape(label)}"]`);
+                    }
+                }
+                else if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    const label = order[index];
+                    const stash = label && stashTagOf(label);
+                    if (label && !(stash && sceneTags.has(stash.id)))
+                        toggleTag(label);
+                }
+                else if (key === 'p') {
+                    const tag = result === null || result === void 0 ? void 0 : result.tags.find(x => x.label === order[index]);
+                    if (tag)
+                        seek(tag.time, tag.label);
+                }
+                else if (key === 'm')
+                    setTab('markers');
+            }
+            else {
+                if (ARROWS.includes(e.key)) {
+                    e.preventDefault();
+                    const next = moveMarkerFocus(rows, focusAt, e.key);
+                    setFocusMarker(next);
+                    focusEl(`[data-mk="${next}"]`);
+                }
+                else if (e.key === ' ' && e.shiftKey) {
+                    const label = (_a = result === null || result === void 0 ? void 0 : result.markers[focusAt]) === null || _a === void 0 ? void 0 : _a.label;
+                    if (label) {
+                        e.preventDefault();
+                        toggleRow(label);
+                    }
+                }
+                else if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    if (focusAt >= 0 && !duplicates.has(focusAt))
+                        toggleMarker(focusAt);
+                }
+                else if (key === 'p') {
+                    const m = result === null || result === void 0 ? void 0 : result.markers[focusAt];
+                    if (m)
+                        seek(m.start, (_c = (_b = stashTagOf(m.label)) === null || _b === void 0 ? void 0 : _b.name) !== null && _c !== void 0 ? _c : m.label);
+                }
+                else if (key === 't')
+                    setTab('tags');
+            }
+        };
+        useEffect$3(() => {
+            const onKey = (e) => keyHandler.current(e);
+            document.addEventListener('keydown', onKey);
+            return () => document.removeEventListener('keydown', onKey);
+        }, []);
+        // The shell handles Esc and the focus trap, but not while something sits on top of it.
+        const shellRef = useModalShell(close, !docked && mapFor === null && !hiddenOpen);
+        // ---- Render ----
+        if (docked) {
+            return React$7.createElement('div', { className: 'visage-dock', role: 'status' }, React$7.createElement('span', null, t('tag.dock', { time: formatTime(docked.time), label: docked.label })), React$7.createElement('button', { className: 'visage-btn visage-btn-primary', onClick: () => setDocked(null) }, t('tag.dockBack'), ' ', React$7.createElement('kbd', null, 'Esc')));
+        }
+        const picksCount = tab === 'tags' ? writablePicks().labels.length : writablePicks().markers.length;
+        const newTagCount = tab === 'tags'
+            ? writablePicks().labels.filter(l => !resolve(l)).length
+            : new Set(writablePicks().markers.map(i => result.markers[i].label).filter(l => !resolve(l))).size;
+        const hint = (keys, label) => React$7.createElement('span', { key: label }, keys.map((k, i) => React$7.createElement(React$7.Fragment, { key: k }, i > 0 && ' ', React$7.createElement('kbd', null, k))), ' ', label);
+        const header = React$7.createElement('div', { className: 'visage-modal-header' }, React$7.createElement('div', { className: 'visage-modal-title' }, React$7.createElement('h2', null, t('tag.title')), mode === 'deep' && phase === 'loading' && React$7.createElement('span', { className: 'visage-mode-pill visage-mode-deep' }, t('tag.modeDeepRunning')), result && React$7.createElement(React$7.Fragment, null, React$7.createElement('div', { className: 'visage-tabs', role: 'tablist' }, ['tags', 'markers'].map(name => React$7.createElement('button', {
+            key: name, type: 'button', role: 'tab', className: 'visage-tab', 'aria-selected': tab === name, onClick: () => setTab(name),
+        }, t(name === 'tags' ? 'tag.tabTags' : 'tag.tabMarkers'), ' ', React$7.createElement('span', { className: 'visage-tab-count' }, name === 'tags' ? shownTags.length : rows.reduce((n, r) => n + r.markers.length, 0))))), React$7.createElement('span', {
+            className: `visage-mode-pill${result.mode === 'deep' ? ' visage-mode-deep' : ''}`,
+            title: t(result.mode === 'deep' ? 'tag.modeDeepTitle' : 'tag.modeLightTitle'),
+        }, t(result.mode === 'deep' ? 'tag.modeDeep' : 'tag.modeLight', { frames: result.frames })))), React$7.createElement('div', { className: 'visage-header-tools' }, hidden.size > 0 && React$7.createElement('button', { type: 'button', className: 'visage-kbd-btn', onClick: () => setHiddenOpen(true) }, t('tag.hidden.button', { count: hidden.size })), React$7.createElement(BackendBadge, null), React$7.createElement(SettingsButton, { onClick: openSettings }), React$7.createElement('button', { className: 'visage-modal-close', onClick: close, 'aria-label': t('tag.close') }, React$7.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$7.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$7.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })))));
+        const running = phase === 'loading';
+        const empty = phase === 'message' || (phase === 'ready' && result && shownTags.length === 0 && rows.length === 0 && quiet.length === 0);
+        let body;
+        if (running) {
+            body = React$7.createElement('div', { className: 'visage-modal-loading' }, React$7.createElement(ScanConveyor, null), React$7.createElement('div', { className: 'visage-scan-progress' }, React$7.createElement('div', { className: 'visage-scan-progress-bar' }, React$7.createElement('div', { className: 'visage-scan-progress-fill', style: { width: `${Math.round(progress.value * 100)}%` } }))), React$7.createElement('span', { className: 'visage-loading-label' }, progress.label || t('sprite.scanning')), mode === 'deep' && React$7.createElement('span', { className: 'visage-matches-assigned' }, t('tag.deepWait')), React$7.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('sprite.cancel')));
+        }
+        else if (empty) {
+            body = React$7.createElement('div', { className: 'visage-sprite-body' }, React$7.createElement('div', { className: 'visage-empty-result' }, React$7.createElement('p', null, phase === 'message' ? message : t((result === null || result === void 0 ? void 0 : result.mode) === 'deep' ? 'tag.emptyDeep' : 'tag.empty')), React$7.createElement('div', { className: 'visage-button-group' }, phase === 'message' && canRetry && React$7.createElement('button', { className: 'visage-btn visage-btn-primary', onClick: onRetry }, t('error.retry')), React$7.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('tag.close')))));
+        }
+        else {
+            body = React$7.createElement('div', { className: 'visage-sprite-body' }, tab === 'tags'
+                ? React$7.createElement(TagsTab, {
+                    sections, cast, frames: result.frames,
+                    info: (tag) => {
+                        var _a;
+                        const stash = stashTagOf(tag.label);
+                        return {
+                            resolved: resolve(tag.label),
+                            onScene: !!stash && sceneTags.has(stash.id),
+                            runs: ((_a = result === null || result === void 0 ? void 0 : result.markers) !== null && _a !== void 0 ? _a : []).filter(m => m.label === tag.label),
+                        };
+                    },
+                    picks: picks.tags, focusLabel, duration: result.duration, sheet, thumbs: result.thumbs,
+                    unlikelyCount, showUnlikely, onToggleUnlikely: () => setShowUnlikely(!showUnlikely),
+                    onToggle: toggleTag, onFocus: setFocusLabel, onMap: setMapFor, onSeek: seek,
+                })
+                : React$7.createElement(MarkersTab, {
+                    markers: result.markers, rows, quiet, duration: result.duration, duplicates, picks: picks.markers,
+                    focus: focusAt, playhead, sheet, timeline: result.timeline, thumbs: result.thumbs,
+                    stashName: (label) => { var _a, _b; return (_b = (_a = stashTagOf(label)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : null; },
+                    onToggle: toggleMarker, onToggleRow: toggleRow, onFocus: setFocusMarker, onSeek: seek, onPlayhead: setPlayhead, onSelect: selectMarkers,
+                }));
+        }
+        const footer = phase === 'ready' && !empty && result && React$7.createElement('div', { className: 'visage-modal-footer' }, React$7.createElement('div', { className: 'visage-footer-main' }, React$7.createElement('div', { className: 'visage-kbd-hints' }, tab === 'tags'
+            ? [hint(['←', '→', '↑', '↓'], t('tag.hintMove')), hint(['Space'], t('tag.hintSelect')), hint(['P'], t('tag.hintPlay')), hint(['M'], t('tag.hintMarkers')), hint(['Ctrl', 'Enter'], t('tag.hintAdd'))]
+            : [hint(['←', '→'], t('tag.hintSegment')), hint(['↑', '↓'], t('tag.hintRow')), hint(['Space'], t('tag.hintSelect')), hint(['Shift', 'Space'], t('tag.hintSelectRow')), hint(['P'], t('tag.hintPlay')), hint(['T'], t('tag.hintTags'))]), React$7.createElement('span', { className: 'visage-matches-assigned' }, picksCount === 0
+            ? t(tab === 'tags' ? 'tag.clickToSelect' : 'tag.markersClick')
+            : tab === 'tags'
+                ? t(newTagCount ? 'tag.selectedCreates' : 'tag.selectedOf', { selected: picksCount, total: (showUnlikely ? cardTags : likelyTags).length + cast.reduce((n, lane) => n + lane.labels.length, 0), count: newTagCount, s: newTagCount === 1 ? '' : 's' })
+                : t('tag.markersSelected', { selected: picksCount, total: rows.reduce((n, r) => n + r.markers.filter(m => !duplicates.has(m.index)).length, 0) })), React$7.createElement('div', { className: 'visage-button-group' }, React$7.createElement('button', {
+            className: 'visage-btn visage-btn-primary', disabled: picksCount === 0 || writing,
+            onClick: tab === 'tags' ? applyTags : applyMarkers,
+        }, t(tab === 'tags' ? 'tag.addTags' : 'tag.createMarkers', { count: picksCount })))));
+        return React$7.createElement(React$7.Fragment, null, React$7.createElement('div', {
+            className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
+            onClick: (e) => { if (e.target === e.currentTarget)
+                close(); },
+        }, React$7.createElement('div', {
+            ref: shellRef, className: `visage-modal visage-sprite-modal visage-tagger ${visible ? 'visage-visible' : ''}`,
+            role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tag.title'),
+        }, header, body, footer)), mapFor !== null && React$7.createElement(TagMapDialog, {
+            label: mapFor, onPick: (tag) => mapLabel(mapFor, tag), onNever: () => neverSuggest(mapFor), onClose: () => setMapFor(null),
+        }), hiddenOpen && React$7.createElement(HiddenLabelsDialog, {
+            labels: (_d = ctx === null || ctx === void 0 ? void 0 : ctx.never) !== null && _d !== void 0 ? _d : [],
+            onShow: (label) => { var _a; return setNever(((_a = ctx === null || ctx === void 0 ? void 0 : ctx.never) !== null && _a !== void 0 ? _a : []).filter(l => l !== label)); },
+            onClose: () => setHiddenOpen(false),
+        }));
+    }
+
+    const React$6 = window.PluginApi.React;
+    const { useEffect: useEffect$2, useState: useState$1 } = React$6;
+    // The tagger state and the deep scan state (getTaggerSupport) for the current
+    // endpoint, from one /health GET. Same rules as useDeepScanSupport: checks
+    // again when the endpoint changes and on each click `isMenuToggle` accepts.
+    // deepOffHint (useDeepScanSupport) words the hint of either muted state.
+    // Always null on Cloud, with no network call. `loaded` is false until the
+    // first answer.
+    function useTaggerSupport(isMenuToggle) {
+        var _a, _b;
+        const [endpoint, setEndpoint] = useState$1(getApiEndpoint);
+        const [support, setSupport] = useState$1(null);
+        const hosted = isHostedEndpoint(endpoint);
+        useEffect$2(() => {
+            const onChange = () => setEndpoint(getApiEndpoint());
+            window.addEventListener(ENDPOINT_CHANGED_EVENT, onChange);
+            return () => window.removeEventListener(ENDPOINT_CHANGED_EVENT, onChange);
+        }, []);
+        useEffect$2(() => {
+            setSupport(null);
+            if (hosted)
+                return;
+            // Only the newest check may set the state: answers can come back out of order.
+            let latest = 0;
+            const check = () => {
+                const mine = ++latest;
+                getTaggerSupport(endpoint).then(s => { if (mine === latest)
+                    setSupport(s); });
+            };
+            check();
+            const onClick = (e) => { if (isMenuToggle(e.target))
+                check(); };
+            document.addEventListener('click', onClick, true);
+            return () => {
+                latest = -1;
+                document.removeEventListener('click', onClick, true);
+            };
+        }, [endpoint, hosted]);
+        return { hosted, loaded: support !== null, tagger: (_a = support === null || support === void 0 ? void 0 : support.tagger) !== null && _a !== void 0 ? _a : null, deep: (_b = support === null || support === void 0 ? void 0 : support.deep) !== null && _b !== void 0 ? _b : null };
+    }
+
+    const React$5 = window.PluginApi.React;
+    // The tagger items of the scene operations menu. They follow the deep scan
+    // item: on Cloud an item is always shown and calls onUpsell, on any other
+    // backend /health decides (ready opens the review, else the item is muted with
+    // the reason as its hint), and no Visage Server answer shows nothing. Checked
+    // again on each open of the dropdown.
+    function TaggerMenuItem({ deep, onOpen, onUpsell }) {
+        var _a, _b;
+        useLocale();
+        const { showWarning } = useVisage();
+        const support = useTaggerSupport(isOpsMenuToggle);
+        const { hosted, tagger } = support;
+        if (!hosted && tagger === null)
+            return null;
+        // Deep tag also needs the deep scan: its hint, or "unavailable" for a server older than it.
+        const offHint = hosted ? null
+            : (_a = deepOffHint(tagger)) !== null && _a !== void 0 ? _a : (deep ? (_b = deepOffHint(support.deep)) !== null && _b !== void 0 ? _b : (support.deep ? null : t('scene.deepUnavailable')) : null);
+        return React$5.createElement('a', {
+            href: '#',
+            // Not Bootstrap's `disabled`: its pointer-events: none would hide the hint.
+            className: `bg-secondary text-white dropdown-item${offHint ? ' visage-menu-item-off' : ''}`,
+            role: 'button',
+            'aria-disabled': offHint ? 'true' : undefined,
+            title: offHint !== null && offHint !== void 0 ? offHint : t(deep ? 'tag.deepMenuItemTitle' : 'tag.menuItemTitle'),
+            onClick: (e) => {
+                e.preventDefault();
+                closeDropdown();
+                if (hosted)
+                    onUpsell();
+                else if (offHint)
+                    showWarning(offHint);
+                else
+                    onOpen();
+            },
+        }, t(deep ? 'tag.deepMenuItem' : 'tag.menuItem'));
+    }
+    // "Tag scene" item: opens the review on the sprite scan.
+    function TagSceneButton(props) {
+        return React$5.createElement(TaggerMenuItem, { deep: false, ...props });
+    }
+    // "Deep tag" item, next to "Tag scene": opens the review on the deep scan.
+    function DeepTagButton(props) {
+        return React$5.createElement(TaggerMenuItem, { deep: true, ...props });
+    }
+    // Shown to Cloud users who pick "Tag scene" or "Deep tag". Render it in a portal to document.body.
+    function TagSceneUpsell({ onClose }) {
+        useLocale();
+        return React$5.createElement(ServerUpsell, { title: t('tag.upsellTitle'), body: t('tag.upsellBody'), onClose });
     }
 
     const React$4 = window.PluginApi.React;
@@ -19753,15 +21374,33 @@
         }, []);
         return anchor ? ReactDOM.createPortal(content(), anchor) : null;
     }
-    // The deep scan upsell lives outside the menu portal, so a re-anchored menu
-    // does not close it. A scene scan outlives a re-anchored menu too, but not the
-    // scene page: leaving it, or moving to another scene, cancels the running scan
-    // and closes its stream.
+    // The deep scan and tagger upsells and the tagger modal live outside the menu
+    // portal, so a re-anchored menu does not close them. A scene scan outlives a
+    // re-anchored menu too, but not the scene page: leaving it, or moving to another
+    // scene, cancels the running scan and closes its stream (the tagger modal is
+    // unmounted with the page, and its scan is cancelled with it).
     function OperationsMenuPortal() {
         const [upsell, setUpsell] = React.useState(false);
+        const [tagUpsell, setTagUpsell] = React.useState(false);
+        // `key` mounts a fresh modal, and so a new scan, for the Try again of a failed one.
+        const [tagging, setTagging] = React.useState(null);
         React.useEffect(() => () => cancelDetection(), []);
-        const menu = useInjectedPortal(findOpsMenuAnchor, () => React.createElement(React.Fragment, null, React.createElement(FaceSearchButton, { menuItem: true }), React.createElement(SceneScanButton, { menuItem: true }), React.createElement(DeepScanButton, { onUpsell: () => setUpsell(true) })));
-        return React.createElement(React.Fragment, null, menu, upsell && ReactDOM.createPortal(React.createElement(DeepScanUpsell, { onClose: () => setUpsell(false) }), document.body));
+        const menu = useInjectedPortal(findOpsMenuAnchor, () => React.createElement(React.Fragment, null, React.createElement(FaceSearchButton, { menuItem: true }), React.createElement(SceneScanButton, { menuItem: true }), React.createElement(DeepScanButton, { onUpsell: () => setUpsell(true) }), React.createElement(TagSceneButton, {
+            onOpen: () => { const id = extractIdFromProps(null); if (id)
+                setTagging({ sceneId: id, mode: 'light', key: 0 }); },
+            onUpsell: () => setTagUpsell(true),
+        }), React.createElement(DeepTagButton, {
+            onOpen: () => { const id = extractIdFromProps(null); if (id)
+                setTagging({ sceneId: id, mode: 'deep', key: 0 }); },
+            onUpsell: () => setTagUpsell(true),
+        })));
+        return React.createElement(React.Fragment, null, menu, upsell && ReactDOM.createPortal(React.createElement(DeepScanUpsell, { onClose: () => setUpsell(false) }), document.body), tagUpsell && ReactDOM.createPortal(React.createElement(TagSceneUpsell, { onClose: () => setTagUpsell(false) }), document.body), tagging && ReactDOM.createPortal(React.createElement(SceneTagModal, {
+            key: tagging.key,
+            sceneId: tagging.sceneId,
+            mode: tagging.mode,
+            onClose: () => setTagging(null),
+            onRetry: () => setTagging({ ...tagging, key: tagging.key + 1 }),
+        }), document.body));
     }
     function ImageOperationsMenuPortal() {
         return useInjectedPortal(findOpsMenuAnchor, () => React.createElement(FaceSearchButton, { menuItem: true }));
