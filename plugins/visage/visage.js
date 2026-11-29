@@ -8206,6 +8206,7 @@
         // ---- ErrorDialog.tsx ----
         'error.dismiss': 'Dismiss',
         'error.retry': 'Try again',
+        'unsavedEdits.confirm': 'You have unsaved edits on this page. Visage saves to Stash, and Stash then reloads the form and discards them. Continue anyway?',
         'error.undo': 'Undo',
         'error.undone': 'Change undone.',
         'error.undoFailed': 'Could not undo: {error}',
@@ -10901,6 +10902,19 @@
         };
     }
 
+    // Stash's scene and image edit forms reset to the saved record whenever it
+    // changes in the Apollo cache, and a Visage write changes it. Stash enables the
+    // form's Save button only while the form has unsaved edits, so an enabled one
+    // means the write would discard them.
+    function hasUnsavedStashEdits() {
+        return document.querySelector('.edit-buttons .edit-button.btn-primary:not(:disabled)') !== null;
+    }
+    // Call at the start of a click handler that writes to the open scene or image.
+    // True to go on: the form is clean, or the user accepted losing the edits.
+    function confirmDiscardUnsavedEdits() {
+        return !hasUnsavedStashEdits() || window.confirm(t('unsavedEdits.confirm'));
+    }
+
     // Call before adding performers to a scene or image. The returned "Undo"
     // action restores the performer list as it was at snapshot time:
     //   const undo = await snapshot(scenario, id);
@@ -10913,6 +10927,8 @@
             return {
                 label: t('error.undo'),
                 run: async () => {
+                    if (!confirmDiscardUnsavedEdits())
+                        return;
                     try {
                         await setContentPerformers(scenario, contentId, before);
                         showSuccess(t('error.undone'));
@@ -11588,6 +11604,8 @@
                     close();
                     return;
                 }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 const ok = await addSinglePerformer(stashId, source);
                 if (ok) {
@@ -11684,6 +11702,8 @@
                     close();
                     return;
                 }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 const addedIds = [];
                 for (const { id: stashId, source: sourceName } of entries) {
@@ -12084,6 +12104,8 @@
                 const pid = await resolvePid(stashId);
                 if (!pid)
                     return;
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 await addPerformerToContent(scenario, scenarioId, pid);
                 showSuccess(t('faceMatch.toast.added.scenes', { name: (_b = (_a = performers.find(p => p.id === stashId)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : '' }), undo);
@@ -12111,6 +12133,8 @@
             let addedCount = 0;
             let lastAddedId = '';
             try {
+                if (!confirmDiscardUnsavedEdits())
+                    return;
                 const undo = await snapshotForUndo(scenario, scenarioId);
                 for (const stashId of ids) {
                     const key = `sprite-add-${stashId}`;
