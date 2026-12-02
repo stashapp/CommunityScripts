@@ -5,6 +5,7 @@ import sys
 import requests
 import json
 import time
+import math
 
 
 per_page = 100
@@ -22,6 +23,10 @@ def getTag(name):
 
 
 def processScene(scene):
+    if scene is None:
+        # The hook queues a task by scene id; the scene may be deleted before it runs.
+        log.debug("Scene not found, it may have been deleted; skipping")
+        return
     getTag("[TPDBMarker]")
     for sid in scene["stash_ids"]:
         if sid["endpoint"] == TPDB_ENDPOINT:
@@ -99,7 +104,7 @@ def processAll():
     )[0]
     log.info(str(count) + " scenes to submit.")
     i = 0
-    for r in range(1, int(count / per_page) + 1):
+    for r in range(1, math.ceil(count / per_page) + 1):
         log.info(
             "fetching data: %s - %s %0.1f%%"
             % (
