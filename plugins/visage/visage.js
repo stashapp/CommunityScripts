@@ -1,8 +1,8 @@
 (function () {
     'use strict';
 
-    const React$h = window.PluginApi.React;
-    const { createContext, useContext, useReducer, useCallback: useCallback$7 } = React$h;
+    const React$m = window.PluginApi.React;
+    const { createContext, useContext, useReducer, useCallback: useCallback$8 } = React$m;
     const initialState = {
         scenario: null,
         scenarioId: null,
@@ -21,13 +21,14 @@
         errorDialog: null,
         healthBanner: null,
         settingsOpen: false,
+        emptyResult: null,
     };
     function visageReducer(state, action) {
         switch (action.type) {
             case 'SET_SCENARIO':
                 return { ...state, scenario: action.scenario, scenarioId: action.id };
             case 'SET_MATCHES':
-                return { ...state, matches: action.matches, showMatchModal: true };
+                return { ...state, matches: action.matches, showMatchModal: true, emptyResult: null };
             case 'SET_FACES_DATA':
                 return { ...state, facesData: action.data, frameSelectorUrl: action.url, showFrameSelector: true };
             case 'SET_SELECTED_FACE':
@@ -41,23 +42,25 @@
                 return { ...state, loading: newLoading };
             }
             case 'SHOW_MATCH_MODAL':
-                return { ...state, showMatchModal: action.show };
+                return { ...state, showMatchModal: action.show, emptyResult: null };
             case 'SHOW_FRAME_SELECTOR':
                 return { ...state, showFrameSelector: action.show };
             case 'SHOW_SPRITE_MODAL':
-                return { ...state, showSpriteModal: action.show };
+                return { ...state, showSpriteModal: action.show, emptyResult: null };
             case 'CLEAR_MATCHES':
-                return { ...state, matches: [], showMatchModal: false };
+                return { ...state, matches: [], showMatchModal: false, emptyResult: null };
             case 'START_MATCH_SEARCH':
-                return { ...state, matches: [], showMatchModal: true };
+                return { ...state, matches: [], showMatchModal: true, emptyResult: null };
             case 'SET_SPRITE_RESULT':
-                return { ...state, spriteResult: action.result, showSpriteModal: true };
+                return { ...state, spriteResult: action.result, showSpriteModal: true, emptyResult: null };
             case 'CLEAR_SPRITE_RESULT':
-                return { ...state, spriteResult: null, showSpriteModal: false, scanProgress: 0, scanProgressDesc: '' };
+                return { ...state, spriteResult: null, showSpriteModal: false, scanProgress: 0, scanProgressDesc: '', emptyResult: null };
+            case 'SHOW_EMPTY_RESULT':
+                return { ...state, emptyResult: action.result };
             case 'SET_DETECTION_MODE':
                 return { ...state, detectionMode: action.mode };
             case 'SHOW_ERROR_DIALOG':
-                return { ...state, errorDialog: { message: action.message, variant: action.variant } };
+                return { ...state, errorDialog: { message: action.message, variant: action.variant, action: action.action } };
             case 'HIDE_ERROR_DIALOG':
                 return { ...state, errorDialog: null };
             case 'SHOW_HEALTH_BANNER':
@@ -83,77 +86,80 @@
             scenario: scenario || null,
             scenarioId: scenarioId || null,
         });
-        const setScenario = useCallback$7((scenario, id) => {
+        const setScenario = useCallback$8((scenario, id) => {
             dispatch({ type: 'SET_SCENARIO', scenario, id });
         }, []);
-        const setMatches = useCallback$7((matches) => {
+        const setMatches = useCallback$8((matches) => {
             dispatch({ type: 'SET_MATCHES', matches });
         }, []);
-        const setFacesData = useCallback$7((data, url) => {
+        const setFacesData = useCallback$8((data, url) => {
             dispatch({ type: 'SET_FACES_DATA', data, url });
         }, []);
-        const setSelectedFace = useCallback$7((id) => {
+        const setSelectedFace = useCallback$8((id) => {
             dispatch({ type: 'SET_SELECTED_FACE', id });
         }, []);
-        const setLoading = useCallback$7((key, value) => {
+        const setLoading = useCallback$8((key, value) => {
             dispatch({ type: 'SET_LOADING', key, value });
         }, []);
-        const clearLoading = useCallback$7((key) => {
+        const clearLoading = useCallback$8((key) => {
             dispatch({ type: 'CLEAR_LOADING', key });
         }, []);
-        const showMatchModalFn = useCallback$7((show) => {
+        const showMatchModalFn = useCallback$8((show) => {
             dispatch({ type: 'SHOW_MATCH_MODAL', show });
         }, []);
-        const showFrameSelectorFn = useCallback$7((show) => {
+        const showFrameSelectorFn = useCallback$8((show) => {
             dispatch({ type: 'SHOW_FRAME_SELECTOR', show });
         }, []);
-        const showSpriteModalFn = useCallback$7((show) => {
+        const showSpriteModalFn = useCallback$8((show) => {
             dispatch({ type: 'SHOW_SPRITE_MODAL', show });
         }, []);
-        const clearMatches = useCallback$7(() => {
+        const clearMatches = useCallback$8(() => {
             dispatch({ type: 'CLEAR_MATCHES' });
         }, []);
-        const startMatchSearch = useCallback$7(() => {
+        const startMatchSearch = useCallback$8(() => {
             dispatch({ type: 'START_MATCH_SEARCH' });
         }, []);
-        const setSpriteResult = useCallback$7((result) => {
+        const setSpriteResult = useCallback$8((result) => {
             dispatch({ type: 'SET_SPRITE_RESULT', result });
         }, []);
-        const clearSpriteResult = useCallback$7(() => {
+        const clearSpriteResult = useCallback$8(() => {
             dispatch({ type: 'CLEAR_SPRITE_RESULT' });
         }, []);
-        const setDetectionMode = useCallback$7((mode) => {
+        const setDetectionMode = useCallback$8((mode) => {
             dispatch({ type: 'SET_DETECTION_MODE', mode });
         }, []);
-        const setScanProgress = useCallback$7((progress, desc) => {
+        const setScanProgress = useCallback$8((progress, desc) => {
             dispatch({ type: 'SET_SCAN_PROGRESS', progress, desc });
         }, []);
-        const reset = useCallback$7(() => {
+        const reset = useCallback$8(() => {
             dispatch({ type: 'RESET' });
         }, []);
-        const showError = useCallback$7((message) => {
-            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'error' });
+        const showError = useCallback$8((message, action) => {
+            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'error', action });
         }, []);
-        const showWarning = useCallback$7((message) => {
-            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'warning' });
+        const showWarning = useCallback$8((message, action) => {
+            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'warning', action });
         }, []);
-        const showSuccess = useCallback$7((message) => {
-            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'success' });
+        const showSuccess = useCallback$8((message, action) => {
+            dispatch({ type: 'SHOW_ERROR_DIALOG', message, variant: 'success', action });
         }, []);
-        const hideErrorDialog = useCallback$7(() => {
+        const hideErrorDialog = useCallback$8(() => {
             dispatch({ type: 'HIDE_ERROR_DIALOG' });
         }, []);
-        const showHealthBanner = useCallback$7((message) => {
+        const showHealthBanner = useCallback$8((message) => {
             dispatch({ type: 'SHOW_HEALTH_BANNER', message });
         }, []);
-        const hideHealthBanner = useCallback$7(() => {
+        const hideHealthBanner = useCallback$8(() => {
             dispatch({ type: 'HIDE_HEALTH_BANNER' });
         }, []);
-        const openSettings = useCallback$7(() => {
+        const openSettings = useCallback$8(() => {
             dispatch({ type: 'SHOW_SETTINGS' });
         }, []);
-        const closeSettings = useCallback$7(() => {
+        const closeSettings = useCallback$8(() => {
             dispatch({ type: 'HIDE_SETTINGS' });
+        }, []);
+        const showEmptyResult = useCallback$8((message, action) => {
+            dispatch({ type: 'SHOW_EMPTY_RESULT', result: { message, action } });
         }, []);
         const value = {
             state,
@@ -182,8 +188,9 @@
             hideHealthBanner,
             openSettings,
             closeSettings,
+            showEmptyResult,
         };
-        return React$h.createElement(VisageContext.Provider, { value }, children);
+        return React$m.createElement(VisageContext.Provider, { value }, children);
     }
     function useVisage() {
         const context = useContext(VisageContext);
@@ -8031,24 +8038,869 @@
 
     });
 
-    let _cancelled = false;
-    function cancelDetection() { _cancelled = true; }
-    function resetCancelled() { _cancelled = false; }
-    function isCancelled() { return _cancelled; }
+    // English source dictionary. Every user-facing string in the plugin lives here.
+    // Keys are namespaced by component. `{var}` tokens are interpolated via t().
+    // Adding a new string: add it here with an English value; every locale dict is
+    // Partial, so missing keys fall back to English automatically.
+    const en = {
+        // ---- BackendSettings.tsx ----
+        'backendSettings.title': 'Backend settings',
+        'backendSettings.closeAria': 'Close settings',
+        'backendSettings.backendAria': 'Backend settings',
+        'backendSettings.changeBackend': 'Change backend',
+        'backendSettings.backendLabel': 'Backend',
+        'backendSettings.local': 'Local',
+        'backendSettings.cloud': 'Cloud (Hugging Face)',
+        'backendSettings.cloudNote': 'Images are sent to the Hugging Face cloud service.',
+        'backendSettings.hintPrefix': 'Want your images to stay on your network?',
+        'backendSettings.hintLink': 'Run a private server via Patreon',
+        'backendSettings.urlLabel': 'URL',
+        'backendSettings.testing': 'Testing connection…',
+        'backendSettings.testConnection': 'Test connection',
+        'backendSettings.testingShort': 'Testing…',
+        'backendSettings.cancel': 'Cancel',
+        'backendSettings.save': 'Save',
+        'backendSettings.feedback.reachable': 'Connection successful. Backend is ready.',
+        'backendSettings.feedback.restart': 'Connection successful. New data was downloaded. Restart Visage Server to use it.',
+        'backendSettings.feedback.degraded': 'Backend reachable but degraded (models or index not loaded).',
+        'backendSettings.feedback.unreachable': 'Backend unreachable. Check the URL and that the backend is running.',
+        'backendSettings.feedback.noHealth': 'Nothing at {url}/health. Remove any path after the port, for example http://192.168.1.50:7860.',
+        'backendSettings.saveAnyway': 'Save anyway',
+        'backendSettings.sync.title': 'Stash Sync',
+        'backendSettings.sync.lastSynced': 'Last synced: {time}',
+        'backendSettings.sync.neverSynced': 'Never synced',
+        'backendSettings.sync.performers': '{count} performers in index',
+        'backendSettings.sync.button': 'Sync',
+        'backendSettings.sync.syncing': 'Syncing…',
+        'backendSettings.sync.done': 'Done',
+        'backendSettings.sync.alreadyRunning': 'Sync already in progress',
+        'backendSettings.sync.error': 'Sync failed',
+        'backendSettings.sync.connectionLost': 'Connection lost',
+        'backendSettings.sync.off': 'Stash sync is off. Add url to visage.toml in the server data folder, then restart Visage Server.',
+        'backendSettings.sync.lastError': 'Last sync failed: {error}',
+        // ---- FaceMatchModal.tsx ----
+        'faceMatch.close': 'Close',
+        'faceMatch.title.scenes': 'Who is in this frame?',
+        'faceMatch.title.images': 'Who is in this image?',
+        'faceMatch.title.performers': 'Match this performer',
+        'faceMatch.showMore': 'Show {count} more',
+        'faceMatch.showFewer': 'Show fewer',
+        'faceMatch.allExisting.scenes': 'Everyone found is already in this scene',
+        'faceMatch.allExisting.images': 'Everyone found is already on this image',
+        'faceMatch.allExisting.performers': 'This performer is already linked',
+        'faceMatch.confirm.scenes': 'Add to scene ({count})',
+        'faceMatch.confirm.images': 'Add to image ({count})',
+        'faceMatch.confirm.performers': 'Link ({count})',
+        'faceMatch.adding.scenes': 'Adding…',
+        'faceMatch.adding.images': 'Adding…',
+        'faceMatch.adding.performers': 'Linking…',
+        'faceMatch.toast.added.scenes': 'Added {name} to this scene.',
+        'faceMatch.toast.added.images': 'Added {name} to this image.',
+        'faceMatch.toast.addedMany.scenes': 'Added {count} performers to this scene.',
+        'faceMatch.toast.addedMany.images': 'Added {count} performers to this image.',
+        'faceMatch.stashboxMissing': 'No stash-box configured.',
+        'faceMatch.stashboxMissingBody': ' Add a stash-box provider in Settings → Metadata Providers to enable performer import.',
+        'faceMatch.stashboxWrongName': 'No "StashDB" provider found.',
+        'faceMatch.stashboxWrongNameBody': ' Performer import requires a provider named "StashDB". Rename your provider in Settings → Metadata Providers.',
+        'faceMatch.learnMore': 'Learn more.',
+        'faceMatch.scanning': 'Looking for faces…',
+        'faceMatch.faceAlt': 'Face {index}',
+        'faceMatch.detected': 'Detected',
+        'faceMatch.detectedFaceAlt': 'Detected face',
+        'faceMatch.vs': 'vs',
+        'faceMatch.supportPatreon': 'Support on Patreon',
+        'faceMatch.ofSelected': '{selected} of {total} faces selected',
+        'faceMatch.clickToSelect': 'Click a match to select it',
+        'faceMatch.kbSwitch': 'Switch faces',
+        'faceMatch.kbSelect': 'Select performers',
+        'faceMatch.kbToggle': 'Toggle select',
+        'faceMatch.kbAddInstant': 'Shift+click to add instantly',
+        'faceMatch.toast.addError': 'Failed to add performer: {error}',
+        'faceMatch.toast.noStashbox': 'No stash-box configured. Add a stash-box provider in Settings → Metadata Providers to enable performer import. See {url}',
+        'faceMatch.toast.noProvider': 'No provider named "StashDB" found. Rename your provider to "StashDB" in Settings → Metadata Providers to enable performer import.',
+        'faceMatch.toast.configureProvider': 'Configure a stash-box provider in Settings → Metadata Providers to enable performer import.',
+        'faceMatch.toast.linked': 'Linked {count} stash ID{s} to this performer.',
+        // ---- SpriteResultModal.tsx ----
+        'sprite.title': 'Who is in this scene?',
+        'sprite.close': 'Close',
+        'sprite.showMore': 'Show {count} less likely matches',
+        'sprite.showFewer': 'Hide less likely matches',
+        'sprite.confirm': 'Add to scene ({count})',
+        'sprite.scanning': 'Scanning scene…',
+        'sprite.cancel': 'Cancel',
+        'sprite.empty': 'No performers found in this scene.',
+        'sprite.detectedFaceAlt': 'Detected face',
+        'sprite.hitsCount': '{count} hit{s}',
+        'sprite.totalTime': '{time} total',
+        'sprite.supportPatreon': 'Support on Patreon',
+        'sprite.confirmedCount': '{confirmed} of {total} selected',
+        'sprite.confirmHint': 'Click a performer to select them',
+        'sprite.adding': 'Adding…',
+        // ---- PerformerCard.tsx ----
+        'gender.male': 'Male',
+        'gender.female': 'Female',
+        'gender.transMale': 'Transgender male',
+        'gender.transFemale': 'Transgender female',
+        'gender.nonBinary': 'Non-binary',
+        'gender.intersex': 'Intersex',
+        'card.excellent': 'Excellent match',
+        'card.good': 'Good match',
+        'card.uncertain': 'Uncertain match',
+        'card.select': 'Select {name}',
+        'card.deselect': 'Deselect {name}',
+        'card.openOn': 'Open on {source}',
+        'card.existing.scenes': 'In scene',
+        'card.existing.images': 'On image',
+        'card.existing.performers': 'Linked',
+        // ---- FaceSearchButton.tsx ----
+        'search.overlayHint': 'Drag around a face. Click or press Enter for the whole frame. Esc to cancel.',
+        'search.noFaces': 'No face found. Try a tighter box around the face.',
+        'search.captureMediaFail': 'Could not capture media. Please ensure the scene/image is fully loaded.',
+        'search.failed': 'Face search failed: {error}',
+        'search.fetchImageFail': 'Could not fetch image from Stash.',
+        'search.captureFail': 'Failed to capture image: {error}',
+        'search.selectFaceImage': 'Select a face within the image.',
+        'search.captureFrameFail': 'Could not capture the current frame.',
+        'search.captureFrameFail2': 'Failed to capture the current frame.',
+        'search.selectFaceVideo': 'Select a face within the video player area.',
+        'search.menuItemTitle': 'Find who is in this frame. Drag a box around a face, or click for the whole frame.',
+        'search.currentFrame': 'Visage: Identify frame',
+        'search.identifyFromImage': 'Visage: Identify',
+        'search.identifyMenuTitle': "Match this performer's image against your stash-boxes and link the stash ID",
+        'search.noPerformerImage': 'No performer image found on this page.',
+        'search.overlayHintImage': 'Drag around a face. Click or press Enter for the whole image. Esc to cancel.',
+        'search.noFacesPerformer': "No face found in this performer's image.",
+        'search.selectAgain': 'Select again',
+        'search.identifyImage': 'Visage: Identify image',
+        'search.imageMenuTitle': 'Find who is in this image. Drag a box around a face, or click for the whole image.',
+        // ---- SceneScanButton.tsx ----
+        'scene.noSprite': 'No sprite sheet or preview video found for this scene. Generate them in Scene settings, then try again.',
+        'scene.noFaces': 'No faces or performers found in this scene’s sprite sheet or preview video.',
+        'scene.failed': 'Scene scan failed: {error}',
+        'scene.menuItemTitle': 'Find everyone in this scene. Needs a generated sprite sheet or preview video.',
+        'scene.wholeScene': 'Visage: Identify scene',
+        'scene.deepScan': 'Visage: Deep scan',
+        'scene.deepScanTitle': 'Scan full size video frames on your Visage Server. Slower than the scene scan, finds more performers.',
+        'scene.deepSprite': 'Finding faces in the sprite sheet',
+        'scene.deepFrames': 'Scanning video frames',
+        'scene.deepNoFaces': 'No performers found in the video frames of this scene.',
+        'scene.deepNoFile': 'This scene has no video file to scan.',
+        'scene.deepNoResult': 'The deep scan ended without a result. Try again.',
+        'scene.deepUpsellTitle': 'Deep scan with Visage Server',
+        'scene.deepUpsellBody': 'Deep scan reads full size video frames from your own Stash. It runs only on Visage Server, your private server, not the shared Cloud. Your videos stay on your machine. Comes with Patreon support.',
+        'scene.deepRefusedOrigin': 'Visage Server does not accept a deep scan from {origin}. Add "{origin}" to allowed_origins in visage.toml, then restart Visage Server.',
+        'scene.deepBusy': 'Visage Server is already running a deep scan. Try again when it is done.',
+        'scene.deepUnavailable': 'Deep scan is off on this Visage Server. Set url in visage.toml, install ffmpeg, then restart Visage Server.',
+        'scene.deepReady': 'Deep scan: ready.',
+        'scene.deepOffNoStash': 'Deep scan: off. No Stash url in visage.toml.',
+        'scene.deepOffNoFfmpeg': 'Deep scan: off. ffmpeg not found. Install ffmpeg or start Visage Server with --ffmpeg <path>.',
+        'scene.deepOffStaticFfmpeg': "Deep scan: off. The ffmpeg found is a static build, which fails on https Stash. Install your system's ffmpeg.",
+        'scene.deepUpdateServer': 'Deep scan: update Visage Server to the newest version.',
+        'scene.deepNeedsNewerServer': 'Deep scan needs a newer Visage Server. Update Visage Server, then reload this page.',
+        'scene.deepOriginWillRefuse': 'Deep scan will refuse this page ({origin}). Add it to allowed_origins in visage.toml, then restart Visage Server.',
+        'scene.deepOtherStash': 'Visage Server reads from {stash_url}, not this Stash ({origin}). Point url in visage.toml at this Stash, then restart Visage Server.',
+        'scene.serverScanFailed': 'Visage Server could not scan this scene: {error}',
+        // ---- BackendHealthBanner.tsx ----
+        'banner.changeBackend': 'Change backend',
+        'banner.dismiss': 'Dismiss',
+        // ---- ErrorDialog.tsx ----
+        'error.dismiss': 'Dismiss',
+        'error.retry': 'Try again',
+        'unsavedEdits.confirm': 'You have unsaved edits on this page. Visage saves to Stash, and Stash then reloads the form and discards them. Continue anyway?',
+        'error.undo': 'Undo',
+        'error.undone': 'Change undone.',
+        'error.undoFailed': 'Could not undo: {error}',
+        // ---- backend errors (gradio.describeBackendError) ----
+        'backend.busy': 'The face recognition service is busy or starting up. Try again in a moment.',
+        'backend.serverError': 'The face recognition service had a problem with this request. Try again.',
+        'backend.unreachableCloud': 'Cannot reach the cloud face recognition service. Check your connection and try again.',
+        'backend.notBackend': 'The server at {url} is not a Visage backend. Check the address in Visage settings.',
+        'backend.unreachableLocal': 'Cannot reach your face recognition server at {url}. Start it and try again.',
+        'backend.cspBlocked': 'Stash blocks requests to {origin}. Add "{origin}" under ui.csp.connect-src in plugins/visage/visage.yml, then reload Stash. Do this again after each Visage update.',
+        'backend.mixedContent': 'Stash is open over https, so the browser blocks the http address {url}. Serve Visage Server over https (for example through your reverse proxy), or open Stash over http.',
+        'backend.loopbackRemote': "localhost means this device, not your server. In Visage settings, use the server's network address, for example http://192.168.1.50:7860.",
+        // ---- FirstRunDialog.tsx ----
+        'firstRun.title': 'Set up your Visage backend',
+        'firstRun.subtitle': 'Visage sends face images to a backend for recognition. Choose where to run it.',
+        'firstRun.cloud': 'Use Hugging Face cloud',
+        'firstRun.cloudNote': 'Zero setup. Images are sent to the Hugging Face cloud service.',
+        'firstRun.local': 'Use my own server',
+        'firstRun.localNote': 'Run the private binary on your own machine or network.',
+        'firstRun.skip': 'Skip for now',
+        // ---- SceneBatchModal.tsx ----
+        'batch.menuItem': 'Identify with Visage',
+        'batch.selectFirst': 'Select one or more scenes first.',
+        'batch.serverOnly': 'Visage Server not found. Check Visage settings.',
+        'batch.upsellTitle': 'Identify {count} scene{s} with Visage Server',
+        'batch.upsellBody': 'Batches run on your own machine, not the shared Cloud. Scan as many scenes as you like. Your images stay private. Comes with Patreon support.',
+        'batch.upsellCta': 'Get Visage Server on Patreon',
+        'batch.upsellHaveServer': 'I have a server',
+        'batch.upsellClose': 'Not now',
+        'batch.title': 'Identifying {count} scene{s}',
+        'batch.deepMenuItem': 'Deep scan with Visage',
+        'batch.deepTitle': 'Deep scanning {count} scene{s}',
+        'batch.titleFound': 'Found {performers} performer{s} in {scenes} of {total} scene{ss}',
+        'batch.titleNone': 'Nothing new to add',
+        'batch.progress': '{done} of {total}',
+        'batch.stop': 'Stop',
+        'batch.stopping': 'Stopping…',
+        'batch.close': 'Close',
+        'batch.done': 'Done',
+        'batch.inScene': 'In scene: {names}',
+        'batch.noPerformers': 'No performers',
+        'batch.showMore': 'Show {count} more',
+        'batch.showFewer': 'Show fewer',
+        'batch.sumMissing': '{count} without sprites',
+        'batch.sumNoMatch': '{count} no match',
+        'batch.sumTagged': '{count} already tagged',
+        'batch.sumFailed': '{count} could not scan',
+        'batch.failedReason': '{count} could not scan: {reason}',
+        'batch.sumSkipped': '{count} skipped',
+        'batch.emptyMissing': 'Scenes without sprites stay selected, so you can run Generate from this menu.',
+        'batch.selectedCount': '{performers} performer{s} in {scenes} scene{ss}',
+        'batch.selectHint': 'Select performers to add',
+        'batch.apply': 'Add to scenes',
+        'batch.applying': 'Adding…',
+        'batch.discard': 'Discard {count} pick{s}?',
+        'batch.keepReviewing': 'Keep reviewing',
+        'batch.discardConfirm': 'Discard',
+        'batch.applied': 'Added {performers} performer{s} to {scenes} scene{ss}.',
+        'batch.partial': 'Could not update {scenes} scene{s}. Picks kept.',
+        'batch.skipped': 'Not on stash-box: {names}',
+        'batch.nothingApplied': 'Nothing added. Check your stash-box setup in Stash settings.',
+        'batch.undoPartial': 'Could not undo {scenes} scene{s}.',
+        // ---- BackendBadge.tsx ----
+        'badge.local': 'Local',
+        'badge.cloud': 'Cloud (Hugging Face)',
+        'badge.title': 'Visage backend: {label}',
+        // ---- DonateFooter.tsx ----
+        'donate.enjoying': 'Enjoying Visage? Help keep it alive',
+        'donate.supportPatreon': 'Support on Patreon',
+        // ---- FaceFrameSelector.tsx ----
+        'frame.close': 'Close frame selector',
+        'frame.seekFail': 'Failed to seek video player.',
+        'frame.selectAt': 'Select face frame at {time}s',
+    };
+
+    // All locale dicts registered by the loader. `en` is always present.
+    const dicts = {
+        en,
+    };
+    function registerLocale(code, dict) {
+        dicts[code.toLowerCase()] = dict;
+    }
+    // The active locale, defaulting to English. Stash does NOT sync the <html lang>
+    // attribute to the UI locale (it stays "en"), so the real locale is read from
+    // the Stash configuration via GraphQL (see services/stash.getStashLanguage) and
+    // applied here through setActiveLocale.
+    let currentLocale = { code: 'en', language: 'en' };
+    // Returns the active locale. Defaults to English until setActiveLocale is called.
+    function getLocale() {
+        return currentLocale;
+    }
+    // Updates the active locale used by t(). Called once the real Stash language is
+    // resolved from the GraphQL configuration.
+    function setActiveLocale(locale) {
+        currentLocale = locale;
+    }
+    function normalizeLocale(lang) {
+        const trimmed = lang.trim().toLowerCase();
+        if (!trimmed)
+            return { code: 'en', language: 'en' };
+        // Stash uses full BCP-47 tags (e.g. "nl-NL"); also tolerate bare "nl".
+        const [language, region] = trimmed.split('-');
+        return { code: trimmed, language, region };
+    }
+    // Translate a key with optional {var} interpolation. Unknown keys fall back
+    // to English (or the raw key if even en lacks it) — never throws.
+    function t(key, vars) {
+        var _a, _b;
+        const locale = getLocale();
+        let value = (_b = (_a = lookup(locale.code, key)) !== null && _a !== void 0 ? _a : en[key]) !== null && _b !== void 0 ? _b : key;
+        if (vars) {
+            for (const [k, v] of Object.entries(vars)) {
+                value = value.split(`{${k}}`).join(String(v));
+            }
+        }
+        return value;
+    }
+    function lookup(code, key) {
+        var _a;
+        const dict = dicts[code];
+        if (dict === null || dict === void 0 ? void 0 : dict[key])
+            return dict[key];
+        const { language } = normalizeLocale(code);
+        if (language && language !== code) {
+            const langDict = dicts[language];
+            if (langDict === null || langDict === void 0 ? void 0 : langDict[key])
+                return langDict[key];
+        }
+        // If the active code is bare (e.g. "nl"), fall back to any dict whose
+        // registered region code shares that language prefix (e.g. "nl-NL").
+        const prefixDict = Object.keys(dicts).find((k) => { var _a; return k.startsWith(language + '-') && ((_a = dicts[k]) === null || _a === void 0 ? void 0 : _a[key]); });
+        if (prefixDict)
+            return (_a = dicts[prefixDict]) === null || _a === void 0 ? void 0 : _a[key];
+        return undefined;
+    }
+    // Pluralization helper: returns the singular when count === 1, else plural.
+    // Falls back to singular for languages where the plural form is not supplied.
+    function pluralize(count, singular, plural) {
+        return count === 1 ? singular : (plural !== null && plural !== void 0 ? plural : singular);
+    }
+
+    let policies = null;
+    let loading = null;
+    // Origins the browser reported as blocked by connect-src on this page.
+    const violated = new Set();
+    let watching = false;
+    const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+    function isLoopbackHost(hostname) {
+        return LOOPBACK.has(hostname.toLowerCase());
+    }
+    function parse(url) {
+        try {
+            return new URL(url);
+        }
+        catch (_a) {
+            return null;
+        }
+    }
+    /**
+     * The connect-src source lists of a Content-Security-Policy header. A header
+     * can hold several policies, joined by commas, and a request must pass each.
+     * A policy without connect-src falls back to default-src. A policy with
+     * neither puts no limit on fetches and is left out.
+     */
+    function parseConnectSrc(header) {
+        var _a;
+        const result = [];
+        for (const policy of header.split(',')) {
+            const directives = new Map();
+            for (const directive of policy.split(';')) {
+                const [name, ...sources] = directive.trim().split(/\s+/);
+                if (name && !directives.has(name.toLowerCase()))
+                    directives.set(name.toLowerCase(), sources);
+            }
+            const list = (_a = directives.get('connect-src')) !== null && _a !== void 0 ? _a : directives.get('default-src');
+            if (list)
+                result.push(list);
+        }
+        return result;
+    }
+    const DEFAULT_PORT = { 'http:': '80', 'https:': '443', 'ws:': '80', 'wss:': '443' };
+    const port = (u) => u.port || DEFAULT_PORT[u.protocol] || '';
+    // A scheme matches itself and its secure upgrade (http: also allows https:).
+    function schemeMatches(source, target) {
+        return source === target || (source === 'http:' && target === 'https:') || (source === 'ws:' && target === 'wss:');
+    }
+    // One CSP source expression against a target URL, after CSP level 3. Paths
+    // are ignored: when unsure, allow, so the plugin never blames the CSP wrongly.
+    function sourceMatches(source, target, page) {
+        const s = source.toLowerCase();
+        if (s === "'self'")
+            return target.origin === page.origin;
+        if (s.startsWith("'"))
+            return false;
+        if (s === '*')
+            return ['http:', 'https:', 'ws:', 'wss:'].includes(target.protocol);
+        if (/^[a-z][a-z0-9+.-]*:$/.test(s))
+            return schemeMatches(s, target.protocol);
+        const m = /^(?:([a-z][a-z0-9+.-]*:)\/\/)?(\*|\*\.[^:/]+|[^:/]+|\[[^\]]+\])(?::(\d+|\*))?(?:\/.*)?$/.exec(s);
+        if (!m)
+            return false;
+        const [, scheme, host, sourcePort] = m;
+        if (!schemeMatches(scheme !== null && scheme !== void 0 ? scheme : page.protocol, target.protocol))
+            return false;
+        const targetHost = target.hostname.toLowerCase();
+        if (host === '*') ;
+        else if (host.startsWith('*.')) {
+            if (!targetHost.endsWith(host.slice(1)))
+                return false;
+        }
+        else if (host !== targetHost) {
+            return false;
+        }
+        if (sourcePort === '*')
+            return true;
+        if (sourcePort)
+            return sourcePort === port(target);
+        // No port: the default port of the source scheme, or of its upgrade.
+        return port(target) === DEFAULT_PORT[target.protocol];
+    }
+    /** True when every policy lets this page fetch `target`. */
+    function cspAllows(list, target, pageUrl) {
+        const url = parse(target);
+        const page = parse(pageUrl);
+        if (!url || !page)
+            return true;
+        return list.every(sources => sources.some(s => sourceMatches(s, url, page)));
+    }
+    /**
+     * Reads Stash's CSP once with a same origin HEAD request and caches it. Also
+     * starts listening for CSP violations. Never throws: an unreadable header
+     * resolves null, and then the CSP is never blamed.
+     */
+    function loadStashCsp() {
+        watchCspViolations();
+        if (!loading) {
+            loading = fetch(document.baseURI || '/', { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' })
+                .then((res) => {
+                var _a;
+                policies = parseConnectSrc((_a = res.headers.get('content-security-policy')) !== null && _a !== void 0 ? _a : '');
+                return policies;
+            })
+                .catch(() => null);
+        }
+        return loading;
+    }
+    function watchCspViolations() {
+        if (watching || typeof document === 'undefined')
+            return;
+        watching = true;
+        document.addEventListener('securitypolicyviolation', (e) => {
+            const directive = e.effectiveDirective || e.violatedDirective || '';
+            if (!directive.startsWith('connect-src') && !directive.startsWith('default-src'))
+                return;
+            const blocked = parse(e.blockedURI);
+            if (blocked)
+                violated.add(blocked.origin);
+        });
+    }
+    /**
+     * Whether Stash's CSP lets this page call `endpoint`: true or false once the
+     * header was read (loadStashCsp), else null. A reported violation counts as
+     * false even before then.
+     */
+    function cspAllowsEndpoint(endpoint, pageUrl = window.location.href) {
+        const url = parse(endpoint);
+        if (!url)
+            return null;
+        if (violated.has(url.origin))
+            return false;
+        return policies ? cspAllows(policies, endpoint, pageUrl) : null;
+    }
+    /**
+     * The message for a browser side block of `endpoint` from this page, or null
+     * when nothing in the browser blocks it. Used before a request too, as a
+     * settings hint. Uses the CSP cached by loadStashCsp.
+     */
+    function blockReason(endpoint, pageUrl = window.location.href) {
+        const url = parse(endpoint);
+        const page = parse(pageUrl);
+        if (!url || !page)
+            return null;
+        if (page.protocol === 'https:' && url.protocol === 'http:' && !isLoopbackHost(url.hostname)) {
+            return t('backend.mixedContent', { url: endpoint });
+        }
+        if (isLoopbackHost(url.hostname) && !isLoopbackHost(page.hostname)) {
+            return t('backend.loopbackRemote');
+        }
+        if (cspAllowsEndpoint(endpoint, pageUrl) === false) {
+            return t('backend.cspBlocked', { origin: url.origin });
+        }
+        return null;
+    }
+
+    const GQL = window.PluginApi.GQL;
+    const getClient = () => window.PluginApi.utils.StashService.getClient();
+    async function getPerformers(performer_id) {
+        const result = await getClient().query({
+            query: GQL.FindPerformersDocument,
+            variables: {
+                performer_filter: {
+                    stash_id_endpoint: {
+                        endpoint: "",
+                        stash_id: performer_id,
+                        modifier: "EQUALS"
+                    }
+                }
+            }
+        });
+        return result.data.findPerformers.performers;
+    }
+    // Live from the server: callers write this list back, and a cached copy would
+    // drop performers added since it was read.
+    async function getPerformersForScene(scene_id) {
+        const result = await getClient().query({
+            query: GQL.FindSceneDocument,
+            variables: { id: scene_id },
+            fetchPolicy: 'network-only',
+        });
+        return result.data.findScene.performers.map((p) => p.id);
+    }
+    // Live from the server: performers may have changed since the list page loaded.
+    async function getScene(scene_id) {
+        var _a, _b, _c, _d;
+        const result = await getClient().query({
+            query: GQL.FindSceneDocument,
+            variables: { id: scene_id },
+            fetchPolicy: 'network-only',
+        });
+        const scene = result.data.findScene;
+        const file = (_a = scene.files) === null || _a === void 0 ? void 0 : _a[0];
+        return {
+            title: scene.title || ((_b = file === null || file === void 0 ? void 0 : file.path) === null || _b === void 0 ? void 0 : _b.split(/[\\/]/).pop()) || scene.id,
+            screenshot: (_d = (_c = scene.paths) === null || _c === void 0 ? void 0 : _c.screenshot) !== null && _d !== void 0 ? _d : null,
+            performerNames: scene.performers.map((p) => p.name),
+            matchIds: matchIdsOf(scene.performers),
+        };
+    }
+    // A match with `source: "stash"` comes from Visage Server's private store (the
+    // performers it synced from this Stash). Its id is the local Stash performer
+    // id, not a stash-box id: add it by id, never scrape a stash-box with it.
+    const LOCAL_SOURCE = 'stash';
+    function isLocalMatch(source) {
+        return source === LOCAL_SOURCE;
+    }
+    /**
+     * Every id a match can carry for these performers: their stash-box ids and
+     * their local Stash ids (private matches). Local ids are numbers and stash-box
+     * ids are UUIDs, so one set holds both. Used to mark matches "In scene".
+     */
+    function matchIdsOf(performers) {
+        return performers.flatMap(p => { var _a; return [p.id, ...((_a = p.stash_ids) !== null && _a !== void 0 ? _a : []).map(s => s.stash_id)]; }).filter(Boolean);
+    }
+    /**
+     * The Stash performer id for a match: the id itself for a private match, an
+     * existing performer linked to the stash-box id, or a new one imported from
+     * the stash-box. Null when the stash-box has no such performer.
+     */
+    async function resolveMatchPerformer(id, source) {
+        if (isLocalMatch(source))
+            return id;
+        const existing = await getPerformers(id);
+        if (existing.length > 0)
+            return existing[0].id;
+        const scraped = await getPerformerDataFromStashID(id, source);
+        if (!scraped)
+            return null;
+        return (await createOrGetPerformer(scraped, id, source)).performerId;
+    }
+    async function getPerformersForImage(image_id) {
+        const result = await getClient().query({
+            query: GQL.FindImageDocument,
+            variables: { id: image_id }
+        });
+        return result.data.findImage.performers.map((p) => p.id);
+    }
+    async function updateScene(scene_id, performer_ids) {
+        return getClient().mutate({
+            mutation: GQL.SceneUpdateDocument,
+            variables: { input: { id: scene_id, performer_ids: performer_ids } }
+        });
+    }
+    async function updateImage(image_id, performer_ids) {
+        return getClient().mutate({
+            mutation: GQL.ImageUpdateDocument,
+            variables: { input: { id: image_id, performer_ids: performer_ids } }
+        });
+    }
+    const STASHBOX_DOCS_URL = 'https://docs.stashapp.cc/metadata-sources/stash-box-instances/';
+    // Finds the stash-box for a match source ("stashdb", "fansdb", "javstash") by
+    // box name or endpoint URL. With a source and no matching box, returns -1:
+    // an ID from one stash-box must never be scraped or saved under another.
+    // The private source "stash" is no stash-box (it would match "StashDB" by
+    // substring): always -1. Without a source, prefers StashDB, else the first box.
+    function getStashBoxIndex(boxes, sourceName) {
+        const find = (key) => boxes.findIndex(b => { var _a, _b; return ((_a = b.name) === null || _a === void 0 ? void 0 : _a.toLowerCase().includes(key)) || ((_b = b.endpoint) === null || _b === void 0 ? void 0 : _b.toLowerCase().includes(key)); });
+        if (isLocalMatch(sourceName))
+            return -1;
+        if (sourceName)
+            return find(sourceName.toLowerCase());
+        const idx = find('stashdb');
+        return idx >= 0 ? idx : 0;
+    }
+    async function getStashboxEndpoint(sourceName) {
+        var _a, _b, _c, _d, _e;
+        const result = await getClient().query({
+            query: GQL.ConfigurationDocument
+        });
+        const boxes = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes;
+        if (!(boxes === null || boxes === void 0 ? void 0 : boxes.length))
+            return null;
+        return (_e = (_d = boxes[getStashBoxIndex(boxes, sourceName)]) === null || _d === void 0 ? void 0 : _d.endpoint) !== null && _e !== void 0 ? _e : null;
+    }
+    // The active Stash UI locale, read from the server-side configuration the same
+    // way the Stash frontend does (App.tsx reads configuration.interface.language).
+    // Falls back to 'en'. Note: Stash does not reflect the locale in <html lang>.
+    async function getStashLanguage() {
+        var _a, _b, _c;
+        try {
+            const result = await getClient().query({
+                query: GQL.ConfigurationDocument,
+            });
+            const lang = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.interface) === null || _c === void 0 ? void 0 : _c.language;
+            return typeof lang === 'string' && lang ? lang : 'en';
+        }
+        catch (err) {
+            console.warn('[Visage] Failed to read Stash language:', err);
+            return 'en';
+        }
+    }
+    // Visage settings stored by Stash under plugin id 'visage' (the yml file name).
+    // Server wide, so they survive cleared browser storage. Keys match `settings`
+    // in plugins/visage/visage.yml, which also shows them in Stash > Settings > Plugins.
+    const PLUGIN_ID = 'visage';
+    async function getPluginSettings() {
+        var _a, _b, _c, _d;
+        const result = await getClient().query({
+            query: GQL.ConfigurationDocument,
+            fetchPolicy: 'network-only',
+        });
+        return ((_d = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.plugins) === null || _c === void 0 ? void 0 : _c[PLUGIN_ID]) !== null && _d !== void 0 ? _d : {});
+    }
+    // configurePlugin replaces the whole map, so merge with the stored settings.
+    async function setPluginSettings(patch) {
+        const current = await getPluginSettings();
+        await getClient().mutate({
+            mutation: GQL.ConfigurePluginDocument,
+            variables: { plugin_id: PLUGIN_ID, input: { ...current, ...patch } },
+        });
+    }
+    async function getStashboxStatus() {
+        var _a, _b, _c;
+        const result = await getClient().query({
+            query: GQL.ConfigurationDocument
+        });
+        const boxes = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes;
+        if (!(boxes === null || boxes === void 0 ? void 0 : boxes.length))
+            return 'empty';
+        const hasStashdb = boxes.some(b => { var _a; return (_a = b.name) === null || _a === void 0 ? void 0 : _a.toLowerCase().includes('stashdb'); });
+        return hasStashdb ? 'configured' : 'mismatch';
+    }
+    async function getPerformerDataFromStashID(stash_id, sourceName) {
+        var _a, _b, _c, _d;
+        const endpointResult = await getClient().query({
+            query: GQL.ConfigurationDocument
+        });
+        const boxes = ((_c = (_b = (_a = endpointResult.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes) || [];
+        const boxIdx = getStashBoxIndex(boxes, sourceName);
+        if (boxIdx < 0) {
+            console.warn(`[Visage] No stash-box configured for source "${sourceName}"`);
+            return undefined;
+        }
+        try {
+            const result = await getClient().query({
+                query: GQL.ScrapeSinglePerformerDocument,
+                variables: {
+                    source: {
+                        stash_box_index: boxIdx
+                    },
+                    input: {
+                        query: stash_id
+                    }
+                }
+            });
+            if (result.errors) {
+                console.warn('[Visage] GraphQL errors in scrapeSinglePerformer:', result.errors);
+            }
+            if (!((_d = result.data) === null || _d === void 0 ? void 0 : _d.scrapeSinglePerformer)) {
+                return undefined;
+            }
+            return result.data.scrapeSinglePerformer.filter((p) => p.remote_site_id === stash_id)[0];
+        }
+        catch (error) {
+            console.warn('[Visage] Exception in scrapeSinglePerformer:', error);
+            return undefined;
+        }
+    }
+    async function createPerformer(performer) {
+        return getClient().mutate({
+            mutation: GQL.PerformerCreateDocument,
+            variables: { input: performer }
+        });
+    }
+    async function findPerformerByName(name, disambiguation) {
+        var _a;
+        if (!name)
+            return undefined;
+        const result = await getClient().query({
+            query: GQL.FindPerformersDocument,
+            variables: {
+                performer_filter: {
+                    name: { value: name, modifier: "EQUALS" },
+                    ...(disambiguation ? { disambiguation: { value: disambiguation, modifier: "EQUALS" } } : {}),
+                },
+            },
+        });
+        return (_a = result.data.findPerformers.performers) === null || _a === void 0 ? void 0 : _a[0];
+    }
+    async function createOrGetPerformer(scraped, stashId, sourceName) {
+        var _a;
+        const performerData = await scrapedPerformerToInput(scraped, stashId, sourceName);
+        const result = await createPerformer(performerData);
+        if (result.errors) {
+            const msg = ((_a = result.errors[0]) === null || _a === void 0 ? void 0 : _a.message) || '';
+            if (!msg.toLowerCase().includes('already exists')) {
+                throw new Error(msg);
+            }
+            const existing = await findPerformerByName(performerData.name, performerData.disambiguation);
+            if (existing) {
+                return { performerId: existing.id, created: false };
+            }
+            throw new Error(msg);
+        }
+        return { performerId: result.data.performerCreate.id, created: true };
+    }
+    async function getScenePath(scene_id, pathKey) {
+        var _a;
+        const result = await getClient().query({
+            query: GQL.FindSceneDocument,
+            variables: { id: scene_id }
+        });
+        return (_a = result.data.findScene.paths[pathKey]) !== null && _a !== void 0 ? _a : null;
+    }
+    // Sprite URL from scene paths, unprobed. Stash returns a path even when the
+    // sprite was never generated, so callers must check the fetch response.
+    async function getSpritePath(scene_id) {
+        return getScenePath(scene_id, 'sprite');
+    }
+    // The oshash of the scene's primary file (files[0]), or null when the scene has
+    // no file or no oshash. A deep scan sends it, not the scene id, so the backend
+    // finds the scene on its own configured Stash.
+    async function getSceneOshash(scene_id) {
+        var _a, _b, _c, _d, _e, _f, _g;
+        const result = await getClient().query({
+            query: GQL.FindSceneDocument,
+            variables: { id: scene_id },
+        });
+        const fingerprints = (_e = (_d = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.findScene) === null || _b === void 0 ? void 0 : _b.files) === null || _c === void 0 ? void 0 : _c[0]) === null || _d === void 0 ? void 0 : _d.fingerprints) !== null && _e !== void 0 ? _e : [];
+        return (_g = (_f = fingerprints.find(f => f.type === 'oshash')) === null || _f === void 0 ? void 0 : _f.value) !== null && _g !== void 0 ? _g : null;
+    }
+    // Whether a generated file exists. One byte, because Stash rejects HEAD with 400.
+    async function fileExists(url) {
+        return (await fetch(url, { headers: { Range: 'bytes=0-0' } })).ok;
+    }
+    // Sprite URL only if the file exists.
+    async function getUrlSprite(scene_id) {
+        const url = await getSpritePath(scene_id);
+        return url && (await fileExists(url)) ? url : null;
+    }
+    async function getImagePath(image_id, pathKey = 'image') {
+        var _a, _b;
+        const result = await getClient().query({
+            query: GQL.FindImageDocument,
+            variables: { id: image_id }
+        });
+        const path = (_b = (_a = result.data.findImage.paths) === null || _a === void 0 ? void 0 : _a[pathKey]) !== null && _b !== void 0 ? _b : null;
+        if (!path)
+            return null;
+        if (typeof path === 'string' && path.startsWith('/')) {
+            return `${window.location.origin}${path}`;
+        }
+        return path;
+    }
+    async function getImageUrl(image_id) {
+        return getImagePath(image_id, 'image');
+    }
+    // Preview URL only if the file exists. Stash returns the path even when the
+    // preview was never generated, and a scan of it fails with a load error.
+    async function getUrlPreview(scene_id) {
+        const url = await getScenePath(scene_id, 'preview');
+        return url && (await fileExists(url)) ? url : null;
+    }
+    async function scrapedPerformerToInput(scraped, stashId, sourceName) {
+        const { images, height, aliases, remote_site_id, stored_id, __typename, tags, ...rest } = scraped;
+        const endpoint = await getStashboxEndpoint(sourceName);
+        return {
+            ...rest,
+            image: images === null || images === void 0 ? void 0 : images[0],
+            height_cm: height,
+            alias_list: typeof aliases === 'string'
+                ? aliases.split(',').map(a => a.trim()).filter(Boolean)
+                : aliases,
+            stash_ids: endpoint ? [{ endpoint, stash_id: stashId }] : undefined,
+        };
+    }
+    async function addPerformerToContent(scenario, contentId, performerId) {
+        const currentIds = await getContentPerformers(scenario, contentId);
+        if (!currentIds.includes(performerId)) {
+            await setContentPerformers(scenario, contentId, [...currentIds, performerId]);
+        }
+    }
+    async function getContentPerformers(scenario, contentId) {
+        return scenario === 'scenes' ? getPerformersForScene(contentId) : getPerformersForImage(contentId);
+    }
+    async function setContentPerformers(scenario, contentId, performerIds) {
+        const update = scenario === 'scenes' ? updateScene : updateImage;
+        await update(contentId, performerIds);
+    }
+    async function findPerformer(performerId) {
+        var _a;
+        const result = await getClient().query({
+            query: GQL.FindPerformerDocument,
+            variables: { id: performerId },
+        });
+        return (_a = result.data) === null || _a === void 0 ? void 0 : _a.findPerformer;
+    }
+    async function getPerformerStashIds(performerId) {
+        var _a, _b;
+        return (_b = (_a = (await findPerformer(performerId))) === null || _a === void 0 ? void 0 : _a.stash_ids) !== null && _b !== void 0 ? _b : [];
+    }
+    // image_path carries Stash's cache-busting token, so it always points at the
+    // current image.
+    async function getPerformerImageUrl(performerId) {
+        var _a, _b;
+        return (_b = (_a = (await findPerformer(performerId))) === null || _a === void 0 ? void 0 : _a.image_path) !== null && _b !== void 0 ? _b : null;
+    }
+    /**
+     * Append candidate stash IDs onto a performer's stash_ids list. Preserves
+     * existing entries and skips stash_ids already present (repeat confirms are
+     * no-ops). Endpoint comes from Stash config via the candidate's source name;
+     * the Gradio response does not carry endpoints.
+     */
+    async function linkCandidatesToPerformer(performerId, entries) {
+        var _a;
+        const existing = await getPerformerStashIds(performerId);
+        const next = [...existing];
+        const seen = new Set(existing.map(s => s.stash_id));
+        for (const { id, source } of entries) {
+            if (seen.has(id))
+                continue;
+            const endpoint = await getStashboxEndpoint(source);
+            if (!endpoint)
+                throw new Error(`No stash-box configured for ${source !== null && source !== void 0 ? source : 'StashDB'}`);
+            next.push({ endpoint, stash_id: id });
+            seen.add(id);
+        }
+        if (next.length === existing.length)
+            return;
+        const res = await getClient().mutate({
+            mutation: GQL.PerformerUpdateDocument,
+            variables: { input: { id: performerId, stash_ids: next } },
+        });
+        if ((_a = res.errors) === null || _a === void 0 ? void 0 : _a.length)
+            throw new Error(res.errors[0].message);
+    }
 
     let MAX_RESULTS = 20;
     const SEARCH_THRESHOLD = 20;
     const STORAGE_KEY = 'visage_api_endpoint';
     const VISAGE_API_URL = 'https://cc1234-stashface-onnx.hf.space';
+    // Fired on window when the stored endpoint changes, so open UI can re-check
+    // what the new backend supports.
+    const ENDPOINT_CHANGED_EVENT = 'visage:endpoint-changed';
+    // Base URL as typed or pasted, made usable: no surrounding space, `http://`
+    // added when there is no scheme (`localhost:7860` would be a path inside
+    // Stash), and a pasted API path (`/gradio_api/...`, `/health`) or trailing
+    // slash removed, so `${base}/health` is always right. Empty stays empty.
+    function normalizeEndpoint(endpoint) {
+        let url = endpoint.trim();
+        if (!url)
+            return '';
+        if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url))
+            url = `http://${url}`;
+        return url.replace(/\/+$/, '').replace(/\/(gradio_api(\/.*)?|health)$/i, '').replace(/\/+$/, '');
+    }
     function getApiEndpoint() {
         var _a;
         if (typeof window !== 'undefined' && ((_a = window.visageConfig) === null || _a === void 0 ? void 0 : _a.apiEndpoint)) {
-            return window.visageConfig.apiEndpoint;
+            return normalizeEndpoint(window.visageConfig.apiEndpoint);
         }
         try {
             const stored = localStorage.getItem(STORAGE_KEY);
             if (stored)
-                return stored;
+                return normalizeEndpoint(stored);
         }
         catch (e) {
             console.warn('Could not read API endpoint from localStorage:', e);
@@ -8056,103 +8908,176 @@
         return VISAGE_API_URL;
     }
     /**
-     * Probe the backend's `/health` endpoint. Resolves the health status when the
-     * backend is up, `null` only when it is genuinely unreachable (network error
-     * or a non-404 error response). Used to surface a "backend offline" state
-     * proactively instead of failing on the first scan. Never throws.
-     *
-     * A `404` on `/health` is treated as reachable-and-healthy: some backends (the
-     * hosted Hugging Face cloud app) don't expose a `/health` route, but a 404
-     * proves the server itself answered, so we must not report it as unreachable.
+     * Why `endpoint` gives no answer, in words that say what to do: a browser
+     * block (mixed content, loopback from another device, Stash's CSP) when one
+     * applies, else the plain unreachable text. Self hosted and Cloud differ.
+     * Sync: uses the CSP read at startup (loadStashCsp), if it is in yet.
      */
-    async function checkHealth(endpoint = getApiEndpoint()) {
+    function unreachableMessage(endpoint) {
+        const blocked = blockReason(endpoint);
+        if (blocked)
+            return blocked;
+        return isHostedEndpoint(endpoint) ? t('backend.unreachableCloud') : t('backend.unreachableLocal', { url: endpoint });
+    }
+    /** GET `/health` once. Never throws. An unreachable result waits for the CSP. */
+    async function probeHealth(endpoint = getApiEndpoint()) {
+        const base = normalizeEndpoint(endpoint);
+        let res;
         try {
-            const res = await fetch(`${endpoint}/health`, { method: 'GET' });
-            if (res.status === 404) {
-                return { status: 'ready', index_docs: null, models_loaded: true };
-            }
-            if (!res.ok)
-                return null;
-            return (await res.json());
+            res = await fetch(`${base}/health`, { method: 'GET' });
         }
         catch (_a) {
-            return null;
+            await loadStashCsp();
+            return { kind: 'unreachable', message: unreachableMessage(base) };
+        }
+        if (res.status === 404)
+            return { kind: 'missing' };
+        if (!res.ok)
+            return { kind: 'error', status: res.status };
+        try {
+            return { kind: 'ok', health: (await res.json()) };
+        }
+        catch (_b) {
+            return { kind: 'notJson' };
         }
     }
-    function setApiEndpoint(endpoint) {
+    // The shared Hugging Face service. Checks the host, not VISAGE_API_URL, because
+    // the build replaces that constant with the configured endpoint.
+    function isHostedEndpoint(endpoint) {
         try {
+            return new URL(endpoint).hostname.toLowerCase().endsWith('.hf.space');
+        }
+        catch (_a) {
+            return false;
+        }
+    }
+    function deepScanState(health) {
+        if (typeof (health === null || health === void 0 ? void 0 : health.index_docs) !== 'number')
+            return null;
+        if (typeof health.deep_scan !== 'boolean')
+            return { ready: false, reason: 'scene.deepNeedsNewerServer' };
+        if (!health.deep_scan)
+            return { ready: false, reason: deepOffReason(health) };
+        if (health.deep_scan_origin === false)
+            return { ready: false, reason: 'scene.deepOriginWillRefuse' };
+        return { ready: true };
+    }
+    function deepOffReason(health) {
+        switch (health.deep_scan_off) {
+            case 'no_stash': return 'scene.deepOffNoStash';
+            case 'no_ffmpeg': return 'scene.deepOffNoFfmpeg';
+            case 'ffmpeg_static': return 'scene.deepOffStaticFfmpeg';
+            // A server from before deep_scan_off: it cannot say which one is missing.
+            default: return 'scene.deepUnavailable';
+        }
+    }
+    /**
+     * The deep scan lines of the settings Test, as message keys (translate with
+     * `{ origin }`). None when no Visage Server answered. A refused origin adds
+     * its own line, or replaces "ready".
+     */
+    function deepScanTestLines(health) {
+        if (typeof (health === null || health === void 0 ? void 0 : health.index_docs) !== 'number')
+            return [];
+        if (typeof health.deep_scan !== 'boolean')
+            return ['scene.deepUpdateServer'];
+        const refused = health.deep_scan_origin === false;
+        if (health.deep_scan)
+            return [refused ? 'scene.deepOriginWillRefuse' : 'scene.deepReady'];
+        return refused ? [deepOffReason(health), 'scene.deepOriginWillRefuse'] : [deepOffReason(health)];
+    }
+    /** deepScanState of the endpoint. Always null on Cloud, with no network call. */
+    // Null on Cloud and when something other than Visage Server answers. A server
+    // that does not answer gives a muted item with the cause, not a missing one.
+    async function getDeepScanState(endpoint = getApiEndpoint()) {
+        if (isHostedEndpoint(endpoint))
+            return null;
+        const probe = await probeHealth(endpoint);
+        if (probe.kind === 'unreachable')
+            return { ready: false, text: probe.message };
+        return deepScanState(probe.kind === 'ok' ? probe.health : null);
+    }
+    function storeLocally(endpoint) {
+        try {
+            const changed = localStorage.getItem(STORAGE_KEY) !== endpoint;
             localStorage.setItem(STORAGE_KEY, endpoint);
+            if (changed)
+                window.dispatchEvent(new Event(ENDPOINT_CHANGED_EVENT));
         }
         catch (e) {
             console.warn('Could not save API endpoint to localStorage:', e);
         }
     }
-    function isPrivateIPv4(octets) {
-        const [a, b, c] = octets.map(Number);
-        if (a === 127)
-            return true;
-        if (a === 10)
-            return true;
-        if (a === 192 && b === 168)
-            return true;
-        if (a === 172 && b >= 16 && b <= 31)
-            return true;
-        if (a === 169 && b === 254)
-            return true;
-        return false;
+    // Saves the endpoint in this browser and in the Stash plugin settings, so other
+    // browsers and a cleared browser storage get it back on the next load.
+    function setApiEndpoint(raw) {
+        const endpoint = normalizeEndpoint(raw);
+        storeLocally(endpoint);
+        setPluginSettings({ apiEndpoint: endpoint }).catch((e) => {
+            console.warn('[Visage] Could not save API endpoint to Stash settings:', e);
+        });
     }
-    function isLocalEndpoint(endpoint) {
-        let hostname;
+    /**
+     * Call once at startup. The Stash setting wins and is copied to localStorage,
+     * so getApiEndpoint stays sync. A browser that has an endpoint the server lacks
+     * (set before this setting existed) pushes it up. Returns true when an endpoint
+     * is now set, so the caller can skip first run onboarding.
+     */
+    async function syncApiEndpointFromStash() {
+        var _a;
+        let local = null;
         try {
-            hostname = new URL(endpoint).hostname;
+            local = localStorage.getItem(STORAGE_KEY);
         }
-        catch (_a) {
-            return false;
+        catch ( /* ignore */_b) { /* ignore */ }
+        try {
+            const server = normalizeEndpoint((_a = (await getPluginSettings()).apiEndpoint) !== null && _a !== void 0 ? _a : '');
+            if (server) {
+                storeLocally(server);
+                return true;
+            }
+            if (local)
+                await setPluginSettings({ apiEndpoint: local });
         }
-        if (!hostname)
-            return false;
-        const lower = hostname.toLowerCase();
-        if (lower === 'localhost')
-            return true;
-        if (lower.endsWith('.local'))
-            return true;
-        const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(lower);
-        if (ipv4)
-            return isPrivateIPv4(ipv4.slice(1));
-        if (!lower.includes('.') && !/[0-9]/.test(lower))
-            return true;
-        return false;
+        catch (e) {
+            console.warn('[Visage] Could not read API endpoint from Stash settings:', e);
+        }
+        return !!local;
     }
     async function getStashStatus(endpoint = getApiEndpoint()) {
+        const status = await fetchStashStatus(endpoint);
+        return status === 'unreachable' ? null : status;
+    }
+    /**
+     * Like getStashStatus, but tells "no answer" ('unreachable') apart from an
+     * answer without a usable status (null: an error status or not JSON, e.g. a
+     * server too old for the route). Never throws.
+     */
+    async function fetchStashStatus(endpoint = getApiEndpoint()) {
+        let res;
         try {
-            const res = await fetch(`${endpoint}/api/stash/status`, { method: 'GET' });
-            if (!res.ok)
-                return null;
-            return (await res.json());
+            res = await fetch(`${normalizeEndpoint(endpoint)}/api/stash/status`, { method: 'GET' });
         }
         catch (_a) {
+            return 'unreachable';
+        }
+        if (!res.ok)
+            return null;
+        try {
+            return (await res.json());
+        }
+        catch (_b) {
             return null;
         }
     }
     async function triggerStashSync(endpoint = getApiEndpoint()) {
-        const res = await fetch(`${endpoint}/api/stash/sync`, { method: 'POST' });
+        const res = await fetch(`${normalizeEndpoint(endpoint)}/api/stash/sync`, { method: 'POST' });
         if (res.status === 409)
             throw new Error('already_running');
         if (!res.ok)
             throw new Error(`Sync failed: ${res.status}`);
         const data = await res.json();
         return data.event_id;
-    }
-    function dataUrlToBlob(dataUrl) {
-        const arr = dataUrl.split(',');
-        const mime = arr[0].match(/:(.*?);/)[1];
-        const bstr = atob(arr[1]);
-        let n = bstr.length;
-        const u8arr = new Uint8Array(n);
-        while (n--) {
-            u8arr[n] = bstr.charCodeAt(n);
-        }
-        return new Blob([u8arr], { type: mime });
     }
     const MAX_LONG_SIDE$1 = 400;
     const JPEG_QUALITY$1 = 0.85;
@@ -8175,32 +9100,90 @@
         });
     }
     const API_PREFIX = '/gradio_api';
-    async function uploadFile(baseUrl, file, name) {
+    // Non-OK HTTP reply from the backend. Kept unwrapped by callGradioAPI so
+    // describeBackendError can turn the status into a plain message. `detail` is
+    // the backend's own `{"error": "..."}` text, when the reply had one.
+    class BackendHttpError extends Error {
+        constructor(stage, status, detail) {
+            super(`${stage} failed: ${status}`);
+            this.stage = stage;
+            this.status = status;
+            this.detail = detail;
+        }
+    }
+    // The URL answered, but not with JSON (e.g. a web page at a wrong address).
+    class NotBackendError extends Error {
+        constructor(stage) {
+            super(`${stage} reply was not JSON`);
+            this.stage = stage;
+        }
+    }
+    async function errorDetail(res) {
+        try {
+            const body = await res.json();
+            return typeof (body === null || body === void 0 ? void 0 : body.error) === 'string' ? body.error : undefined;
+        }
+        catch (_a) {
+            return undefined;
+        }
+    }
+    async function readJson(res, stage) {
+        if (!res.ok)
+            throw new BackendHttpError(stage, res.status, await errorDetail(res));
+        try {
+            return await res.json();
+        }
+        catch (_a) {
+            throw new NotBackendError(stage);
+        }
+    }
+    // User-facing text for a failed backend call. Never shows raw status codes.
+    // `unreachable` means the backend did not answer at all (show the health banner).
+    // Returns null when the error did not come from the backend.
+    function describeBackendError(error) {
+        if (error instanceof NotBackendError) {
+            return { message: t('backend.notBackend', { url: getApiEndpoint() }), unreachable: false };
+        }
+        if (error instanceof BackendHttpError) {
+            const busy = error.status === 503 || error.status === 429;
+            return { message: t(busy ? 'backend.busy' : 'backend.serverError'), unreachable: false };
+        }
+        // Chrome: "Failed to fetch", or "network error" when a stream drops mid read.
+        // Firefox: "NetworkError when attempting to fetch resource."
+        const raw = error instanceof Error ? error.message.toLowerCase() : '';
+        if (raw.includes('failed to fetch') || raw.includes('networkerror') || raw.includes('network error')) {
+            return { message: unreachableMessage(getApiEndpoint()), unreachable: true };
+        }
+        return null;
+    }
+    async function uploadFile(baseUrl, file, name, signal) {
         const formData = new FormData();
         formData.append('files', file, name);
         const res = await fetch(`${baseUrl}${API_PREFIX}/upload`, {
             method: 'POST',
             body: formData,
             credentials: 'omit',
+            signal,
         });
-        if (!res.ok)
-            throw new Error(`Upload failed: ${res.status}`);
-        const paths = await res.json();
+        const paths = await readJson(res, 'Upload');
         return paths[0];
     }
-    async function ssePredict(baseUrl, endpoint, data, onProgress) {
+    // Posts a call and reads its SSE stream to the end. An aborted `signal` stops
+    // the fetches at once (the read rejects with an AbortError) and so closes the
+    // stream: the backend then drops the call, a deep scan frees its slot.
+    async function ssePredict(baseUrl, endpoint, data, onProgress, signal) {
         var _a, _b;
         const res = await fetch(`${baseUrl}${API_PREFIX}/call/${endpoint}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ data }),
             credentials: 'omit',
+            signal,
         });
-        if (!res.ok)
-            throw new Error(`Predict failed: ${res.status}`);
-        const { event_id } = await res.json();
+        const { event_id } = await readJson(res, 'Predict');
         const events = await fetch(`${baseUrl}${API_PREFIX}/call/${endpoint}/${event_id}`, {
             credentials: 'omit',
+            signal,
         });
         const reader = (_a = events.body) === null || _a === void 0 ? void 0 : _a.getReader();
         if (!reader)
@@ -8209,7 +9192,7 @@
         let buffer = '';
         let result = null;
         while (true) {
-            if (isCancelled()) {
+            if (signal === null || signal === void 0 ? void 0 : signal.aborted) {
                 reader.cancel();
                 break;
             }
@@ -8251,36 +9234,41 @@
         }
         return result;
     }
-    async function identifySpritePerformers(spriteImg, vttFile, onProgress) {
+    async function identifySpritePerformers(spriteImg, vttFile, onProgress, signal) {
         const baseUrl = getApiEndpoint();
-        const spritePath = await uploadFile(baseUrl, spriteImg, 'sprite.jpg');
-        const vttPath = await uploadFile(baseUrl, vttFile, 'thumbs.vtt');
+        const [spritePath, vttPath] = await Promise.all([
+            uploadFile(baseUrl, spriteImg, 'sprite.jpg', signal),
+            uploadFile(baseUrl, vttFile, 'thumbs.vtt', signal),
+        ]);
         const apiFile = (path) => ({ path, meta: { _type: 'gradio.FileData' } });
         const raw = await ssePredict(baseUrl, 'identify_sprite_performers', [
             apiFile(spritePath),
             apiFile(vttPath),
             SEARCH_THRESHOLD,
-        ], onProgress);
+        ], onProgress, signal);
         // ssePredict unwraps Gradio 5's array wrapping [value] → value.
         // Callers expect result.data[0], so wrap non-array values.
         return { data: Array.isArray(raw) ? raw : [raw] };
     }
-    async function callGradioAPI(endpoint, inputs, onProgress) {
+    async function callGradioAPI(endpoint, inputs, onProgress, signal) {
         var _a;
         try {
             const baseUrl = getApiEndpoint();
             const processed = await Promise.all(inputs.map(async (input) => {
                 if (input instanceof Blob || input instanceof File) {
                     const name = input instanceof File ? input.name : 'file';
-                    const path = await uploadFile(baseUrl, input, name);
+                    const path = await uploadFile(baseUrl, input, name, signal);
                     return { path, meta: { _type: 'gradio.FileData' } };
                 }
                 return input;
             }));
-            const raw = await ssePredict(baseUrl, endpoint, processed, onProgress);
+            const raw = await ssePredict(baseUrl, endpoint, processed, onProgress, signal);
             return { data: Array.isArray(raw) ? raw : [raw] };
         }
         catch (error) {
+            // An abort stays an AbortError, so a cancelled caller can tell it apart.
+            if (error instanceof BackendHttpError || error instanceof NotBackendError || (error === null || error === void 0 ? void 0 : error.name) === 'AbortError')
+                throw error;
             const msg = (_a = error === null || error === void 0 ? void 0 : error.message) !== null && _a !== void 0 ? _a : (typeof error === 'string' ? error : JSON.stringify(error));
             throw new Error(`Gradio API call failed: ${msg}`);
         }
@@ -8633,225 +9621,8 @@
         }
     }
 
-    const GQL = window.PluginApi.GQL;
-    const getClient = () => window.PluginApi.utils.StashService.getClient();
-    async function getPerformers(performer_id) {
-        const result = await getClient().query({
-            query: GQL.FindPerformersDocument,
-            variables: {
-                performer_filter: {
-                    stash_id_endpoint: {
-                        endpoint: "",
-                        stash_id: performer_id,
-                        modifier: "EQUALS"
-                    }
-                }
-            }
-        });
-        return result.data.findPerformers.performers;
-    }
-    async function getPerformersForScene(scene_id) {
-        const result = await getClient().query({
-            query: GQL.FindSceneDocument,
-            variables: { id: scene_id }
-        });
-        return result.data.findScene.performers.map((p) => p.id);
-    }
-    async function getPerformersForImage(image_id) {
-        const result = await getClient().query({
-            query: GQL.FindImageDocument,
-            variables: { id: image_id }
-        });
-        return result.data.findImage.performers.map((p) => p.id);
-    }
-    async function updateScene(scene_id, performer_ids) {
-        return getClient().mutate({
-            mutation: GQL.SceneUpdateDocument,
-            variables: { input: { id: scene_id, performer_ids: performer_ids } }
-        });
-    }
-    async function updateImage(image_id, performer_ids) {
-        return getClient().mutate({
-            mutation: GQL.ImageUpdateDocument,
-            variables: { input: { id: image_id, performer_ids: performer_ids } }
-        });
-    }
-    const STASHBOX_DOCS_URL = 'https://docs.stashapp.cc/metadata-sources/stash-box-instances/';
-    function getStashBoxIndex(boxes, sourceName) {
-        if (sourceName) {
-            const idx = boxes.findIndex(b => { var _a; return (_a = b.name) === null || _a === void 0 ? void 0 : _a.toLowerCase().includes(sourceName.toLowerCase()); });
-            if (idx >= 0)
-                return idx;
-        }
-        const idx = boxes.findIndex(b => { var _a; return (_a = b.name) === null || _a === void 0 ? void 0 : _a.toLowerCase().includes('stashdb'); });
-        return idx >= 0 ? idx : 0;
-    }
-    async function getStashboxEndpoint(sourceName) {
-        var _a, _b, _c;
-        const result = await getClient().query({
-            query: GQL.ConfigurationDocument
-        });
-        const boxes = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes;
-        if (!(boxes === null || boxes === void 0 ? void 0 : boxes.length))
-            return null;
-        return boxes[getStashBoxIndex(boxes, sourceName)].endpoint;
-    }
-    // The active Stash UI locale, read from the server-side configuration the same
-    // way the Stash frontend does (App.tsx reads configuration.interface.language).
-    // Falls back to 'en'. Note: Stash does not reflect the locale in <html lang>.
-    async function getStashLanguage() {
-        var _a, _b, _c;
-        try {
-            const result = await getClient().query({
-                query: GQL.ConfigurationDocument,
-            });
-            const lang = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.interface) === null || _c === void 0 ? void 0 : _c.language;
-            return typeof lang === 'string' && lang ? lang : 'en';
-        }
-        catch (err) {
-            console.warn('[Visage] Failed to read Stash language:', err);
-            return 'en';
-        }
-    }
-    async function getStashboxStatus() {
-        var _a, _b, _c;
-        const result = await getClient().query({
-            query: GQL.ConfigurationDocument
-        });
-        const boxes = (_c = (_b = (_a = result.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes;
-        if (!(boxes === null || boxes === void 0 ? void 0 : boxes.length))
-            return 'empty';
-        const hasStashdb = boxes.some(b => { var _a; return (_a = b.name) === null || _a === void 0 ? void 0 : _a.toLowerCase().includes('stashdb'); });
-        return hasStashdb ? 'configured' : 'mismatch';
-    }
-    async function getPerformerDataFromStashID(stash_id, sourceName) {
-        var _a, _b, _c, _d;
-        const endpointResult = await getClient().query({
-            query: GQL.ConfigurationDocument
-        });
-        const boxes = ((_c = (_b = (_a = endpointResult.data) === null || _a === void 0 ? void 0 : _a.configuration) === null || _b === void 0 ? void 0 : _b.general) === null || _c === void 0 ? void 0 : _c.stashBoxes) || [];
-        const boxIdx = getStashBoxIndex(boxes, sourceName);
-        try {
-            const result = await getClient().query({
-                query: GQL.ScrapeSinglePerformerDocument,
-                variables: {
-                    source: {
-                        stash_box_index: boxIdx
-                    },
-                    input: {
-                        query: stash_id
-                    }
-                }
-            });
-            if (result.errors) {
-                console.warn('[Visage] GraphQL errors in scrapeSinglePerformer:', result.errors);
-            }
-            if (!((_d = result.data) === null || _d === void 0 ? void 0 : _d.scrapeSinglePerformer)) {
-                return undefined;
-            }
-            return result.data.scrapeSinglePerformer.filter((p) => p.remote_site_id === stash_id)[0];
-        }
-        catch (error) {
-            console.warn('[Visage] Exception in scrapeSinglePerformer:', error);
-            return undefined;
-        }
-    }
-    async function createPerformer(performer) {
-        return getClient().mutate({
-            mutation: GQL.PerformerCreateDocument,
-            variables: { input: performer }
-        });
-    }
-    async function findPerformerByName(name, disambiguation) {
-        var _a;
-        if (!name)
-            return undefined;
-        const result = await getClient().query({
-            query: GQL.FindPerformersDocument,
-            variables: {
-                performer_filter: {
-                    name: { value: name, modifier: "EQUALS" },
-                    ...(disambiguation ? { disambiguation: { value: disambiguation, modifier: "EQUALS" } } : {}),
-                },
-            },
-        });
-        return (_a = result.data.findPerformers.performers) === null || _a === void 0 ? void 0 : _a[0];
-    }
-    async function createOrGetPerformer(scraped, stashId, sourceName) {
-        var _a;
-        const performerData = await scrapedPerformerToInput(scraped, stashId, sourceName);
-        const result = await createPerformer(performerData);
-        if (result.errors) {
-            const msg = ((_a = result.errors[0]) === null || _a === void 0 ? void 0 : _a.message) || '';
-            if (!msg.toLowerCase().includes('already exists')) {
-                throw new Error(msg);
-            }
-            const existing = await findPerformerByName(performerData.name, performerData.disambiguation);
-            if (existing) {
-                return { performerId: existing.id, created: false };
-            }
-            throw new Error(msg);
-        }
-        return { performerId: result.data.performerCreate.id, created: true };
-    }
-    async function getScenePath(scene_id, pathKey) {
-        var _a;
-        const result = await getClient().query({
-            query: GQL.FindSceneDocument,
-            variables: { id: scene_id }
-        });
-        return (_a = result.data.findScene.paths[pathKey]) !== null && _a !== void 0 ? _a : null;
-    }
-    async function getUrlSprite(scene_id) {
-        const url = await getScenePath(scene_id, 'sprite');
-        if (!url)
-            return null;
-        const response = await fetch(url);
-        return response.ok ? url : null;
-    }
-    async function getImagePath(image_id, pathKey = 'image') {
-        var _a, _b;
-        const result = await getClient().query({
-            query: GQL.FindImageDocument,
-            variables: { id: image_id }
-        });
-        const path = (_b = (_a = result.data.findImage.paths) === null || _a === void 0 ? void 0 : _a[pathKey]) !== null && _b !== void 0 ? _b : null;
-        if (!path)
-            return null;
-        if (typeof path === 'string' && path.startsWith('/')) {
-            return `${window.location.origin}${path}`;
-        }
-        return path;
-    }
-    async function getImageUrl(image_id) {
-        return getImagePath(image_id, 'image');
-    }
-    async function getUrlPreview(scene_id) {
-        return getScenePath(scene_id, 'preview');
-    }
-    async function scrapedPerformerToInput(scraped, stashId, sourceName) {
-        const { images, height, aliases, remote_site_id, stored_id, __typename, tags, ...rest } = scraped;
-        const endpoint = await getStashboxEndpoint(sourceName);
-        return {
-            ...rest,
-            image: images === null || images === void 0 ? void 0 : images[0],
-            height_cm: height,
-            alias_list: aliases,
-            stash_ids: endpoint ? [{ endpoint, stash_id: stashId }] : undefined,
-        };
-    }
-    async function addPerformerToContent(scenario, contentId, performerId) {
-        const getIds = scenario === 'scenes' ? getPerformersForScene : getPerformersForImage;
-        const update = scenario === 'scenes' ? updateScene : updateImage;
-        const currentIds = await getIds(contentId);
-        if (!currentIds.includes(performerId)) {
-            currentIds.push(performerId);
-            await update(contentId, currentIds);
-        }
-    }
-
     function getScenarioAndID() {
-        const result = document.URL.match(/(scenes|images)\/(\d+)/);
+        const result = document.URL.match(/(scenes|images|performers)\/(\d+)/);
         if (!result) {
             throw new Error('Could not parse scenario and ID from URL');
         }
@@ -8859,16 +9630,44 @@
         const scenario_id = result[2];
         return [scenario, scenario_id];
     }
-    async function downloadAsDataUrl(url) {
-        const response = await fetch(url);
-        if (!response.ok)
-            throw new Error(`Failed to fetch ${url}: ${response.status}`);
-        const vblob = await response.blob();
-        return new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(vblob);
-        });
+    // The page type for wording and layout. Safe to call while rendering: falls
+    // back to 'scenes' when the URL has no scenario.
+    function getPageScenario() {
+        var _a;
+        const match = document.URL.match(/(scenes|images|performers)\/\d+/);
+        return (_a = match === null || match === void 0 ? void 0 : match[1]) !== null && _a !== void 0 ? _a : 'scenes';
+    }
+    function getCurrentVideo() {
+        const video = document.querySelector("#VideoJsPlayer_html5_api");
+        if (!video) {
+            throw new Error('Video player not found');
+        }
+        return video;
+    }
+    // Fetch an image as a Blob for upload. Null on any failure. Untyped responses
+    // get image/jpeg so the backend accepts the upload.
+    async function fetchImageAsBlob(url) {
+        try {
+            const response = await fetch(url);
+            if (!response.ok)
+                return null;
+            const blob = await response.blob();
+            return blob.type ? blob : new Blob([blob], { type: 'image/jpeg' });
+        }
+        catch (_a) {
+            return null;
+        }
+    }
+    async function seekVideo(time) {
+        const video = getCurrentVideo();
+        try {
+            await video.play();
+            video.currentTime = time;
+            video.pause();
+        }
+        catch (e) {
+            console.warn('[Visage] Failed to seek video:', e);
+        }
     }
     function closeDropdown() {
         var _a;
@@ -8880,10 +9679,45 @@
         if (toggle)
             toggle.setAttribute('aria-expanded', 'false');
     }
+    // Ids of the scenes ticked on the scene list, in page order. Cards and table
+    // rows both hold a checkbox and a link to the scene.
+    function getSelectedSceneIds() {
+        const ids = [];
+        for (const box of document.querySelectorAll('input[type="checkbox"]:checked')) {
+            const id = sceneIdOfCheckbox(box);
+            if (id && !ids.includes(id))
+                ids.push(id);
+        }
+        return ids;
+    }
+    function sceneIdOfCheckbox(box) {
+        var _a, _b, _c;
+        const row = box.closest('.scene-card, tr');
+        const href = (_b = (_a = row === null || row === void 0 ? void 0 : row.querySelector('a[href*="/scenes/"]')) === null || _a === void 0 ? void 0 : _a.getAttribute('href')) !== null && _b !== void 0 ? _b : '';
+        return (_c = href.match(/\/scenes\/(\d+)/)) === null || _c === void 0 ? void 0 : _c[1];
+    }
+    // Unticks the given scenes through their own checkboxes, so Stash's selection stays correct.
+    function clearSelectedScenes(ids) {
+        for (const box of document.querySelectorAll('input[type="checkbox"]:checked')) {
+            const id = sceneIdOfCheckbox(box);
+            if (id && ids.includes(id))
+                box.click();
+        }
+    }
     function isOpsMenu(menu) {
         var _a;
         return menu.getAttribute('aria-labelledby') === 'operation-menu'
             || !!((_a = menu.closest('.dropdown')) === null || _a === void 0 ? void 0 : _a.querySelector('[id="operation-menu"]'));
+    }
+    // True for a click on the toggle of a scene or image operations dropdown, the
+    // moment it opens or closes.
+    function isOpsMenuToggle(target) {
+        return target instanceof Element && !!target.closest('#operation-menu');
+    }
+    // True for a click on the toggle of the scene list "more" dropdown, which holds
+    // the batch items (findSceneListMenuAnchor).
+    function isSceneListMenuToggle(target) {
+        return target instanceof Element && !!target.closest('#more-menu');
     }
     function injectMenu(menu) {
         const divider = document.createElement('hr');
@@ -8894,245 +9728,70 @@
         menu.insertBefore(div, divider);
         return div;
     }
+    // First Stash operations dropdown without a Visage root yet. Injects the root
+    // and returns it, or null while no such menu is open.
+    function findOpsMenuAnchor() {
+        for (const menu of document.querySelectorAll('.dropdown-menu')) {
+            if (!isOpsMenu(menu) || menu.querySelector('.visage-menu-root'))
+                continue;
+            const div = injectMenu(menu);
+            div.className = 'visage-menu-root';
+            return div;
+        }
+        return null;
+    }
+    // The "more" dropdown of the scene list. Stash renders it only while scenes are
+    // selected, and it is new each time the selection starts again.
+    function findSceneListMenuAnchor() {
+        const menu = document.querySelector('[aria-labelledby="more-menu"].scene-list-operations-dropdown');
+        if (!menu || menu.querySelector('.visage-menu-root'))
+            return null;
+        const div = injectMenu(menu);
+        div.className = 'visage-menu-root';
+        return div;
+    }
+    // The performer page has no #operation-menu dropdown; its actions (Edit,
+    // Merge, Delete…) render inline in .details-edit. Inject next to them by CSS
+    // class, never by button text, so locale changes cannot break placement.
+    function findPerformerActionsAnchor() {
+        const row = document.querySelector('.details-edit');
+        if (!row)
+            return null;
+        const existing = row.querySelector('.visage-performer-actions');
+        if (existing)
+            return existing;
+        const div = document.createElement('div');
+        div.className = 'visage-performer-actions';
+        div.style.cssText = 'display:contents';
+        // After the last .btn-secondary in the row (Merge in stock Stash) so the
+        // button sits in the action cluster regardless of label language.
+        const secondary = row.querySelectorAll('button.btn-secondary');
+        const mergeBtn = secondary[secondary.length - 1];
+        const deleteBtn = row.querySelector('button.delete');
+        if (mergeBtn)
+            row.insertBefore(div, mergeBtn.nextSibling);
+        else if (deleteBtn)
+            row.insertBefore(div, deleteBtn);
+        else
+            row.appendChild(div);
+        return div;
+    }
 
     function getErrorMessage(error, fallback = 'Unknown error') {
         return error instanceof Error ? error.message : fallback;
     }
 
-    // English source dictionary. Every user-facing string in the plugin lives here.
-    // Keys are namespaced by component. `{var}` tokens are interpolated via t().
-    // Adding a new string: add it here with an English value; every locale dict is
-    // Partial, so missing keys fall back to English automatically.
-    const en = {
-        // ---- BackendSettings.tsx ----
-        'backendSettings.title': 'Backend settings',
-        'backendSettings.closeAria': 'Close settings',
-        'backendSettings.backendAria': 'Backend settings',
-        'backendSettings.changeBackend': 'Change backend',
-        'backendSettings.backendLabel': 'Backend',
-        'backendSettings.local': 'Local',
-        'backendSettings.cloud': 'Cloud (Hugging Face)',
-        'backendSettings.cloudNote': 'Images are sent to the Hugging Face cloud service.',
-        'backendSettings.hintPrefix': 'Want your images to stay on your network?',
-        'backendSettings.hintLink': 'Run a private server via Patreon',
-        'backendSettings.urlLabel': 'URL',
-        'backendSettings.csp1': "The browser's security policy (CSP) only allows",
-        'backendSettings.csp2': 'by default. To reach a local backend on another address (e.g. your LAN IP), add it to the',
-        'backendSettings.csp3': 'list in the',
-        'backendSettings.csp4': 'file inside your Stash plugins folder, otherwise requests will be blocked. Note: updating Visage reinstalls',
-        'backendSettings.csp5': ', so this must be reapplied after every update.',
-        'backendSettings.testing': 'Testing connection…',
-        'backendSettings.testConnection': 'Test connection',
-        'backendSettings.testingShort': 'Testing…',
-        'backendSettings.cancel': 'Cancel',
-        'backendSettings.save': 'Save',
-        'backendSettings.feedback.reachable': 'Connection successful. Backend is ready.',
-        'backendSettings.feedback.degraded': 'Backend reachable but degraded (models or index not loaded).',
-        'backendSettings.feedback.unreachable': 'Backend unreachable. Check the URL and that the backend is running.',
-        'backendSettings.sync.title': 'Stash Sync',
-        'backendSettings.sync.lastSynced': 'Last synced: {time}',
-        'backendSettings.sync.neverSynced': 'Never synced',
-        'backendSettings.sync.performers': '{count} performers in index',
-        'backendSettings.sync.button': 'Sync',
-        'backendSettings.sync.syncing': 'Syncing…',
-        'backendSettings.sync.done': 'Done',
-        'backendSettings.sync.alreadyRunning': 'Sync already in progress',
-        'backendSettings.sync.error': 'Sync failed',
-        'backendSettings.sync.connectionLost': 'Connection lost',
-        // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': 'CURRENT FRAME',
-        'faceMatch.close': 'Close',
-        'faceMatch.facesSelected': '{faces} faces found · {selected} selected',
-        'faceMatch.inScene': '· {count} in scene',
-        'faceMatch.stashboxMissing': 'No stash-box configured.',
-        'faceMatch.stashboxMissingBody': ' Add a stash-box provider in Settings → Metadata Providers to enable performer import.',
-        'faceMatch.stashboxWrongName': 'No "StashDB" provider found.',
-        'faceMatch.stashboxWrongNameBody': ' Performer import requires a provider named "StashDB". Rename your provider in Settings → Metadata Providers.',
-        'faceMatch.learnMore': 'Learn more.',
-        'faceMatch.scanning': 'Scanning • face recognition…',
-        'faceMatch.faceAlt': 'Face {index}',
-        'faceMatch.minConf': 'Min conf.',
-        'faceMatch.minConfTitle': 'Minimum confidence: {percent}%',
-        'faceMatch.detected': 'Detected',
-        'faceMatch.detectedFaceAlt': 'Detected face',
-        'faceMatch.vs': 'vs',
-        'faceMatch.supportPatreon': 'Support on Patreon',
-        'faceMatch.ofSelected': '{selected} of {total} selected',
-        'faceMatch.allInScene': '{total} faces found · all in scene',
-        'faceMatch.clickToSelect': '{total} faces found · click to select',
-        'faceMatch.kbSwitch': 'Switch faces',
-        'faceMatch.kbSelect': 'Select performers',
-        'faceMatch.kbToggle': 'Toggle select',
-        'faceMatch.kbAddInstant': 'Shift+click to add instantly',
-        'faceMatch.selectBest': 'Select Best Matches',
-        'faceMatch.adding': 'Adding...',
-        'faceMatch.done': 'Done ({count})',
-        'faceMatch.toast.added': 'Added performer to the {target}.',
-        'faceMatch.toast.addError': 'Failed to add performer: {error}',
-        'faceMatch.toast.noStashbox': 'No stash-box configured. Add a stash-box provider in Settings → Metadata Providers to enable performer import. See {url}',
-        'faceMatch.toast.noProvider': 'No provider named "StashDB" found. Rename your provider to "StashDB" in Settings → Metadata Providers to enable performer import.',
-        'faceMatch.toast.configureProvider': 'Configure a stash-box provider in Settings → Metadata Providers to enable performer import.',
-        'faceMatch.toast.addedMultiple': 'Added {count} performer{s} to the {target}.',
-        // ---- SpriteResultModal.tsx ----
-        'sprite.title': 'SCENE PERFORMERS',
-        'sprite.close': 'Close',
-        'sprite.foundConfirmed': '{found} found · {confirmed} confirmed',
-        'sprite.confidence': 'confidence',
-        'sprite.name': 'name',
-        'sprite.hits': 'hits',
-        'sprite.minConf': 'Min conf.',
-        'sprite.minConfTitle': 'Minimum confidence: {percent}%',
-        'sprite.scanning': 'Visage Scanning…',
-        'sprite.cancel': 'Cancel',
-        'sprite.empty': 'No performers identified in this sprite.',
-        'sprite.detectedFaceAlt': 'Detected face',
-        'sprite.spriteLabel': 'SPRITE',
-        'sprite.stashLabel': 'STASH',
-        'sprite.vs': 'vs',
-        'sprite.inScene': 'In scene',
-        'sprite.hitsCount': '{count} hit{s}',
-        'sprite.totalTime': '{time} total',
-        'sprite.alreadyInScene': 'Already in scene',
-        'sprite.clickToConfirm': 'Click to confirm',
-        'sprite.confirmed': 'Confirmed',
-        'sprite.supportPatreon': 'Support on Patreon',
-        'sprite.confirmedCount': '{confirmed} of {total} confirmed',
-        'sprite.shownHint': '{shown} shown ({total} total) · click to confirm · ←→ navigate · Enter confirm',
-        'sprite.confirmHint': 'Click to confirm · ←→ navigate · Enter confirm',
-        'sprite.adding': 'Adding...',
-        'sprite.done': 'Done ({count})',
-        // ---- PerformerCard.tsx ----
-        'gender.male': 'Male',
-        'gender.female': 'Female',
-        'gender.transMale': 'Transgender male',
-        'gender.transFemale': 'Transgender female',
-        'gender.nonBinary': 'Non-binary',
-        'gender.intersex': 'Intersex',
-        'card.excellent': 'Excellent match',
-        'card.good': 'Good match',
-        'card.uncertain': 'Uncertain match',
-        'card.select': 'Select {name}',
-        'card.deselect': 'Deselect {name}',
-        'card.openOn': 'Open on {source}',
-        // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': 'Drag to select a face — Enter to scan the whole frame — Esc to cancel',
-        'search.noFaces': 'No faces found in that selection. Try a tighter crop, or press Enter to scan the whole frame.',
-        'search.captureMediaFail': 'Could not capture media. Please ensure the scene/image is fully loaded.',
-        'search.healthBanner': 'Face recognition API is not reachable. Start the backend and try again.',
-        'search.failed': 'Face search failed: {error}',
-        'search.fetchImageFail': 'Could not fetch image from Stash.',
-        'search.captureFail': 'Failed to capture image: {error}',
-        'search.selectFaceImage': 'Select a face within the image.',
-        'search.captureFrameFail': 'Could not capture the current frame.',
-        'search.captureFrameFail2': 'Failed to capture the current frame.',
-        'search.selectFaceVideo': 'Select a face within the video player area.',
-        'search.menuItemTitle': 'Drag a box around a face, or press Enter to scan the whole frame, to search StashDB for matches',
-        'search.currentFrame': 'Visage: Current Frame',
-        // ---- SceneScanButton.tsx ----
-        'scene.noSprite': 'No sprite sheet or preview video found for this scene. Generate them in Scene settings, then try again.',
-        'scene.noFaces': 'No faces or performers found in this scene’s sprite sheet or preview video.',
-        'scene.healthBanner': 'Face recognition API is not reachable. Start the backend and try again.',
-        'scene.failed': 'Scene scan failed: {error}',
-        'scene.menuItemTitle': 'Identify every performer in the scene (needs a generated sprite sheet or preview video)',
-        'scene.wholeScene': 'Visage: Whole Scene',
-        // ---- BackendHealthBanner.tsx ----
-        'banner.changeBackend': 'Change backend',
-        'banner.dismiss': 'Dismiss',
-        // ---- ErrorDialog.tsx ----
-        'error.dismiss': 'Dismiss',
-        // ---- FirstRunDialog.tsx ----
-        'firstRun.title': 'Set up your Visage backend',
-        'firstRun.subtitle': 'Visage sends face images to a backend for recognition. Choose where to run it.',
-        'firstRun.cloud': 'Use Hugging Face cloud',
-        'firstRun.cloudNote': 'Zero setup. Images are sent to the Hugging Face cloud service.',
-        'firstRun.local': 'Use my own server',
-        'firstRun.localNote': 'Run the private binary on your own machine or network.',
-        'firstRun.skip': 'Skip for now',
-        // ---- BackendBadge.tsx ----
-        'badge.local': 'Local',
-        'badge.cloud': 'Cloud (Hugging Face)',
-        'badge.title': 'Visage backend: {label}',
-        // ---- DonateFooter.tsx ----
-        'donate.enjoying': 'Enjoying Visage? Help keep it alive',
-        'donate.supportPatreon': 'Support on Patreon',
-        // ---- FaceFrameSelector.tsx ----
-        'frame.close': 'Close frame selector',
-        'frame.seekFail': 'Failed to seek video player.',
-        'frame.selectAt': 'Select face frame at {time}s',
-    };
-
-    // All locale dicts registered by the loader. `en` is always present.
-    const dicts = {
-        en,
-    };
-    function registerLocale(code, dict) {
-        dicts[code.toLowerCase()] = dict;
-    }
-    // The active locale, defaulting to English. Stash does NOT sync the <html lang>
-    // attribute to the UI locale (it stays "en"), so the real locale is read from
-    // the Stash configuration via GraphQL (see services/stash.getStashLanguage) and
-    // applied here through setActiveLocale.
-    let currentLocale = { code: 'en', language: 'en' };
-    // Returns the active locale. Defaults to English until setActiveLocale is called.
-    function getLocale() {
-        return currentLocale;
-    }
-    // Updates the active locale used by t(). Called once the real Stash language is
-    // resolved from the GraphQL configuration.
-    function setActiveLocale(locale) {
-        currentLocale = locale;
-    }
-    function normalizeLocale(lang) {
-        const trimmed = lang.trim().toLowerCase();
-        if (!trimmed)
-            return { code: 'en', language: 'en' };
-        // Stash uses full BCP-47 tags (e.g. "nl-NL"); also tolerate bare "nl".
-        const [language, region] = trimmed.split('-');
-        return { code: trimmed, language, region };
-    }
-    // Translate a key with optional {var} interpolation. Unknown keys fall back
-    // to English (or the raw key if even en lacks it) — never throws.
-    function t(key, vars) {
-        var _a, _b;
-        const locale = getLocale();
-        let value = (_b = (_a = lookup(locale.code, key)) !== null && _a !== void 0 ? _a : en[key]) !== null && _b !== void 0 ? _b : key;
-        if (vars) {
-            for (const [k, v] of Object.entries(vars)) {
-                value = value.split(`{${k}}`).join(String(v));
-            }
-        }
-        return value;
-    }
-    function lookup(code, key) {
-        var _a;
-        const dict = dicts[code];
-        if (dict === null || dict === void 0 ? void 0 : dict[key])
-            return dict[key];
-        const { language } = normalizeLocale(code);
-        if (language && language !== code) {
-            const langDict = dicts[language];
-            if (langDict === null || langDict === void 0 ? void 0 : langDict[key])
-                return langDict[key];
-        }
-        // If the active code is bare (e.g. "nl"), fall back to any dict whose
-        // registered region code shares that language prefix (e.g. "nl-NL").
-        const prefixDict = Object.keys(dicts).find((k) => { var _a; return k.startsWith(language + '-') && ((_a = dicts[k]) === null || _a === void 0 ? void 0 : _a[key]); });
-        if (prefixDict)
-            return (_a = dicts[prefixDict]) === null || _a === void 0 ? void 0 : _a[key];
-        return undefined;
-    }
-
     // React via Stash PluginApi, matching the pattern used across the plugin.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const React$g = window.PluginApi.React;
+    const React$l = window.PluginApi.React;
     // Re-renders the component when the active locale changes. Stash does not sync
     // the <html lang> attribute to the UI locale, so the real locale is resolved
     // from the GraphQL configuration (configuration.interface.language) and applied
     // via setActiveLocale. Stash reloads the page when the language changes, so a
     // mount-time fetch is sufficient.
     function useLocale() {
-        const [locale, setLocale] = React$g.useState(() => getLocale());
-        React$g.useEffect(() => {
+        const [locale, setLocale] = React$l.useState(() => getLocale());
+        React$l.useEffect(() => {
             let cancelled = false;
             (async () => {
                 const lang = await getStashLanguage();
@@ -9154,47 +9813,60 @@
         return locale;
     }
 
-    const React$f = window.PluginApi.React;
-    const { useCallback: useCallback$6 } = React$f;
+    const React$k = window.PluginApi.React;
+    const { useCallback: useCallback$7, useRef: useRef$6 } = React$k;
     let overlayDiv = null;
     let selectionDiv = null;
     let keyHandler = null;
     let startX = 0, startY = 0;
     let isSelecting = false;
     let _capturing = false;
-    function makeOverlay(onComplete, onCancel, capture) {
+    // Full-screen selection overlay. Drag a box to search that region. A click
+    // without a drag, or Enter, searches the whole frame or image.
+    function makeOverlay({ onComplete, onNoImage, onEscape, capture, hint }) {
         removeOverlay();
         _capturing = false;
         const capRegion = (capture === null || capture === void 0 ? void 0 : capture.region) || captureRegion;
         const capWhole = (capture === null || capture === void 0 ? void 0 : capture.whole) || captureWholeFrame;
         overlayDiv = document.createElement('div');
-        overlayDiv.style.cssText = 'position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(0,0,0,0.12);';
+        overlayDiv.className = 'visage-select-overlay';
         const instructions = document.createElement('div');
-        instructions.textContent = t('search.overlayHint');
-        instructions.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#07070f;color:rgba(255,255,255,0.8);padding:10px 24px;border-radius:8px;font:13px/1.4 system-ui,sans-serif;border:1px solid rgba(255,255,255,0.07);box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:none;z-index:2147483648;';
+        instructions.className = 'visage-select-hint';
+        instructions.textContent = hint;
         overlayDiv.appendChild(instructions);
         selectionDiv = document.createElement('div');
-        selectionDiv.style.cssText = 'position:fixed;display:none;outline:2px solid #5695ff;outline-offset:-2px;background:rgba(86,149,255,0.08);pointer-events:none;z-index:2147483649;';
+        selectionDiv.className = 'visage-select-box';
         overlayDiv.appendChild(selectionDiv);
         document.body.appendChild(overlayDiv);
+        function drawBox(x, y, w, h) {
+            Object.assign(selectionDiv.style, { display: 'block', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+        }
+        function finish(capturing) {
+            overlayDiv.style.display = 'none';
+            capturing.then((blob) => {
+                removeOverlay();
+                if (blob)
+                    onComplete(blob);
+                else
+                    onNoImage();
+            }).catch(() => { removeOverlay(); onNoImage(); });
+        }
         function onMouseDown(e) {
             if (e.button !== 0)
                 return;
             isSelecting = true;
             startX = e.clientX;
             startY = e.clientY;
-            selectionDiv.style.cssText = `position:fixed;display:block;left:${startX}px;top:${startY}px;width:0;height:0;outline:2px solid #5695ff;outline-offset:-2px;background:rgba(86,149,255,0.08);pointer-events:none;z-index:2147483649;`;
+            drawBox(startX, startY, 0, 0);
             overlayDiv.addEventListener('mousemove', onMouseMove);
             overlayDiv.addEventListener('mouseup', onMouseUp);
         }
         function onMouseMove(e) {
             if (!isSelecting)
                 return;
-            const x = Math.min(startX, e.clientX), y = Math.min(startY, e.clientY);
-            const w = Math.abs(e.clientX - startX), h = Math.abs(e.clientY - startY);
-            selectionDiv.style.cssText = `position:fixed;display:block;left:${x}px;top:${y}px;width:${w}px;height:${h}px;outline:2px solid #5695ff;outline-offset:-2px;background:rgba(86,149,255,0.08);pointer-events:none;z-index:2147483649;`;
+            drawBox(Math.min(startX, e.clientX), Math.min(startY, e.clientY), Math.abs(e.clientX - startX), Math.abs(e.clientY - startY));
         }
-        function onMouseUp(e) {
+        function onMouseUp() {
             isSelecting = false;
             overlayDiv.removeEventListener('mousemove', onMouseMove);
             overlayDiv.removeEventListener('mouseup', onMouseUp);
@@ -9203,24 +9875,15 @@
             _capturing = true;
             const sr = selectionDiv.getBoundingClientRect();
             if (sr.width < 10 || sr.height < 10) {
-                removeOverlay();
-                onCancel();
-                _capturing = false;
+                finish(capWhole());
                 return;
             }
-            overlayDiv.style.display = 'none';
-            capRegion({ x: sr.left, y: sr.top, w: sr.width, h: sr.height }).then((blob) => {
-                removeOverlay();
-                if (blob)
-                    onComplete(blob);
-                else
-                    onCancel();
-            }).catch(() => { removeOverlay(); onCancel(); });
+            finish(capRegion({ x: sr.left, y: sr.top, w: sr.width, h: sr.height }));
         }
         function onKeyDown(e) {
             if (e.key === 'Escape') {
                 removeOverlay();
-                onCancel();
+                onEscape === null || onEscape === void 0 ? void 0 : onEscape();
                 return;
             }
             if (e.key === 'Enter') {
@@ -9228,14 +9891,7 @@
                 if (isSelecting || _capturing)
                     return;
                 _capturing = true;
-                overlayDiv.style.display = 'none';
-                capWhole().then((blob) => {
-                    removeOverlay();
-                    if (blob)
-                        onComplete(blob);
-                    else
-                        onCancel();
-                }).catch(() => { removeOverlay(); onCancel(); });
+                finish(capWhole());
             }
         }
         overlayDiv.addEventListener('mousedown', onMouseDown);
@@ -9256,21 +9912,7 @@
     const IS_MOBILE = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     async function fetchImageBlob(scenarioId) {
         const imageUrl = await getImageUrl(scenarioId);
-        if (!imageUrl)
-            return null;
-        try {
-            const response = await fetch(imageUrl);
-            if (!response.ok)
-                return null;
-            const blob = await response.blob();
-            if (!blob.type) {
-                return new Blob([blob], { type: 'image/jpeg' });
-            }
-            return blob;
-        }
-        catch (_a) {
-            return null;
-        }
+        return imageUrl ? fetchImageAsBlob(imageUrl) : null;
     }
     function getImageContentRect(el, naturalW, naturalH) {
         const r = el.getBoundingClientRect();
@@ -9338,57 +9980,63 @@
             return null;
         }
     }
-    async function dispatchBlob(blob, showWarning, showError, showHealthBanner, setLoading, setMatches, setScenario, loadingKey, startMatchSearch, showMatchModal) {
+    // Send one face image to the backend and open the match modal with results.
+    // When no face is found the modal stays open with the reason. `reselect`, if
+    // given, adds a "Select again" button that reopens the selection overlay.
+    async function dispatchBlob(blob, visage, loadingKey, reselect) {
+        var _a;
+        const { showError, showHealthBanner, setLoading, setMatches, setScenario, startMatchSearch, showMatchModal, showEmptyResult } = visage;
         setLoading(loadingKey, true);
         const [scenario, scenarioId] = getScenarioAndID();
         setScenario(scenario, scenarioId);
         // Open the modal up front: the trigger lives in a dropdown that closes on
         // click, so the modal is the only place the scanning state stays visible.
         startMatchSearch();
-        let succeeded = false;
+        let keepOpen = true;
+        const showNoFaces = (message) => showEmptyResult(message !== null && message !== void 0 ? message : t(scenario === 'performers' ? 'search.noFacesPerformer' : 'search.noFaces'), reselect && { label: t('search.selectAgain'), run: reselect });
         try {
             const result = await callGradioAPI('multiple_image_search', [blob, MAX_RESULTS]);
             const matchData = result.data;
-            if (!matchData || typeof matchData !== 'object') {
-                showWarning(t('search.noFaces'));
-                return;
-            }
             const first = Array.isArray(matchData) ? matchData[0] : matchData;
-            if (first === null || first === void 0 ? void 0 : first.error) {
-                showWarning(first.error);
-                return;
-            }
-            if (!Array.isArray(matchData) || matchData.length === 0) {
-                showWarning(t('search.noFaces'));
-                return;
-            }
-            setMatches(matchData);
-            succeeded = true;
+            if (first === null || first === void 0 ? void 0 : first.error)
+                showNoFaces(first.error);
+            else if (!Array.isArray(matchData) || matchData.length === 0)
+                showNoFaces();
+            else
+                setMatches(matchData);
         }
         catch (error) {
+            keepOpen = false;
             const message = getErrorMessage(error);
+            const backend = describeBackendError(error);
+            // Retry reuses the same capture, so the user does not select the face again.
+            const retry = { label: t('error.retry'), run: () => { dispatchBlob(blob, visage, loadingKey, reselect); } };
             if (message.includes('Could not find element')) {
                 showError(t('search.captureMediaFail'));
             }
-            else if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
-                showHealthBanner(t('search.healthBanner'));
+            else if (backend === null || backend === void 0 ? void 0 : backend.unreachable) {
+                showHealthBanner(backend.message);
             }
             else {
-                showError(t('search.failed', { error: message }));
+                showError((_a = backend === null || backend === void 0 ? void 0 : backend.message) !== null && _a !== void 0 ? _a : t('search.failed', { error: message }), retry);
             }
         }
         finally {
             setLoading(loadingKey, false);
-            if (!succeeded)
+            if (!keepOpen)
                 showMatchModal(false);
         }
     }
     function FaceSearchButton({ menuItem }) {
         useLocale();
-        const { state, setLoading, setMatches, setScenario, showWarning, showError, showHealthBanner, startMatchSearch, showMatchModal } = useVisage();
+        const visage = useVisage();
+        const { state, setLoading, setScenario, showWarning, showError } = visage;
         const loadingKey = 'face-search';
         const isLoading = state.loading[loadingKey] || false;
-        const recognize = useCallback$6(async () => {
+        // "Select again" in the empty result reopens the overlay via the latest recognize.
+        const recognizeRef = useRef$6(() => { });
+        const reselect = () => recognizeRef.current();
+        const recognize = useCallback$7(async () => {
             if (isLoading)
                 return;
             const [scenario, scenarioId] = getScenarioAndID();
@@ -9403,7 +10051,7 @@
                             setLoading(loadingKey, false);
                             return;
                         }
-                        await dispatchBlob(blob, showWarning, showError, showHealthBanner, setLoading, setMatches, setScenario, loadingKey, startMatchSearch, showMatchModal);
+                        await dispatchBlob(blob, visage, loadingKey);
                     }
                     catch (error) {
                         showError(t('search.captureFail', { error: getErrorMessage(error) }));
@@ -9411,18 +10059,19 @@
                     }
                     return;
                 }
-                makeOverlay((blob) => {
-                    dispatchBlob(blob, showWarning, showError, showHealthBanner, setLoading, setMatches, setScenario, loadingKey, startMatchSearch, showMatchModal);
-                }, () => {
-                    showWarning(t('search.selectFaceImage'));
-                }, {
-                    region: async (bounds) => {
-                        const b = await fetchImageBlob(scenarioId);
-                        if (!b)
-                            return null;
-                        return cropBlob(b, bounds);
+                makeOverlay({
+                    hint: t('search.overlayHintImage'),
+                    onComplete: (blob) => { dispatchBlob(blob, visage, loadingKey, reselect); },
+                    onNoImage: () => showWarning(t('search.selectFaceImage')),
+                    capture: {
+                        region: async (bounds) => {
+                            const b = await fetchImageBlob(scenarioId);
+                            if (!b)
+                                return null;
+                            return cropBlob(b, bounds);
+                        },
+                        whole: () => fetchImageBlob(scenarioId),
                     },
-                    whole: () => fetchImageBlob(scenarioId),
                 });
                 return;
             }
@@ -9435,7 +10084,7 @@
                         setLoading(loadingKey, false);
                         return;
                     }
-                    await dispatchBlob(blob, showWarning, showError, showHealthBanner, setLoading, setMatches, setScenario, loadingKey, startMatchSearch, showMatchModal);
+                    await dispatchBlob(blob, visage, loadingKey);
                 }
                 catch (error) {
                     console.warn('[Visage] captureWholeFrame failed:', error);
@@ -9444,33 +10093,95 @@
                 }
                 return;
             }
-            makeOverlay((blob) => {
-                dispatchBlob(blob, showWarning, showError, showHealthBanner, setLoading, setMatches, setScenario, loadingKey, startMatchSearch, showMatchModal);
-            }, () => {
-                showWarning(t('search.selectFaceVideo'));
+            // Freeze the frame while the user aims. Esc resumes playback.
+            const video = document.querySelector('#VideoJsPlayer_html5_api');
+            const wasPlaying = !!video && !video.paused;
+            if (wasPlaying)
+                video.pause();
+            makeOverlay({
+                hint: t('search.overlayHint'),
+                onComplete: (blob) => { dispatchBlob(blob, visage, loadingKey, reselect); },
+                onNoImage: () => showWarning(t('search.selectFaceVideo')),
+                onEscape: () => { if (wasPlaying)
+                    video.play().catch(() => { }); },
             });
-        }, [setLoading, setMatches, setScenario, isLoading, showWarning, showError, showHealthBanner, startMatchSearch, showMatchModal]);
+        }, [visage, isLoading]);
+        recognizeRef.current = recognize;
+        const onImage = getPageScenario() === 'images';
+        const label = t(onImage ? 'search.identifyImage' : 'search.currentFrame');
         if (menuItem) {
-            return React$f.createElement('a', {
+            return React$k.createElement('a', {
                 href: '#',
                 className: 'bg-secondary text-white dropdown-item',
                 role: 'button',
-                title: t('search.menuItemTitle'),
+                title: t(onImage ? 'search.imageMenuTitle' : 'search.menuItemTitle'),
                 onClick: (e) => { e.preventDefault(); closeDropdown(); recognize(); },
-            }, t('search.currentFrame'));
+            }, label);
         }
-        return React$f.createElement('button', {
+        return React$k.createElement('button', {
             id: 'visage-frame-search',
             className: `visage-toolbar-button${isLoading ? ' visage-scanning' : ''}`,
             onClick: recognize,
             disabled: isLoading,
-            title: t('search.currentFrame'),
-        }, React$f.createElement('svg', {
+            title: label,
+        }, React$k.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg',
-        }, React$f.createElement('path', {
+        }, React$k.createElement('path', {
             d: 'M9 11.75c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zm6 0c-.69 0-1.25.56-1.25 1.25s.56 1.25 1.25 1.25 1.25-.56 1.25-1.25-.56-1.25-1.25-1.25zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8 0-.29.02-.58.05-.86 2.36-1.05 4.23-2.98 5.21-5.37C11.07 8.33 14.05 10 17.42 10c.78 0 1.53-.09 2.25-.26.21.71.33 1.47.33 2.26 0 4.41-3.59 8-8 8z',
         })));
+    }
+
+    const React$j = window.PluginApi.React;
+    const { useCallback: useCallback$6 } = React$j;
+    // The performer page's main image, resolved server-side first, with a DOM
+    // fallback for Stash versions that do not expose it via FindPerformer.
+    async function fetchPerformerBlob(performerId) {
+        var _a;
+        let url = null;
+        try {
+            url = await getPerformerImageUrl(performerId);
+        }
+        catch ( /* fall through to DOM */_b) { /* fall through to DOM */ }
+        if (!url) {
+            const img = document.querySelector('img[src*="/performer/"]');
+            url = (_a = img === null || img === void 0 ? void 0 : img.src) !== null && _a !== void 0 ? _a : null;
+        }
+        return url ? fetchImageAsBlob(url) : null;
+    }
+    function IdentifyPerformerButton() {
+        useLocale();
+        const visage = useVisage();
+        const { state, setLoading, showWarning, showError } = visage;
+        const loadingKey = 'face-search';
+        const isLoading = state.loading[loadingKey] || false;
+        const identify = useCallback$6(async () => {
+            if (isLoading)
+                return;
+            const [, scenarioId] = getScenarioAndID();
+            setLoading(loadingKey, true);
+            try {
+                const blob = await fetchPerformerBlob(scenarioId);
+                if (!blob) {
+                    showWarning(t('search.noPerformerImage'));
+                    return;
+                }
+                await dispatchBlob(blob, visage, loadingKey);
+            }
+            catch (error) {
+                showError(t('search.captureFail', { error: getErrorMessage(error) }));
+            }
+            finally {
+                setLoading(loadingKey, false);
+            }
+        }, [visage, isLoading]);
+        return React$j.createElement('button', {
+            id: 'visage-performer-identify',
+            className: `btn btn-secondary visage-performer-identify${isLoading ? ' visage-scanning' : ''}`,
+            onClick: identify,
+            disabled: isLoading,
+            title: t('search.identifyMenuTitle'),
+        }, t('search.identifyFromImage'));
     }
 
     function pad(n, width = 2) {
@@ -9483,16 +10194,12 @@
         const ms = Math.round((seconds - Math.floor(seconds)) * 1000);
         return `${pad(h)}:${pad(m)}:${pad(s)}.${pad(ms, 3)}`;
     }
-    async function extractFramesFromPreview(previewUrl, frameCount = 12, tileWidth = 640, tileHeight = 360) {
-        const video = document.createElement('video');
-        video.crossOrigin = 'anonymous';
-        video.preload = 'auto';
-        video.muted = true;
-        video.playsInline = true;
-        video.src = previewUrl;
-        await new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => reject(new Error('Preview video load timed out')), 15000);
-            video.onloadedmetadata = () => {
+    // Resolves when the video fires the event set by `on`, rejects on error or
+    // after timeoutMs. Uses on* handlers so each wait replaces the last one.
+    function waitForVideo(video, on, timeoutMs, message) {
+        return new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error(message)), timeoutMs);
+            video[on] = () => {
                 clearTimeout(timeout);
                 resolve();
             };
@@ -9500,249 +10207,332 @@
                 clearTimeout(timeout);
                 reject(new Error('Failed to load preview video'));
             };
+        });
+    }
+    // Draws frameCount evenly spaced frames of the preview into one sprite with a
+    // matching VTT. The video stays off the page and paused: seeking alone decodes
+    // frames, and play() on a detached video can abort in Chrome. An aborted
+    // `signal` stops the frame loop.
+    async function extractFramesFromPreview(previewUrl, signal, frameCount = 12, tileWidth = 640, tileHeight = 360) {
+        const video = document.createElement('video');
+        video.crossOrigin = 'anonymous';
+        video.preload = 'auto';
+        video.muted = true;
+        video.playsInline = true;
+        video.src = previewUrl;
+        try {
+            const loaded = waitForVideo(video, 'onloadeddata', 15000, 'Preview video load timed out');
             video.load();
-        });
-        await video.play();
-        video.pause();
-        const duration = video.duration;
-        if (!duration || duration <= 0)
-            throw new Error('Invalid preview video duration');
-        const interval = duration / frameCount;
-        const extractCanvas = document.createElement('canvas');
-        extractCanvas.width = tileWidth;
-        extractCanvas.height = tileHeight;
-        const extractCtx = extractCanvas.getContext('2d');
-        const cols = 4;
-        const rows = Math.ceil(frameCount / cols);
-        const spriteCanvas = document.createElement('canvas');
-        spriteCanvas.width = cols * tileWidth;
-        spriteCanvas.height = rows * tileHeight;
-        const spriteCtx = spriteCanvas.getContext('2d');
-        const cues = [];
-        const halfStep = interval / 2;
-        for (let i = 0; i < frameCount; i++) {
-            if (isCancelled())
-                break;
-            const time = Math.min(i * interval + halfStep, duration - 0.001);
-            video.currentTime = time;
-            await new Promise((resolve) => {
-                video.onseeked = () => resolve();
+            await loaded;
+            const duration = video.duration;
+            if (!duration || duration <= 0)
+                throw new Error('Invalid preview video duration');
+            const interval = duration / frameCount;
+            const extractCanvas = document.createElement('canvas');
+            extractCanvas.width = tileWidth;
+            extractCanvas.height = tileHeight;
+            const extractCtx = extractCanvas.getContext('2d');
+            const cols = 4;
+            const rows = Math.ceil(frameCount / cols);
+            const spriteCanvas = document.createElement('canvas');
+            spriteCanvas.width = cols * tileWidth;
+            spriteCanvas.height = rows * tileHeight;
+            const spriteCtx = spriteCanvas.getContext('2d');
+            const cues = [];
+            const halfStep = interval / 2;
+            for (let i = 0; i < frameCount; i++) {
+                if (signal === null || signal === void 0 ? void 0 : signal.aborted)
+                    break;
+                const time = Math.min(i * interval + halfStep, duration - 0.001);
+                const seeked = waitForVideo(video, 'onseeked', 10000, 'Preview video seek timed out');
+                video.currentTime = time;
+                await seeked;
+                extractCtx.drawImage(video, 0, 0, tileWidth, tileHeight);
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                spriteCtx.drawImage(extractCanvas, col * tileWidth, row * tileHeight);
+                cues.push(`${formatVttTime(time)} --> ${formatVttTime(Math.min(time + interval, duration))}\n` +
+                    `sprite.jpg#xywh=${col * tileWidth},${row * tileHeight},${tileWidth},${tileHeight}`);
+            }
+            const spriteBlob = await new Promise((resolve, reject) => {
+                spriteCanvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.85);
             });
-            extractCtx.drawImage(video, 0, 0, tileWidth, tileHeight);
-            const col = i % cols;
-            const row = Math.floor(i / cols);
-            spriteCtx.drawImage(extractCanvas, col * tileWidth, row * tileHeight);
-            cues.push(`${formatVttTime(time)} --> ${formatVttTime(Math.min(time + interval, duration))}\n` +
-                `sprite.jpg#xywh=${col * tileWidth},${row * tileHeight},${tileWidth},${tileHeight}`);
+            const vtt = 'WEBVTT\n\n' + cues.map((c, i) => `${i + 1}\n${c}`).join('\n\n');
+            return { sprite: spriteBlob, vtt };
         }
-        const spriteBlob = await new Promise((resolve, reject) => {
-            spriteCanvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.85);
-        });
-        const vtt = 'WEBVTT\n\n' + cues.map((c, i) => `${i + 1}\n${c}`).join('\n\n');
-        video.remove();
-        extractCanvas.remove();
-        spriteCanvas.remove();
-        return { sprite: spriteBlob, vtt };
+        finally {
+            // Frees the media player. Chrome caps players per page, so a batch that
+            // leaks one per scene starts to fail.
+            video.onloadeddata = video.onseeked = video.onerror = null;
+            video.removeAttribute('src');
+            video.load();
+        }
     }
 
     function hasPerformers(data) {
         return !!(data === null || data === void 0 ? void 0 : data.performers) && Object.keys(data.performers).length > 0;
     }
-    async function trySprite(sceneId, onProgress) {
+    // A sprite scan that Visage Server could not do. Shown with Retry.
+    class SpriteScanError extends Error {
+    }
+    // The `{error}` texts that mean "no faces" or "no match". Cloud sends these as
+    // errors (sprite_processor.py), and so did Visage Server before 0.13.
+    const NO_FACE_ERRORS = ['no faces', 'no performer could be identified'];
+    // The `{error}` line of a sprite or preview scan. Cloud sends `{error}` for no
+    // faces too, so there every error stays "no faces" (null). Visage Server sends
+    // it only for real failures: those throw SpriteScanError.
+    function spriteError(error, what) {
+        console.warn(`[Visage] ${what} identification error:`, error);
+        const text = String(error);
+        if (isHostedEndpoint(getApiEndpoint()) || NO_FACE_ERRORS.some(e => text.toLowerCase().includes(e)))
+            return null;
+        throw new SpriteScanError(t('scene.serverScanFailed', { error: text }));
+    }
+    // `signal` is the run's cancel signal (RunToken.signal): an abort stops the
+    // fetches at once and rejects with an AbortError. Callers check their own
+    // token after each await and treat an error of a cancelled run as no result.
+    async function trySprite(sceneId, onProgress, signal) {
         var _a;
-        const spriteUrl = await getUrlSprite(sceneId);
-        if (!spriteUrl)
+        const spriteUrl = await getSpritePath(sceneId);
+        if (!spriteUrl || (signal === null || signal === void 0 ? void 0 : signal.aborted))
             return null;
         const vttUrl = spriteUrl.replace(/_sprite\.jpg$/, '_thumbs.vtt');
-        const image = await downloadAsDataUrl(spriteUrl);
-        const vttResponse = await fetch(vttUrl);
-        if (!vttResponse.ok) {
-            console.warn('[Visage] sprite VTT fetch failed', vttUrl, vttResponse.status);
+        const [spriteResponse, vttResponse] = await Promise.all([fetch(spriteUrl, { signal }), fetch(vttUrl, { signal })]);
+        if (!spriteResponse.ok || !vttResponse.ok) {
+            console.warn('[Visage] sprite/VTT fetch failed', spriteResponse.status, vttResponse.status);
             return null;
         }
-        const vttBlob = await vttResponse.blob();
-        const imageBlob = dataUrlToBlob(image);
-        const result = await identifySpritePerformers(imageBlob, vttBlob, onProgress);
+        const [imageBlob, vttBlob] = await Promise.all([spriteResponse.blob(), vttResponse.blob()]);
+        const result = await identifySpritePerformers(imageBlob, vttBlob, onProgress, signal);
         const data = (_a = result === null || result === void 0 ? void 0 : result.data) === null || _a === void 0 ? void 0 : _a[0];
-        if (data === null || data === void 0 ? void 0 : data.error) {
-            console.warn('[Visage] sprite identification error:', data.error);
-            return null;
-        }
+        if (data === null || data === void 0 ? void 0 : data.error)
+            return spriteError(data.error, 'sprite');
         return hasPerformers(data) ? data : null;
     }
-    async function tryPreview(sceneId, onProgress) {
+    async function tryPreview(sceneId, onProgress, signal) {
         var _a;
-        if (isCancelled())
+        if (signal === null || signal === void 0 ? void 0 : signal.aborted)
             return null;
         const previewUrl = await getUrlPreview(sceneId);
-        if (!previewUrl)
+        if (!previewUrl || (signal === null || signal === void 0 ? void 0 : signal.aborted))
             return null;
-        if (isCancelled())
-            return null;
-        const { sprite, vtt } = await extractFramesFromPreview(previewUrl);
-        if (isCancelled())
+        const { sprite, vtt } = await extractFramesFromPreview(previewUrl, signal);
+        if (signal === null || signal === void 0 ? void 0 : signal.aborted)
             return null;
         const vttBlob = new Blob([vtt], { type: 'text/vtt' });
-        const result = await identifySpritePerformers(sprite, vttBlob, onProgress);
+        const result = await identifySpritePerformers(sprite, vttBlob, onProgress, signal);
         const data = (_a = result === null || result === void 0 ? void 0 : result.data) === null || _a === void 0 ? void 0 : _a[0];
-        if (data === null || data === void 0 ? void 0 : data.error) {
-            console.warn('[Visage] preview identification error:', data.error);
-            return null;
-        }
+        if (data === null || data === void 0 ? void 0 : data.error)
+            return spriteError(data.error, 'preview');
         return hasPerformers(data) ? data : null;
     }
-
-    const React$e = window.PluginApi.React;
-    const { useCallback: useCallback$5 } = React$e;
-    function SceneScanButton({ menuItem }) {
-        useLocale();
-        const { state, setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showWarning, showError, showHealthBanner } = useVisage();
-        const loadingKey = 'face-detection';
-        const isLoading = state.loading[loadingKey] || false;
-        const scanScene = useCallback$5(async () => {
-            resetCancelled();
-            try {
-                setLoading(loadingKey, true);
-                showSpriteModal(true);
-                const [scenario, sceneId] = getScenarioAndID();
-                if (scenario !== 'scenes') {
-                    showSpriteModal(false);
-                    return;
-                }
-                setDetectionMode('sprite');
-                const spriteData = await trySprite(sceneId, (p, d) => setScanProgress(p, d));
-                if (isCancelled())
-                    return;
-                if (spriteData) {
-                    setSpriteResult(spriteData);
-                    return;
-                }
-                setDetectionMode('preview');
-                const previewData = await tryPreview(sceneId, (p, d) => setScanProgress(p, d));
-                if (isCancelled())
-                    return;
-                if (previewData) {
-                    setSpriteResult(previewData);
-                    return;
-                }
-                showSpriteModal(false);
-                const spriteUrl = await getUrlSprite(sceneId);
-                const previewUrl = await getUrlPreview(sceneId);
-                if (!spriteUrl && !previewUrl) {
-                    showWarning(t('scene.noSprite'));
-                }
-                else {
-                    showWarning(t('scene.noFaces'));
-                }
-            }
-            catch (error) {
-                console.error('[Visage] scene scan error:', error);
-                showSpriteModal(false);
-                const message = getErrorMessage(error);
-                if (message.includes('Failed to fetch') || message.includes('NetworkError')) {
-                    showHealthBanner(t('scene.healthBanner'));
-                }
-                else {
-                    showError(t('scene.failed', { error: message }));
-                }
-            }
-            finally {
-                setLoading(loadingKey, false);
-            }
-        }, [setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showWarning, showError, showHealthBanner]);
-        if (menuItem) {
-            return React$e.createElement('a', {
-                href: '#',
-                className: 'bg-secondary text-white dropdown-item',
-                role: 'button',
-                title: t('scene.menuItemTitle'),
-                onClick: (e) => { e.preventDefault(); closeDropdown(); scanScene(); },
-            }, t('scene.wholeScene'));
+    // A deep scan the backend refused or failed. The message is shown to the user
+    // as is: a translated text for the known cases, else the backend's own text.
+    // `retry` is false when trying again cannot help (a setup error, a refused
+    // origin, a file the scan cannot read). `stopsBatch` is true when every other
+    // scene would fail the same way, so a batch stops.
+    class DeepScanError extends Error {
+        constructor(message, retry = true, stopsBatch = false) {
+            super(message);
+            this.retry = retry;
+            this.stopsBatch = stopsBatch;
         }
-        return React$e.createElement('button', {
-            id: 'visage-scene-scan',
-            className: `visage-toolbar-button${isLoading ? ' visage-scanning' : ''}`,
-            onClick: scanScene,
-            disabled: isLoading,
-            title: t('scene.wholeScene'),
-        }, React$e.createElement('svg', {
-            width: 20, height: 20, viewBox: '0 0 24 24',
-            fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg',
-        }, React$e.createElement('path', {
-            d: 'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z',
-        })));
+    }
+    // Fixed lines of the backend stream (visage-private src/http.rs,
+    // start_deep_scan, and stash_error_text in src/stash.rs). One deep scan runs at
+    // a time.
+    const DEEP_BUSY = 'a deep scan is already running';
+    // Server setup errors: every scene fails the same way until the user fixes
+    // visage.toml, ffmpeg or the Stash url. The last two are from older servers.
+    const DEEP_SETUP_ERRORS = [
+        'deep scan off',
+        'deep scan refused for origin',
+        'stash refused the api key',
+        'cannot connect to stash',
+        'cannot reach stash',
+        'stash did not answer like stash',
+        "stash's https certificate is not trusted",
+        'stash does not speak https',
+        'ffmpeg not found',
+        'deep scan needs a stash connection',
+    ];
+    // Errors of this one scene that a retry cannot fix.
+    const DEEP_SCENE_ERRORS = ['container is not supported by deep scan'];
+    const DEEP_SCENE_NOT_FOUND = 'scene not found';
+    // Same Stash, by origin. localhost, 127.0.0.1 and [::1] count as one host.
+    function sameStash(a, b) {
+        try {
+            const [x, y] = [new URL(a), new URL(b)];
+            const host = (u) => (isLoopbackHost(u.hostname) ? 'localhost' : u.hostname.toLowerCase());
+            return x.protocol === y.protocol && host(x) === host(y) && x.port === y.port;
+        }
+        catch (_a) {
+            return true;
+        }
+    }
+    // The backend's `{error}` line as a DeepScanError. A scene the server's Stash
+    // does not have is most often a server that reads another Stash: then say so.
+    async function deepError(error) {
+        var _a;
+        const lower = error.toLowerCase();
+        if (lower === DEEP_BUSY)
+            return new DeepScanError(t('scene.deepBusy'), true, true);
+        if (DEEP_SETUP_ERRORS.some(prefix => lower.startsWith(prefix)))
+            return new DeepScanError(error, false, true);
+        if (DEEP_SCENE_ERRORS.some(part => lower.includes(part)))
+            return new DeepScanError(error, false);
+        if (lower.startsWith(DEEP_SCENE_NOT_FOUND)) {
+            const stashUrl = (_a = (await getStashStatus())) === null || _a === void 0 ? void 0 : _a.stash_url;
+            const origin = window.location.origin;
+            if (stashUrl && !sameStash(stashUrl, origin)) {
+                return new DeepScanError(t('scene.deepOtherStash', { stash_url: stashUrl, origin }), false, true);
+            }
+            return new DeepScanError(error, false);
+        }
+        return new DeepScanError(error);
+    }
+    // Share of the bar for the "sprite" stage (face cues in the sprite sheet). It is
+    // one fast step, the "frames" stage (windows scored over windows planned) is the
+    // long one.
+    const DEEP_SPRITE_SHARE = 0.1;
+    /**
+     * Maps a deep scan progress event to one bar from 0 to 1 and a label. `floor`
+     * is the last value shown: the bar never moves back. A stage this plugin does
+     * not know keeps the bar where it is, with the generic scanning label.
+     */
+    function mapDeepProgress(progress, desc, floor = 0) {
+        const p = Math.min(1, Math.max(0, progress));
+        if (desc === 'sprite') {
+            return { progress: Math.max(floor, p * DEEP_SPRITE_SHARE), label: t('scene.deepSprite') };
+        }
+        if (desc === 'frames') {
+            return { progress: Math.max(floor, DEEP_SPRITE_SHARE + p * (1 - DEEP_SPRITE_SHARE)), label: t('scene.deepFrames') };
+        }
+        return { progress: floor, label: t('sprite.scanning') };
+    }
+    /**
+     * Deep scan on Visage Server: it reads full size frames of the scene from its
+     * own configured Stash. Returns the result (the performers map may be empty),
+     * or null when the scene has no file oshash or the scan was cancelled. Throws
+     * DeepScanError when the backend refuses or fails, and passes a busy or
+     * unreachable backend through for describeBackendError. Aborting `signal`
+     * closes the stream, so the backend stops the scan and frees its slot.
+     */
+    async function tryDeep(sceneId, onProgress, signal) {
+        var _a;
+        const oshash = await getSceneOshash(sceneId);
+        if (!oshash || (signal === null || signal === void 0 ? void 0 : signal.aborted))
+            return null;
+        let shown = 0;
+        let result;
+        try {
+            result = await callGradioAPI('deep_scan', [oshash], (p, d) => {
+                const mapped = mapDeepProgress(p, d, shown);
+                shown = mapped.progress;
+                onProgress === null || onProgress === void 0 ? void 0 : onProgress(mapped.progress, mapped.label);
+            }, signal);
+        }
+        catch (error) {
+            if (error instanceof BackendHttpError) {
+                // The origin check: this Stash page may not start a deep scan.
+                if (error.status === 403) {
+                    throw new DeepScanError(t('scene.deepRefusedOrigin', { origin: window.location.origin }), false, true);
+                }
+                // Busy (429, 503 "too many pending requests") keeps its translated text.
+                if (error.status !== 429 && error.status !== 503 && error.detail)
+                    throw await deepError(error.detail);
+            }
+            throw error;
+        }
+        if (signal === null || signal === void 0 ? void 0 : signal.aborted)
+            return null;
+        const data = (_a = result === null || result === void 0 ? void 0 : result.data) === null || _a === void 0 ? void 0 : _a[0];
+        if (typeof (data === null || data === void 0 ? void 0 : data.error) === 'string')
+            throw await deepError(data.error);
+        if (!(data === null || data === void 0 ? void 0 : data.performers))
+            throw new DeepScanError(t('scene.deepNoResult'));
+        return data;
     }
 
-    const React$d = window.PluginApi.React;
-    const { useState: useState$4, useEffect: useEffect$6, useCallback: useCallback$4 } = React$d;
-    function useKeyboardNav({ faceCount, getPerformerCount, onAssign, enabled }) {
-        const [selectedFaceIndex, setSelectedFaceIndex] = useState$4(0);
-        const [selectedCardIndex, setSelectedCardIndex] = useState$4(0);
-        const [hasNavigated, setHasNavigated] = useState$4(false);
-        const handleKeydown = useCallback$4((event) => {
-            if (!enabled)
+    const React$i = window.PluginApi.React;
+    const { useEffect: useEffect$9, useState: useState$7 } = React$i;
+    // The backend's deep scan state (getDeepScanState) for the current endpoint.
+    // Checks again when the endpoint changes (settings, startup sync) and on each
+    // click that `isMenuToggle` accepts (the dropdown that holds the item opens),
+    // so a server that booted late, changed or lost deep scan shows up without a
+    // reload. One /health GET per check. Always null on Cloud, with no network
+    // call. Used by the scene page item and the scene list batch item.
+    function useDeepScanSupport(isMenuToggle) {
+        const [endpoint, setEndpoint] = useState$7(getApiEndpoint);
+        const [state, setState] = useState$7(null);
+        const hosted = isHostedEndpoint(endpoint);
+        useEffect$9(() => {
+            const onChange = () => setEndpoint(getApiEndpoint());
+            window.addEventListener(ENDPOINT_CHANGED_EVENT, onChange);
+            return () => window.removeEventListener(ENDPOINT_CHANGED_EVENT, onChange);
+        }, []);
+        useEffect$9(() => {
+            setState(null);
+            if (hosted)
                 return;
-            const performerCount = getPerformerCount(selectedFaceIndex);
-            switch (event.key) {
-                case 'ArrowRight':
-                    event.preventDefault();
-                    setHasNavigated(true);
-                    if (selectedCardIndex < performerCount - 1) {
-                        setSelectedCardIndex(selectedCardIndex + 1);
-                    }
-                    break;
-                case 'ArrowLeft':
-                    event.preventDefault();
-                    setHasNavigated(true);
-                    if (selectedCardIndex > 0) {
-                        setSelectedCardIndex(selectedCardIndex - 1);
-                    }
-                    break;
-                case 'ArrowDown':
-                    event.preventDefault();
-                    setHasNavigated(true);
-                    if (selectedFaceIndex < faceCount - 1) {
-                        setSelectedFaceIndex(selectedFaceIndex + 1);
-                        setSelectedCardIndex(0);
-                    }
-                    break;
-                case 'ArrowUp':
-                    event.preventDefault();
-                    setHasNavigated(true);
-                    if (selectedFaceIndex > 0) {
-                        setSelectedFaceIndex(selectedFaceIndex - 1);
-                        setSelectedCardIndex(0);
-                    }
-                    break;
-                case 'Enter':
-                case ' ':
-                    event.preventDefault();
-                    setHasNavigated(true);
-                    onAssign(selectedFaceIndex, selectedCardIndex);
-                    break;
-            }
-        }, [enabled, faceCount, selectedFaceIndex, selectedCardIndex, getPerformerCount, onAssign]);
-        useEffect$6(() => {
-            if (!enabled)
-                return;
-            document.addEventListener('keydown', handleKeydown);
-            return () => document.removeEventListener('keydown', handleKeydown);
-        }, [handleKeydown, enabled]);
+            // Only the newest check may set the state: answers can come back out of order.
+            let latest = 0;
+            const check = () => {
+                const mine = ++latest;
+                getDeepScanState(endpoint).then((s) => { if (mine === latest)
+                    setState(s); });
+            };
+            check();
+            const onClick = (e) => { if (isMenuToggle(e.target))
+                check(); };
+            document.addEventListener('click', onClick, true);
+            return () => {
+                latest = -1;
+                document.removeEventListener('click', onClick, true);
+            };
+        }, [endpoint, hosted]);
+        return { hosted, state };
+    }
+    // The hint of a muted deep scan item (why it is off, what to do), or null when
+    // the item works or is hidden.
+    function deepOffHint(state) {
+        if ((state === null || state === void 0 ? void 0 : state.ready) !== false)
+            return null;
+        return 'text' in state ? state.text : t(state.reason, { origin: window.location.origin });
+    }
+
+    function newRun() {
+        const controller = new AbortController();
         return {
-            selectedFaceIndex,
-            selectedCardIndex,
-            hasNavigated,
-            setSelectedFaceIndex,
-            setSelectedCardIndex,
+            get cancelled() { return controller.signal.aborted; },
+            signal: controller.signal,
+            cancel: () => controller.abort(),
         };
     }
+    let current = newRun();
+    // Cancels the newest run (the modal Cancel and the batch Stop buttons).
+    function cancelDetection() { current.cancel(); }
+    // Starts a new run and returns its token. Cancels the run before it: one run at
+    // a time drives the shared modal, progress bar and loading state.
+    function resetCancelled() {
+        current.cancel();
+        current = newRun();
+        return current;
+    }
 
-    const React$c = window.PluginApi.React;
-    const { useEffect: useEffect$5 } = React$c;
+    const PATREON_URL = 'https://www.patreon.com/cw/cc12340';
+
+    const React$h = window.PluginApi.React;
+    const { useEffect: useEffect$8 } = React$h;
     const FOCUSABLE_SELECTOR = 'a, button, input, [tabindex]:not([tabindex="-1"])';
-    function useModalShell(onClose, active = true) {
-        const ref = React$c.useRef(null);
-        useEffect$5(() => {
+    // Traps focus and handles Escape. onClose may change on every render. With
+    // focusShell the dialog itself takes focus, for a modal whose first control
+    // must not catch a stray key.
+    function useModalShell(onClose, active = true, focusShell = false) {
+        const ref = React$h.useRef(null);
+        const closeRef = React$h.useRef(onClose);
+        closeRef.current = onClose;
+        useEffect$8(() => {
             if (!active)
                 return;
             const container = ref.current;
@@ -9751,7 +10541,7 @@
             const previouslyFocused = document.activeElement;
             const focusFirst = () => {
                 const focusables = container.querySelectorAll(FOCUSABLE_SELECTOR);
-                if (focusables.length > 0) {
+                if (focusables.length > 0 && !focusShell) {
                     focusables[0].focus();
                 }
                 else {
@@ -9767,7 +10557,7 @@
                     return;
                 if (e.key === 'Escape') {
                     e.preventDefault();
-                    onClose();
+                    closeRef.current();
                     return;
                 }
                 if (e.key === 'Tab') {
@@ -9800,12 +10590,359 @@
                     previouslyFocused.focus();
                 }
             };
-        }, [active, onClose]);
+        }, [active]);
         return ref;
     }
 
-    const React$b = window.PluginApi.React;
-    const { useCallback: useCallback$3 } = React$b;
+    const React$g = window.PluginApi.React;
+    const { useEffect: useEffect$7, useState: useState$6 } = React$g;
+    // Shown to Cloud users who try a Visage Server feature (batch, deep scan).
+    // Offers Visage Server on Patreon, or settings for existing owners. Callers pass
+    // translated text and render it in a portal to document.body.
+    function ServerUpsell({ title, body, onClose }) {
+        useLocale();
+        const { openSettings } = useVisage();
+        const [visible, setVisible] = useState$6(false);
+        const shellRef = useModalShell(onClose, true);
+        useEffect$7(() => { requestAnimationFrame(() => setVisible(true)); }, []);
+        return React$g.createElement('div', {
+            className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
+            onClick: (e) => { if (e.target === e.currentTarget)
+                onClose(); },
+        }, React$g.createElement('div', {
+            ref: shellRef,
+            className: `visage-modal visage-server-upsell ${visible ? 'visage-visible' : ''}`,
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-labelledby': 'visage-server-upsell-title',
+        }, React$g.createElement('h2', { id: 'visage-server-upsell-title' }, title), React$g.createElement('p', null, body), React$g.createElement('a', {
+            className: 'visage-ext-patreon-btn',
+            href: PATREON_URL,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+        }, t('batch.upsellCta')), React$g.createElement('div', { className: 'visage-button-group' }, React$g.createElement('button', {
+            className: 'visage-btn visage-btn-secondary',
+            onClick: () => { onClose(); openSettings(); },
+        }, t('batch.upsellHaveServer')), React$g.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: onClose }, t('batch.upsellClose')))));
+    }
+
+    const React$f = window.PluginApi.React;
+    const { useCallback: useCallback$5 } = React$f;
+    // Both scans follow one rule: each run checks its own token (resetCancelled),
+    // never a global flag, and a cancelled run writes no state. Its Cancel, a newer
+    // run, or leaving the scene page (OperationsMenuPortal) cancels it. So a late
+    // finishing old run never touches the bar, loading state or result of a newer
+    // run. The result carries its scene id, for the modal's add buttons.
+    function SceneScanButton({ menuItem }) {
+        useLocale();
+        const { state, setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showHealthBanner } = useVisage();
+        const loadingKey = 'face-detection';
+        const isLoading = state.loading[loadingKey] || false;
+        const scanScene = useCallback$5(async () => {
+            const run = resetCancelled();
+            const onProgress = (p, d) => { if (!run.cancelled)
+                setScanProgress(p, d); };
+            try {
+                setLoading(loadingKey, true);
+                showSpriteModal(true);
+                setScanProgress(0, '');
+                const [scenario, sceneId] = getScenarioAndID();
+                if (scenario !== 'scenes') {
+                    showSpriteModal(false);
+                    return;
+                }
+                setDetectionMode('sprite');
+                const spriteData = await trySprite(sceneId, onProgress, run.signal);
+                if (run.cancelled)
+                    return;
+                if (spriteData) {
+                    setSpriteResult({ ...spriteData, sceneId });
+                    return;
+                }
+                setDetectionMode('preview');
+                const previewData = await tryPreview(sceneId, onProgress, run.signal);
+                if (run.cancelled)
+                    return;
+                if (previewData) {
+                    setSpriteResult({ ...previewData, sceneId });
+                    return;
+                }
+                // Nothing found: the modal stays open and says why.
+                const spriteUrl = await getUrlSprite(sceneId);
+                const previewUrl = await getUrlPreview(sceneId);
+                if (run.cancelled)
+                    return;
+                showEmptyResult(t(!spriteUrl && !previewUrl ? 'scene.noSprite' : 'scene.noFaces'));
+            }
+            catch (error) {
+                // A cancelled run's fetches reject with an AbortError: not a failure.
+                if (run.cancelled)
+                    return;
+                console.error('[Visage] scene scan error:', error);
+                showSpriteModal(false);
+                const backend = describeBackendError(error);
+                if (backend === null || backend === void 0 ? void 0 : backend.unreachable) {
+                    showHealthBanner(backend.message);
+                }
+                else {
+                    const retry = { label: t('error.retry'), run: () => { scanScene(); } };
+                    const message = error instanceof SpriteScanError ? error.message : backend === null || backend === void 0 ? void 0 : backend.message;
+                    showError(message !== null && message !== void 0 ? message : t('scene.failed', { error: getErrorMessage(error) }), retry);
+                }
+            }
+            finally {
+                // The modal Cancel clears loading itself, a newer run owns it.
+                if (!run.cancelled)
+                    setLoading(loadingKey, false);
+            }
+        }, [setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showHealthBanner]);
+        if (menuItem) {
+            return React$f.createElement('a', {
+                href: '#',
+                className: 'bg-secondary text-white dropdown-item',
+                role: 'button',
+                title: t('scene.menuItemTitle'),
+                onClick: (e) => { e.preventDefault(); closeDropdown(); scanScene(); },
+            }, t('scene.wholeScene'));
+        }
+        return React$f.createElement('button', {
+            id: 'visage-scene-scan',
+            className: `visage-toolbar-button${isLoading ? ' visage-scanning' : ''}`,
+            onClick: scanScene,
+            disabled: isLoading,
+            title: t('scene.wholeScene'),
+        }, React$f.createElement('svg', {
+            width: 20, height: 20, viewBox: '0 0 24 24',
+            fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg',
+        }, React$f.createElement('path', {
+            d: 'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z',
+        })));
+    }
+    // "Deep scan" menu item next to the scene scan. Visage Server reads full size
+    // frames from its own Stash. On Cloud the item is always shown and calls
+    // onUpsell instead of scanning. On any other backend /health decides
+    // (deepScanState): ready scans, else the item is muted with the reason as its
+    // hint (deep scan off, origin refused, server too old). No Visage Server
+    // answer shows nothing. Checked again on each open of the operations
+    // dropdown. Uses the same modal, loading key and cancel as the sprite scan.
+    function DeepScanButton({ onUpsell }) {
+        useLocale();
+        const { setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showWarning, showHealthBanner } = useVisage();
+        const loadingKey = 'face-detection';
+        const { hosted, state } = useDeepScanSupport(isOpsMenuToggle);
+        const deepScan = useCallback$5(async () => {
+            var _a, _b;
+            const run = resetCancelled();
+            const onProgress = (p, d) => { if (!run.cancelled)
+                setScanProgress(p, d); };
+            try {
+                const [scenario, sceneId] = getScenarioAndID();
+                if (scenario !== 'scenes')
+                    return;
+                setLoading(loadingKey, true);
+                showSpriteModal(true);
+                setDetectionMode('deep');
+                setScanProgress(0, t('scene.deepSprite'));
+                const data = await tryDeep(sceneId, onProgress, run.signal);
+                if (run.cancelled)
+                    return;
+                if (!data) {
+                    showEmptyResult(t('scene.deepNoFile'));
+                    return;
+                }
+                if (Object.keys(data.performers).length === 0) {
+                    showEmptyResult(t('scene.deepNoFaces'));
+                    return;
+                }
+                setSpriteResult({ ...data, sceneId });
+            }
+            catch (error) {
+                // A cancelled run's stream rejects with an AbortError: not a failure.
+                if (run.cancelled)
+                    return;
+                console.error('[Visage] deep scan error:', error);
+                showSpriteModal(false);
+                const deep = error instanceof DeepScanError ? error : null;
+                const backend = deep ? null : describeBackendError(error);
+                if (backend === null || backend === void 0 ? void 0 : backend.unreachable) {
+                    showHealthBanner(backend.message);
+                }
+                else {
+                    // A setup error (key, url, origin, ffmpeg, container) needs a fix
+                    // first: no Retry. The backend's own sentence is shown as it comes.
+                    const retry = deep && !deep.retry ? undefined : { label: t('error.retry'), run: () => { deepScan(); } };
+                    showError((_b = (_a = deep === null || deep === void 0 ? void 0 : deep.message) !== null && _a !== void 0 ? _a : backend === null || backend === void 0 ? void 0 : backend.message) !== null && _b !== void 0 ? _b : t('scene.failed', { error: getErrorMessage(error) }), retry);
+                }
+            }
+            finally {
+                if (!run.cancelled) {
+                    setLoading(loadingKey, false);
+                    // Do not leave deep labels on the shared bar.
+                    setScanProgress(0, '');
+                }
+            }
+        }, [setLoading, setSpriteResult, showSpriteModal, setDetectionMode, setScanProgress, showEmptyResult, showError, showHealthBanner]);
+        if (!hosted && state === null)
+            return null;
+        const offHint = hosted ? null : deepOffHint(state);
+        return React$f.createElement('a', {
+            href: '#',
+            // Not Bootstrap's `disabled`: its pointer-events: none would hide the hint.
+            className: `bg-secondary text-white dropdown-item${offHint ? ' visage-menu-item-off' : ''}`,
+            role: 'button',
+            'aria-disabled': offHint ? 'true' : undefined,
+            title: offHint !== null && offHint !== void 0 ? offHint : t('scene.deepScanTitle'),
+            onClick: (e) => {
+                e.preventDefault();
+                closeDropdown();
+                if (hosted)
+                    onUpsell();
+                else if (offHint)
+                    showWarning(offHint);
+                else
+                    deepScan();
+            },
+        }, t('scene.deepScan'));
+    }
+    // Shown to Cloud users who pick "Deep scan". Render it in a portal to document.body.
+    function DeepScanUpsell({ onClose }) {
+        useLocale();
+        return React$f.createElement(ServerUpsell, {
+            title: t('scene.deepUpsellTitle'),
+            body: t('scene.deepUpsellBody'),
+            onClose,
+        });
+    }
+
+    const React$e = window.PluginApi.React;
+    const { useState: useState$5, useEffect: useEffect$6, useCallback: useCallback$4 } = React$e;
+    // Grid navigation must not steal keys a focused control handles itself:
+    // Enter/Space must click a focused button, arrows must move a focused slider.
+    // Performer cards are role=button but keep arrow navigation.
+    const ARROW_CONTROLS = 'input, textarea, select, [contenteditable], [role="slider"]';
+    const ACTIVATE_CONTROLS = `${ARROW_CONTROLS}, button, a[href], [role="button"]`;
+    function isOwnedByControl(event) {
+        const target = event.target;
+        if (!(target instanceof Element))
+            return false;
+        const selector = event.key.startsWith('Arrow') ? ARROW_CONTROLS : ACTIVATE_CONTROLS;
+        return target.closest(selector) !== null;
+    }
+    function useKeyboardNav({ faceCount, getPerformerCount, onAssign, enabled }) {
+        const [selectedFaceIndex, setSelectedFaceIndex] = useState$5(0);
+        const [selectedCardIndex, setSelectedCardIndex] = useState$5(0);
+        const [hasNavigated, setHasNavigated] = useState$5(false);
+        const handleKeydown = useCallback$4((event) => {
+            if (!enabled || event.defaultPrevented || isOwnedByControl(event))
+                return;
+            const performerCount = getPerformerCount(selectedFaceIndex);
+            // Faces with no matches have no tab, so up/down skips them.
+            const nextFace = (step) => {
+                for (let i = selectedFaceIndex + step; i >= 0 && i < faceCount; i += step) {
+                    if (getPerformerCount(i) > 0)
+                        return i;
+                }
+                return -1;
+            };
+            switch (event.key) {
+                case 'ArrowRight':
+                    event.preventDefault();
+                    setHasNavigated(true);
+                    if (selectedCardIndex < performerCount - 1) {
+                        setSelectedCardIndex(selectedCardIndex + 1);
+                    }
+                    break;
+                case 'ArrowLeft':
+                    event.preventDefault();
+                    setHasNavigated(true);
+                    if (selectedCardIndex > 0) {
+                        setSelectedCardIndex(selectedCardIndex - 1);
+                    }
+                    break;
+                case 'ArrowDown': {
+                    event.preventDefault();
+                    setHasNavigated(true);
+                    const next = nextFace(1);
+                    if (next >= 0) {
+                        setSelectedFaceIndex(next);
+                        setSelectedCardIndex(0);
+                    }
+                    break;
+                }
+                case 'ArrowUp': {
+                    event.preventDefault();
+                    setHasNavigated(true);
+                    const next = nextFace(-1);
+                    if (next >= 0) {
+                        setSelectedFaceIndex(next);
+                        setSelectedCardIndex(0);
+                    }
+                    break;
+                }
+                case 'Enter':
+                case ' ':
+                    event.preventDefault();
+                    setHasNavigated(true);
+                    onAssign(selectedFaceIndex, selectedCardIndex);
+                    break;
+            }
+        }, [enabled, faceCount, selectedFaceIndex, selectedCardIndex, getPerformerCount, onAssign]);
+        useEffect$6(() => {
+            if (!enabled)
+                return;
+            document.addEventListener('keydown', handleKeydown);
+            return () => document.removeEventListener('keydown', handleKeydown);
+        }, [handleKeydown, enabled]);
+        return {
+            selectedFaceIndex,
+            selectedCardIndex,
+            hasNavigated,
+            setSelectedFaceIndex,
+            setSelectedCardIndex,
+        };
+    }
+
+    // Stash's scene and image edit forms reset to the saved record whenever it
+    // changes in the Apollo cache, and a Visage write changes it. Stash enables the
+    // form's Save button only while the form has unsaved edits, so an enabled one
+    // means the write would discard them.
+    function hasUnsavedStashEdits() {
+        return document.querySelector('.edit-buttons .edit-button.btn-primary:not(:disabled)') !== null;
+    }
+    // Call at the start of a click handler that writes to the open scene or image.
+    // True to go on: the form is clean, or the user accepted losing the edits.
+    function confirmDiscardUnsavedEdits() {
+        return !hasUnsavedStashEdits() || window.confirm(t('unsavedEdits.confirm'));
+    }
+
+    // Call before adding performers to a scene or image. The returned "Undo"
+    // action restores the performer list as it was at snapshot time:
+    //   const undo = await snapshot(scenario, id);
+    //   ...add performers...
+    //   showSuccess(message, undo);
+    function useUndoSnapshot() {
+        const { showSuccess, showError } = useVisage();
+        return async function snapshot(scenario, contentId) {
+            const before = await getContentPerformers(scenario, contentId);
+            return {
+                label: t('error.undo'),
+                run: async () => {
+                    if (!confirmDiscardUnsavedEdits())
+                        return;
+                    try {
+                        await setContentPerformers(scenario, contentId, before);
+                        showSuccess(t('error.undone'));
+                    }
+                    catch (error) {
+                        showError(t('error.undoFailed', { error: getErrorMessage(error) }));
+                    }
+                },
+            };
+        };
+    }
+
+    const React$d = window.PluginApi.React;
+    const { useCallback: useCallback$3 } = React$d;
     function useSmoothLoad(duration = 400) {
         return useCallback$3((node) => {
             if (!node)
@@ -9825,7 +10962,74 @@
         }, [duration]);
     }
 
-    const React$a = window.PluginApi.React;
+    // Matches below LIKELY_MIN stay folded. Matches at PRESELECT_MIN start selected.
+    const LIKELY_MIN = 70;
+    const PRESELECT_MIN = 90;
+    function getConfidenceClass(confidence) {
+        return confidence >= PRESELECT_MIN
+            ? 'visage-confidence-excellent'
+            : confidence >= LIKELY_MIN
+                ? 'visage-confidence-good'
+                : 'visage-confidence-uncertain';
+    }
+
+    const React$c = window.PluginApi.React;
+    const TIER_LABEL = {
+        'visage-confidence-excellent': 'card.excellent',
+        'visage-confidence-good': 'card.good',
+        'visage-confidence-uncertain': 'card.uncertain',
+    };
+    // "96%" with a quieter percent sign. Tabular digits keep widths steady.
+    function ConfidenceNumber({ value }) {
+        return React$c.createElement('span', { className: 'visage-conf-num' }, String(value), React$c.createElement('span', { className: 'visage-conf-unit' }, '%'));
+    }
+    // Activity-ring style arc: rounded caps on a track tinted in the tier color.
+    // The arc draws in on mount (see .visage-conf-arc in visage.css).
+    // `size` and `stroke` are in px. With `label`, the number sits inside the ring.
+    function ConfidenceRing({ confidence, size = 44, stroke = 3, label = true }) {
+        const value = Math.max(0, Math.min(100, Math.round(confidence)));
+        const tier = getConfidenceClass(value);
+        const r = (size - stroke) / 2;
+        const circumference = 2 * Math.PI * r;
+        const offset = circumference * (1 - value / 100);
+        const center = size / 2;
+        const tierLabel = `${t(TIER_LABEL[tier])}, ${value}%`;
+        return React$c.createElement('span', {
+            className: `visage-conf-ring ${tier}`,
+            style: { width: size, height: size },
+            role: label ? 'img' : undefined,
+            'aria-label': label ? tierLabel : undefined,
+            'aria-hidden': label ? undefined : true,
+            title: label ? tierLabel : undefined,
+        }, React$c.createElement('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}` }, React$c.createElement('circle', {
+            className: 'visage-conf-track',
+            cx: center, cy: center, r,
+            fill: 'none', strokeWidth: stroke,
+        }), React$c.createElement('circle', {
+            className: 'visage-conf-arc',
+            cx: center, cy: center, r,
+            fill: 'none', strokeWidth: stroke,
+            strokeLinecap: 'round',
+            strokeDasharray: circumference,
+            strokeDashoffset: offset,
+            transform: `rotate(-90 ${center} ${center})`,
+            style: { '--visage-arc-length': `${circumference}px` },
+        })), label && React$c.createElement(ConfidenceNumber, { value }));
+    }
+    // Frosted capsule for photo overlays: a small ring plus the number.
+    function ConfidenceBadge({ confidence }) {
+        const value = Math.max(0, Math.min(100, Math.round(confidence)));
+        const tier = getConfidenceClass(value);
+        const tierLabel = `${t(TIER_LABEL[tier])}, ${value}%`;
+        return React$c.createElement('span', {
+            className: `visage-conf-badge ${tier}`,
+            role: 'img',
+            'aria-label': tierLabel,
+            title: tierLabel,
+        }, React$c.createElement(ConfidenceRing, { confidence: value, size: 16, stroke: 2.5, label: false }), React$c.createElement(ConfidenceNumber, { value }));
+    }
+
+    const React$b = window.PluginApi.React;
     const SOURCE_BASE_URLS = {
         stashdb: 'https://stashdb.org',
         javstash: 'https://javstash.org',
@@ -9857,34 +11061,25 @@
         if (!cfg)
             return null;
         const label = t(cfg.label);
-        return React$a.createElement('span', {
+        return React$b.createElement('span', {
             className: `visage-gender-badge ${cfg.className}`,
             title: label,
             'aria-label': label,
         }, cfg.symbol);
     };
-    function PerformerCard({ performer, isLoading, isKeyboardSelected, isSelected, onToggle, onQuickAdd }) {
+    function PerformerCard({ performer, isLoading, isKeyboardSelected, isSelected, existingLabel, onToggle, onQuickAdd }) {
         useLocale();
         const imgRef = useSmoothLoad();
         const confidence = performer.confidence || 0;
-        const confidenceClass = confidence >= 90
-            ? 'visage-confidence-excellent'
-            : confidence >= 70
-                ? 'visage-confidence-good'
-                : 'visage-confidence-uncertain';
-        const confidenceLabel = confidence >= 90
-            ? t('card.excellent')
-            : confidence >= 70
-                ? t('card.good')
-                : t('card.uncertain');
         const cardClasses = [
             'visage-performer-card',
             isLoading ? 'visage-loading' : '',
             isKeyboardSelected ? 'visage-keyboard-selected' : '',
             isSelected ? 'visage-performer-selected' : '',
+            existingLabel ? 'visage-performer-existing' : '',
         ].filter(Boolean).join(' ');
         function handleClick(e) {
-            if (isLoading)
+            if (isLoading || existingLabel)
                 return;
             if ((e.shiftKey || e.ctrlKey || e.metaKey) && onQuickAdd) {
                 e.preventDefault();
@@ -9901,7 +11096,7 @@
                 handleClick(e);
             }
         }
-        return React$a.createElement('div', {
+        return React$b.createElement('div', {
             className: cardClasses,
             'data-performer-id': performer.id,
             onClick: handleClick,
@@ -9909,110 +11104,153 @@
             role: 'button',
             tabIndex: isKeyboardSelected ? 0 : -1,
             'aria-pressed': isSelected,
-            'aria-label': t(isSelected ? 'card.deselect' : 'card.select', { name: performer.name }),
+            'aria-disabled': existingLabel ? true : undefined,
+            'aria-label': existingLabel
+                ? `${performer.name}, ${existingLabel}`
+                : t(isSelected ? 'card.deselect' : 'card.select', { name: performer.name }),
         }, 
         // Portrait image area
-        React$a.createElement('div', { className: 'visage-card-portrait' }, React$a.createElement('img', {
+        React$b.createElement('div', { className: 'visage-card-portrait' }, React$b.createElement('img', {
             ref: imgRef,
             className: 'visage-portrait-img',
             alt: performer.name,
             src: imgSrc$1(performer.image),
         }), 
         // Gradient overlay
-        React$a.createElement('div', { className: 'visage-card-img-overlay' }), 
-        // Confidence strip at bottom edge
-        React$a.createElement('div', {
-            className: `visage-confidence-strip ${confidenceClass}`,
-            style: { width: `${confidence}%` },
-        }), 
+        React$b.createElement('div', { className: 'visage-card-img-overlay' }), 
         // Country flag
-        performer.country && React$a.createElement('span', {
+        performer.country && React$b.createElement('span', {
             className: `visage-country-flag fi fi-${performer.country.toLowerCase()}`,
         }), 
         // Source badge
-        performer.source && React$a.createElement('span', {
+        performer.source && React$b.createElement('span', {
             className: `visage-source-badge visage-source-${performer.source}`,
             title: performer.source,
         }, performer.source[0].toUpperCase()), 
         // Gender badge
         genderBadge(performer.gender), 
         // Selected check badge
-        isSelected && React$a.createElement('div', { className: 'visage-card-check-badge' }, React$a.createElement('svg', {
+        isSelected && React$b.createElement('div', { className: 'visage-card-check-badge' }, React$b.createElement('svg', {
             width: 16, height: 16, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 3,
-        }, React$a.createElement('polyline', { points: '20 6 9 17 4 12' }))), 
+        }, React$b.createElement('polyline', { points: '20 6 9 17 4 12' }))), 
         // Text overlay: name + confidence
-        React$a.createElement('div', { className: 'visage-card-meta' }, React$a.createElement('a', {
+        React$b.createElement('div', { className: 'visage-card-meta' }, React$b.createElement('a', {
             href: performerUrl(performer.id, performer.source),
             title: t('card.openOn', { source: (performer.source || 'stashdb').toLowerCase() }),
             target: '_blank',
             rel: 'noopener noreferrer',
             className: 'visage-performer-name',
             onClick: (e) => e.stopPropagation(),
-        }, performer.name), React$a.createElement('div', { className: 'visage-card-stats' }, React$a.createElement('div', { className: `visage-confidence-dot ${confidenceClass}` }), React$a.createElement('span', { className: 'visage-confidence-pct' }, `${confidence}%`), React$a.createElement('span', { className: 'visage-confidence-lbl' }, confidenceLabel)))));
+        }, performer.name), React$b.createElement('div', { className: 'visage-card-stats' }, React$b.createElement(ConfidenceBadge, { confidence }), existingLabel && React$b.createElement('span', { className: 'visage-card-existing-tag' }, existingLabel)))));
     }
 
-    const React$9 = window.PluginApi.React;
-    const { useEffect: useEffect$4, useState: useState$3 } = React$9;
+    const React$a = window.PluginApi.React;
+    const { useEffect: useEffect$5, useRef: useRef$5, useState: useState$4 } = React$a;
     const CLOUD_URL = VISAGE_API_URL;
     const LOCAL_DEFAULT = 'http://localhost:7860';
-    function hostOf(url) {
-        try {
-            return new URL(url).hostname;
-        }
-        catch (_a) {
-            return '';
-        }
-    }
-    function isLocalHost(url) {
-        const host = hostOf(url);
-        return host === 'localhost' || host === '127.0.0.1' || host === '::1';
-    }
     const TEST_FEEDBACK = {
         reachable: 'backendSettings.feedback.reachable',
+        restart: 'backendSettings.feedback.restart',
         degraded: 'backendSettings.feedback.degraded',
-        unreachable: 'backendSettings.feedback.unreachable',
     };
+    /**
+     * Tests a backend address for the settings dialog. Local (self hosted) mode
+     * needs Visage Server: /health must be JSON with an index size. Cloud has no
+     * /health, so there a 404 is fine. A failed request names the likely cause
+     * (CSP, mixed content, loopback from another device). Never throws.
+     */
+    async function testBackend(url, mode) {
+        const probe = await probeHealth(url);
+        const local = mode === 'local';
+        switch (probe.kind) {
+            case 'unreachable':
+                return { status: 'unreachable', lines: [probe.message] };
+            case 'missing':
+                return local
+                    ? { status: 'unreachable', lines: [t('backendSettings.feedback.noHealth', { url })] }
+                    : { status: 'reachable', lines: [t(TEST_FEEDBACK.reachable)] };
+            case 'notJson':
+                return { status: 'unreachable', lines: [t('backend.notBackend', { url })] };
+            case 'error': {
+                const busy = probe.status === 503 || probe.status === 429;
+                return { status: 'unreachable', lines: [t(busy ? 'backend.busy' : 'backend.serverError')] };
+            }
+            case 'ok': {
+                const health = probe.health;
+                if (local && typeof health.index_docs !== 'number') {
+                    return { status: 'unreachable', lines: [t('backend.notBackend', { url })] };
+                }
+                const status = health.models_loaded === false || health.status !== 'ready'
+                    ? 'degraded'
+                    : health.restart_required === true ? 'restart' : 'reachable';
+                const origin = window.location.origin;
+                return { status, lines: [t(TEST_FEEDBACK[status]), ...deepScanTestLines(health).map(key => t(key, { origin }))] };
+            }
+        }
+    }
+    function toStashStatus(status) {
+        var _a;
+        if (!(status === null || status === void 0 ? void 0 : status.stash_url))
+            return { configured: false };
+        return {
+            configured: true,
+            lastSyncAt: status.last_sync_at,
+            performerCount: status.performer_count,
+            linkedCount: status.linked_count,
+            lastError: (_a = status.last_error) !== null && _a !== void 0 ? _a : null,
+        };
+    }
     function SettingsCloseButton({ onClick }) {
         useLocale();
-        return React$9.createElement('button', {
+        return React$a.createElement('button', {
             className: 'visage-backend-settings-close',
             onClick,
             'aria-label': t('backendSettings.closeAria'),
-        }, React$9.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$9.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$9.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })));
+        }, React$a.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$a.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$a.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })));
     }
     function SettingsButton({ onClick }) {
         useLocale();
-        return React$9.createElement('button', {
+        return React$a.createElement('button', {
             className: 'visage-modal-settings',
             onClick,
             'aria-label': t('backendSettings.backendAria'),
             title: t('backendSettings.changeBackend'),
-        }, React$9.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$9.createElement('path', { d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }), React$9.createElement('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' })));
+        }, React$a.createElement('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$a.createElement('path', { d: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' }), React$a.createElement('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z' })));
     }
     function BackendSettings({ onClose, initialMode }) {
         useLocale();
         const current = getApiEndpoint();
-        const [mode, setMode] = useState$3(() => {
+        const [mode, setMode] = useState$4(() => {
             if (initialMode)
                 return initialMode;
-            try {
-                return isLocalEndpoint(current) ? 'local' : 'cloud';
-            }
-            catch (_a) {
-                return 'cloud';
-            }
+            return isHostedEndpoint(current) ? 'cloud' : 'local';
         });
-        const [url, setUrl] = useState$3(() => {
+        const [url, setUrl] = useState$4(() => {
             if (initialMode === 'local')
-                return isLocalEndpoint(current) ? current : LOCAL_DEFAULT;
+                return isHostedEndpoint(current) ? LOCAL_DEFAULT : current;
             return current || LOCAL_DEFAULT;
         });
-        const [testStatus, setTestStatus] = useState$3(null);
-        const [stashStatus, setStashStatus] = useState$3(null);
-        const [syncStatus, setSyncStatus] = useState$3('idle');
-        const [syncError, setSyncError] = useState$3('');
-        useEffect$4(() => {
+        const [testStatus, setTestStatus] = useState$4(null);
+        const [testLines, setTestLines] = useState$4([]);
+        // Save ran the test and it failed: the next Save stores the URL anyway.
+        const [saveAnyway, setSaveAnyway] = useState$4(false);
+        // Bumped when Stash's CSP is read, so the block hint updates.
+        const [, setCspLoaded] = useState$4(false);
+        // 'off': the server answered without a Stash url, or without the route.
+        const [stashStatus, setStashStatus] = useState$4(null);
+        const [syncStatus, setSyncStatus] = useState$4('idle');
+        // Open sync progress stream. Closed on unmount so it does not outlive the dialog.
+        const syncStreamRef = useRef$5(null);
+        useEffect$5(() => () => { var _a; return (_a = syncStreamRef.current) === null || _a === void 0 ? void 0 : _a.close(); }, []);
+        const [syncError, setSyncError] = useState$4('');
+        useEffect$5(() => {
+            let live = true;
+            loadStashCsp().then(() => { if (live)
+                setCspLoaded(true); });
+            return () => { live = false; };
+        }, []);
+        useEffect$5(() => {
             function onKey(e) {
                 if (e.key === 'Escape') {
                     e.preventDefault();
@@ -10023,30 +11261,21 @@
             document.addEventListener('keydown', onKey, true);
             return () => document.removeEventListener('keydown', onKey, true);
         }, [onClose]);
-        useEffect$4(() => {
+        useEffect$5(() => {
             if (mode !== 'local') {
                 setStashStatus(null);
                 return;
             }
             let cancelled = false;
             const timer = setTimeout(() => {
-                getStashStatus(url.trim()).then((status) => {
+                fetchStashStatus(normalizeEndpoint(url)).then((status) => {
                     if (cancelled)
                         return;
-                    if (status && status.stash_url) {
-                        setStashStatus({
-                            configured: true,
-                            lastSyncAt: status.last_sync_at,
-                            performerCount: status.performer_count,
-                            linkedCount: status.linked_count,
-                        });
-                    }
-                    else {
-                        setStashStatus({ configured: false, lastSyncAt: null, performerCount: 0, linkedCount: 0 });
-                    }
-                }).catch(() => {
-                    if (!cancelled)
+                    // No answer at all: the Test line says why. Nothing to say about sync.
+                    if (status === 'unreachable')
                         setStashStatus(null);
+                    else
+                        setStashStatus(toStashStatus(status));
                 });
             }, 300);
             return () => { cancelled = true; clearTimeout(timer); };
@@ -10064,49 +11293,58 @@
                 catch (_a) {
                     cur = LOCAL_DEFAULT;
                 }
-                setUrl(isLocalEndpoint(cur) ? cur : LOCAL_DEFAULT);
+                setUrl(isHostedEndpoint(cur) ? LOCAL_DEFAULT : cur);
             }
+            clearTest();
+        }
+        function clearTest() {
             setTestStatus(null);
+            setTestLines([]);
+            setSaveAnyway(false);
+        }
+        // Shows the typed URL as it will be used (scheme added, API path removed).
+        async function runTest() {
+            const target = normalizeEndpoint(url) || (mode === 'cloud' ? CLOUD_URL : LOCAL_DEFAULT);
+            setUrl(target);
+            setTestStatus('testing');
+            setTestLines([]);
+            const result = await testBackend(target, mode);
+            setTestStatus(result.status);
+            setTestLines(result.lines);
+            return result;
         }
         async function handleTest() {
-            setTestStatus('testing');
-            let status = 'unreachable';
-            try {
-                const health = await checkHealth(url.trim());
-                if (health === null) {
-                    status = 'unreachable';
-                }
-                else if (health.models_loaded === false || health.status !== 'ready') {
-                    status = 'degraded';
-                }
-                else {
-                    status = 'reachable';
-                }
-            }
-            catch (_a) {
-                status = 'unreachable';
-            }
-            setTestStatus(status);
+            await runTest();
         }
-        function handleSave() {
-            setApiEndpoint(url.trim());
+        // Save tests first. A failed test keeps the dialog open with the reason, and
+        // the button becomes "Save anyway" (the server may just be down right now).
+        async function handleSave() {
+            const target = normalizeEndpoint(url) || (mode === 'cloud' ? CLOUD_URL : LOCAL_DEFAULT);
+            if (!saveAnyway) {
+                const result = await runTest();
+                if (result.status === 'unreachable') {
+                    setSaveAnyway(true);
+                    return;
+                }
+            }
+            setApiEndpoint(target);
             onClose();
         }
         async function handleSync() {
             setSyncStatus('syncing');
             setSyncError('');
             try {
-                const eventId = await triggerStashSync(url.trim());
-                const sseUrl = `${url.trim()}/api/stash/sync/${eventId}`;
+                const eventId = await triggerStashSync(normalizeEndpoint(url));
+                const sseUrl = `${normalizeEndpoint(url)}/api/stash/sync/${eventId}`;
                 const evtSource = new EventSource(sseUrl);
+                syncStreamRef.current = evtSource;
                 evtSource.addEventListener('complete', () => {
                     evtSource.close();
                     setSyncStatus('done');
                     // Re-fetch status to update counts
-                    getStashStatus(url.trim()).then((s) => {
-                        if (s && s.stash_url) {
-                            setStashStatus({ configured: true, lastSyncAt: s.last_sync_at, performerCount: s.performer_count, linkedCount: s.linked_count });
-                        }
+                    getStashStatus(normalizeEndpoint(url)).then((s) => {
+                        if (s === null || s === void 0 ? void 0 : s.stash_url)
+                            setStashStatus(toStashStatus(s));
                     });
                     setTimeout(() => setSyncStatus('idle'), 2000);
                 });
@@ -10136,45 +11374,45 @@
                 }
             }
         }
-        const statusText = testStatus === 'testing'
-            ? t('backendSettings.testing')
-            : (testStatus ? t(TEST_FEEDBACK[testStatus]) : '');
-        const showNonLocalhostWarn = mode === 'local' && url.trim() !== '' && !isLocalHost(url.trim());
-        return React$9.createElement('div', {
+        const statusLines = testStatus === 'testing' ? [t('backendSettings.testing')] : testLines;
+        // A browser block for this address (Stash's CSP, mixed content, localhost
+        // from another device), shown before any request.
+        const blockHint = mode === 'local' && url.trim() !== '' ? blockReason(normalizeEndpoint(url)) : null;
+        return React$a.createElement('div', {
             className: 'visage-backend-settings-backdrop',
             onClick: (e) => { if (e.target === e.currentTarget)
                 onClose(); },
-        }, React$9.createElement('div', {
+        }, React$a.createElement('div', {
             className: 'visage-backend-settings',
             role: 'dialog',
             'aria-modal': 'true',
             'aria-label': t('backendSettings.backendAria'),
-        }, React$9.createElement('div', { className: 'visage-backend-settings-header' }, React$9.createElement('h2', { className: 'visage-backend-settings-title' }, t('backendSettings.title')), React$9.createElement(SettingsCloseButton, { onClick: onClose })), React$9.createElement('div', { className: 'visage-backend-settings-body' }, React$9.createElement('div', { className: 'visage-backend-settings-field' }, React$9.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.backendLabel')), React$9.createElement('div', { className: 'visage-backend-settings-seg' }, React$9.createElement('button', {
+        }, React$a.createElement('div', { className: 'visage-backend-settings-header' }, React$a.createElement('h2', { className: 'visage-backend-settings-title' }, t('backendSettings.title')), React$a.createElement(SettingsCloseButton, { onClick: onClose })), React$a.createElement('div', { className: 'visage-backend-settings-body' }, React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.backendLabel')), React$a.createElement('div', { className: 'visage-backend-settings-seg' }, React$a.createElement('button', {
             className: `visage-backend-seg-opt${mode === 'local' ? ' visage-backend-seg-active' : ''}`,
             onClick: () => selectMode('local'),
-        }, t('backendSettings.local')), React$9.createElement('button', {
+        }, t('backendSettings.local')), React$a.createElement('button', {
             className: `visage-backend-seg-opt${mode === 'cloud' ? ' visage-backend-seg-active' : ''}`,
             onClick: () => selectMode('cloud'),
-        }, t('backendSettings.cloud')))), mode === 'cloud' && React$9.createElement('div', { className: 'visage-backend-settings-note' }, t('backendSettings.cloudNote')), mode === 'cloud' && React$9.createElement('p', { className: 'visage-backend-settings-hint' }, t('backendSettings.hintPrefix'), React$9.createElement('a', {
+        }, t('backendSettings.cloud')))), mode === 'cloud' && React$a.createElement('div', { className: 'visage-backend-settings-note' }, t('backendSettings.cloudNote')), mode === 'cloud' && React$a.createElement('p', { className: 'visage-backend-settings-hint' }, t('backendSettings.hintPrefix'), React$a.createElement('a', {
             className: 'visage-backend-settings-hint-link',
-            href: 'https://www.patreon.com/cw/cc12340',
+            href: PATREON_URL,
             target: '_blank',
             rel: 'noopener noreferrer',
-        }, t('backendSettings.hintLink')), '.'), React$9.createElement('div', { className: 'visage-backend-settings-field' }, React$9.createElement('label', { className: 'visage-backend-settings-label', htmlFor: 'visage-backend-url' }, t('backendSettings.urlLabel')), mode === 'local'
-            ? React$9.createElement('input', {
+        }, t('backendSettings.hintLink')), '.'), React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('label', { className: 'visage-backend-settings-label', htmlFor: 'visage-backend-url' }, t('backendSettings.urlLabel')), mode === 'local'
+            ? React$a.createElement('input', {
                 id: 'visage-backend-url',
                 className: 'visage-backend-settings-input',
                 type: 'text',
                 value: url,
-                onChange: (e) => { setUrl(e.target.value); setTestStatus(null); },
+                onChange: (e) => { setUrl(e.target.value); clearTest(); },
                 placeholder: LOCAL_DEFAULT,
             })
-            : React$9.createElement('div', { className: 'visage-backend-settings-cloud-url' }, url)), showNonLocalhostWarn && React$9.createElement('div', { className: 'visage-backend-settings-warn' }, t('backendSettings.csp1'), React$9.createElement('code', null, 'http://localhost:7860'), t('backendSettings.csp2'), React$9.createElement('code', null, 'connect-src'), t('backendSettings.csp3'), React$9.createElement('code', null, 'visage.yml'), t('backendSettings.csp4'), React$9.createElement('code', null, 'visage.yml'), t('backendSettings.csp5')), React$9.createElement('div', {
+            : React$a.createElement('div', { className: 'visage-backend-settings-cloud-url' }, url)), blockHint && React$a.createElement('div', { className: 'visage-backend-settings-warn' }, blockHint), React$a.createElement('div', {
             className: `visage-backend-settings-status${testStatus ? ` visage-backend-${testStatus}` : ''}`,
             role: 'status',
-        }, statusText), (stashStatus === null || stashStatus === void 0 ? void 0 : stashStatus.configured) && React$9.createElement('div', { className: 'visage-backend-settings-sync' }, React$9.createElement('div', { className: 'visage-backend-settings-field' }, React$9.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.sync.title')), React$9.createElement('div', { className: 'visage-sync-info' }, React$9.createElement('div', { className: 'visage-sync-last' }, stashStatus.lastSyncAt
+        }, statusLines.map((line, i) => React$a.createElement('div', { key: i }, line))), stashStatus && !stashStatus.configured && React$a.createElement('div', { className: 'visage-backend-settings-note visage-sync-off' }, t('backendSettings.sync.off')), (stashStatus === null || stashStatus === void 0 ? void 0 : stashStatus.configured) && React$a.createElement('div', { className: 'visage-backend-settings-sync' }, React$a.createElement('div', { className: 'visage-backend-settings-field' }, React$a.createElement('span', { className: 'visage-backend-settings-label' }, t('backendSettings.sync.title')), React$a.createElement('div', { className: 'visage-sync-info' }, React$a.createElement('div', { className: 'visage-sync-last' }, stashStatus.lastSyncAt
             ? t('backendSettings.sync.lastSynced', { time: new Date(stashStatus.lastSyncAt).toLocaleString() })
-            : t('backendSettings.sync.neverSynced')), React$9.createElement('div', { className: 'visage-sync-count' }, t('backendSettings.sync.performers', { count: String(stashStatus.performerCount) }))), React$9.createElement('div', { className: 'visage-sync-actions' }, React$9.createElement('button', {
+            : t('backendSettings.sync.neverSynced')), React$a.createElement('div', { className: 'visage-sync-count' }, t('backendSettings.sync.performers', { count: String(stashStatus.performerCount) })), stashStatus.lastError && React$a.createElement('div', { className: 'visage-sync-error' }, t('backendSettings.sync.lastError', { error: stashStatus.lastError }))), React$a.createElement('div', { className: 'visage-sync-actions' }, React$a.createElement('button', {
             className: `visage-btn visage-btn-secondary${syncStatus === 'syncing' ? ' visage-syncing' : ''}`,
             onClick: handleSync,
             disabled: syncStatus === 'syncing',
@@ -10182,47 +11420,43 @@
             ? t('backendSettings.sync.syncing')
             : syncStatus === 'done'
                 ? t('backendSettings.sync.done')
-                : t('backendSettings.sync.button')), syncStatus === 'already_running' && React$9.createElement('span', { className: 'visage-sync-note' }, t('backendSettings.sync.alreadyRunning')), syncStatus === 'error' && React$9.createElement('span', { className: 'visage-sync-error' }, syncError))))), React$9.createElement('div', { className: 'visage-backend-settings-actions' }, React$9.createElement('button', {
+                : t('backendSettings.sync.button')), syncStatus === 'already_running' && React$a.createElement('span', { className: 'visage-sync-note' }, t('backendSettings.sync.alreadyRunning')), syncStatus === 'error' && React$a.createElement('span', { className: 'visage-sync-error' }, syncError))))), React$a.createElement('div', { className: 'visage-backend-settings-actions' }, React$a.createElement('button', {
             className: 'visage-btn visage-btn-secondary',
             onClick: handleTest,
             disabled: testStatus === 'testing',
-        }, testStatus === 'testing' ? t('backendSettings.testingShort') : t('backendSettings.testConnection')), React$9.createElement('button', {
+        }, testStatus === 'testing' ? t('backendSettings.testingShort') : t('backendSettings.testConnection')), React$a.createElement('button', {
             className: 'visage-btn visage-btn-secondary',
             onClick: onClose,
-        }, t('backendSettings.cancel')), React$9.createElement('button', {
+        }, t('backendSettings.cancel')), React$a.createElement('button', {
             className: 'visage-btn visage-btn-primary',
             onClick: handleSave,
-        }, t('backendSettings.save')))));
+            disabled: testStatus === 'testing',
+        }, t(saveAnyway ? 'backendSettings.saveAnyway' : 'backendSettings.save')))));
     }
 
-    const React$8 = window.PluginApi.React;
+    const React$9 = window.PluginApi.React;
     /**
      * Passive indicator of the resolved active backend, shown in the result modal
-     * header next to the settings gear. Never guesses Local: on any error it falls
-     * back to showing Cloud (Hugging Face). Not interactive - the adjacent gear
+     * header next to the settings gear. Cloud only for the *.hf.space host. Not interactive - the adjacent gear
      * button opens the backend settings.
      */
     function BackendBadge() {
         useLocale();
-        let isLocal;
-        try {
-            isLocal = isLocalEndpoint(getApiEndpoint());
-        }
-        catch (_a) {
-            isLocal = false;
-        }
+        // Any endpoint that is not the Hugging Face cloud is a self hosted server,
+        // including LAN hostnames and HTTPS reverse proxies.
+        const isLocal = !isHostedEndpoint(getApiEndpoint());
         const label = isLocal ? t('badge.local') : t('badge.cloud');
         const variant = isLocal ? 'local' : 'cloud';
         const title = t('badge.title', { label });
-        return React$8.createElement('span', {
+        return React$9.createElement('span', {
             className: `visage-backend-badge visage-backend-${variant}`,
             'aria-label': title,
             title,
         }, label);
     }
 
-    const React$7 = window.PluginApi.React;
-    const { useCallback: useCallback$2, useEffect: useEffect$3, useRef: useRef$3, useState: useState$2 } = React$7;
+    const React$8 = window.PluginApi.React;
+    const { useCallback: useCallback$2, useEffect: useEffect$4, useRef: useRef$4, useState: useState$3 } = React$8;
     const imgSrc = (value, fallback = '') => {
         if (!value)
             return fallback;
@@ -10230,31 +11464,47 @@
             return value;
         return `data:image/jpeg;base64,${value}`;
     };
-    function FaceMatchModal() {
+    // Best match of 90% or more for each face, skipping performers already in the
+    // scene. Pre-selected so the common case is one click on the confirm button.
+    function preselect$1(matches, existing) {
+        const picks = new Map();
+        matches.forEach((face, i) => {
+            const best = face.performers
+                .filter(p => p.confidence >= 90 && !existing.has(p.id))
+                .sort((a, b) => b.confidence - a.confidence)[0];
+            if (best)
+                picks.set(i, { id: best.id, source: best.source });
+        });
+        return picks;
+    }
+    // onConfirm overrides the default scene/image add flow (used on performer
+    // pages to link stash_ids instead of adding performers to content).
+    function FaceMatchModal({ onConfirm } = {}) {
         var _a, _b, _c, _d, _e;
         useLocale();
         const { state, setLoading, showMatchModal, showError, showSuccess, showWarning, openSettings } = useVisage();
         const { matches: rawMatches, loading: loadingState } = state;
+        const snapshotForUndo = useUndoSnapshot();
         const matches = Array.isArray(rawMatches) ? rawMatches : [];
-        const [activeFaceIndex, setActiveFaceIndex] = React$7.useState(0);
-        const [selectedPerformer, setSelectedPerformer] = useState$2(new Map());
-        const [adding, setAdding] = useState$2(false);
-        const [visible, setVisible] = useState$2(false);
-        const [sceneStashIds, setSceneStashIds] = useState$2(new Set());
-        const [stashboxStatus, setStashboxStatus] = useState$2(null);
-        // null means "auto": derive the threshold from the matches whenever they arrive.
-        // Kept derived (not seeded into state on mount) because the modal opens before
-        // the search returns, when `matches` is still empty. Not persisted: every search
-        // recalibrates, and the slider only overrides the current result set.
-        const [confidenceOverride, setConfidenceOverride] = useState$2(null);
-        const [thresholdFor, setThresholdFor] = useState$2(rawMatches);
-        if (thresholdFor !== rawMatches) {
-            setThresholdFor(rawMatches);
-            setConfidenceOverride(null);
+        const [selectedPerformer, setSelectedPerformer] = useState$3(() => preselect$1(matches, new Set()));
+        const [adding, setAdding] = useState$3(false);
+        const [visible, setVisible] = useState$3(false);
+        const [sceneStashIds, setSceneStashIds] = useState$3(new Set());
+        const [stashboxStatus, setStashboxStatus] = useState$3(null);
+        // "Show more" lifts the auto threshold for the current result set only.
+        const [showAll, setShowAll] = useState$3(false);
+        // Each new result set resets "Show more" and pre-selects confident matches.
+        // Derived during render (not in an effect) because the modal opens before
+        // the search returns, when `matches` is still empty.
+        const [resultsFor, setResultsFor] = useState$3(rawMatches);
+        if (resultsFor !== rawMatches) {
+            setResultsFor(rawMatches);
+            setShowAll(false);
+            setSelectedPerformer(preselect$1(matches, sceneStashIds));
         }
         // Threshold low enough that every face keeps at least three performers:
         // take each face's 3rd-best score and use the smallest of those.
-        const autoConfidence = React$7.useMemo(() => {
+        const autoConfidence = React$8.useMemo(() => {
             let threshold = Infinity;
             for (const face of matches) {
                 const scores = face.performers
@@ -10267,19 +11517,20 @@
             }
             return Number.isFinite(threshold) ? threshold : 0;
         }, [matches]);
-        const minConfidence = confidenceOverride !== null && confidenceOverride !== void 0 ? confidenceOverride : autoConfidence;
+        const minConfidence = showAll ? 0 : autoConfidence;
         const close = useCallback$2(() => {
             setVisible(false);
             setTimeout(() => showMatchModal(false), 300);
         }, []);
-        const modalRef = useModalShell(close, state.showMatchModal);
-        const abortRef = useRef$3(false);
-        useEffect$3(() => {
+        // Focus the dialog, not its first button, so Enter reaches keyboard nav.
+        const modalRef = useModalShell(close, state.showMatchModal, true);
+        const abortRef = useRef$4(false);
+        useEffect$4(() => {
             requestAnimationFrame(() => setVisible(true));
             const [scenario, id] = getScenarioAndID();
             if (scenario === 'scenes') {
                 (async () => {
-                    var _a, _b, _c, _d;
+                    var _a, _b, _c;
                     try {
                         const GQL = window.PluginApi.GQL;
                         const client = window.PluginApi.utils.StashService.getClient();
@@ -10287,17 +11538,23 @@
                             query: GQL.FindSceneDocument,
                             variables: { id },
                         });
-                        const stashIds = new Set();
-                        for (const p of (_c = (_b = (_a = res.data) === null || _a === void 0 ? void 0 : _a.findScene) === null || _b === void 0 ? void 0 : _b.performers) !== null && _c !== void 0 ? _c : []) {
-                            for (const s of (_d = p.stash_ids) !== null && _d !== void 0 ? _d : []) {
-                                if (s.stash_id)
-                                    stashIds.add(s.stash_id);
-                            }
-                        }
+                        // Stash-box ids and local ids, so private matches show "In scene" too.
+                        const ids = new Set(matchIdsOf((_c = (_b = (_a = res.data) === null || _a === void 0 ? void 0 : _a.findScene) === null || _b === void 0 ? void 0 : _b.performers) !== null && _c !== void 0 ? _c : []));
                         if (!abortRef.current)
-                            setSceneStashIds(stashIds);
+                            setSceneStashIds(ids);
                     }
-                    catch (_e) { }
+                    catch (_d) { }
+                })();
+            }
+            else if (scenario === 'performers') {
+                // Already-linked stash_ids block re-selection, same as in-scene faces.
+                (async () => {
+                    try {
+                        const ids = await getPerformerStashIds(id);
+                        if (!abortRef.current)
+                            setSceneStashIds(new Set(ids.map(s => s.stash_id)));
+                    }
+                    catch (_a) { }
                 })();
             }
             (async () => {
@@ -10313,6 +11570,14 @@
             })();
             return () => { abortRef.current = true; };
         }, []);
+        // Existing ids load after the results can arrive. Drop any pre-selection
+        // that turns out to be in the scene already.
+        useEffect$4(() => {
+            setSelectedPerformer(prev => {
+                const next = new Map([...prev].filter(([, e]) => !sceneStashIds.has(e.id)));
+                return next.size === prev.size ? prev : next;
+            });
+        }, [sceneStashIds]);
         const getPerformerCount = useCallback$2((faceIndex) => {
             var _a;
             const face = matches[faceIndex];
@@ -10330,12 +11595,21 @@
         const handleQuickAddCard = useCallback$2(async (stashId, source) => {
             if (adding || sceneStashIds.has(stashId))
                 return;
-            const [scenario] = getScenarioAndID();
+            const [scenario, scenarioId] = getScenarioAndID();
             setAdding(true);
             try {
+                if (onConfirm) {
+                    await onConfirm([{ id: stashId, source }]);
+                    showSuccess(t('faceMatch.toast.linked', { count: 1, s: '' }));
+                    close();
+                    return;
+                }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
+                const undo = await snapshotForUndo(scenario, scenarioId);
                 const ok = await addSinglePerformer(stashId, source);
                 if (ok) {
-                    showSuccess(t('faceMatch.toast.added', { target: scenario === 'scenes' ? 'scene' : 'image' }));
+                    showSuccess(addedMessage(scenario, [stashId]), undo);
                     close();
                 }
             }
@@ -10346,16 +11620,15 @@
             finally {
                 setAdding(false);
             }
-        }, [adding, sceneStashIds]);
-        const { selectedFaceIndex, selectedCardIndex, hasNavigated } = useKeyboardNav({
+        }, [adding, sceneStashIds, onConfirm]);
+        // The keyboard nav face is the single source of truth for the open face tab,
+        // so a tab click and Enter always act on the same face.
+        const { selectedFaceIndex: activeFaceIndex, selectedCardIndex, hasNavigated, setSelectedFaceIndex, setSelectedCardIndex, } = useKeyboardNav({
             faceCount: matches.length,
             getPerformerCount,
             onAssign: handleSelectFromKeyboard,
             enabled: state.showMatchModal,
         });
-        useEffect$3(() => {
-            setActiveFaceIndex(selectedFaceIndex);
-        }, [selectedFaceIndex]);
         function selectPerformer(faceIndex, stashId) {
             if (sceneStashIds.has(stashId))
                 return;
@@ -10373,6 +11646,17 @@
                 }
                 return next;
             });
+        }
+        // "Added Jane Doe to this scene." for one, a count for several.
+        function addedMessage(scenario, ids) {
+            var _a, _b;
+            const where = scenario === 'images' ? 'images' : 'scenes';
+            const count = ids.length;
+            if (count === 1) {
+                const name = (_b = (_a = matches.flatMap(f => f.performers).find(p => ids.includes(p.id))) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : '';
+                return t(`faceMatch.toast.added.${where}`, { name });
+            }
+            return t(`faceMatch.toast.addedMany.${where}`, { count });
         }
         async function addSinglePerformer(stashId, source) {
             const [scenario, scenarioId] = getScenarioAndID();
@@ -10408,15 +11692,25 @@
                 close();
                 return;
             }
-            const [scenario] = getScenarioAndID();
+            const [scenario, scenarioId] = getScenarioAndID();
             setAdding(true);
             let addedCount = 0;
             try {
-                for (const { id: stashId, source: sourceName } of entries) {
-                    const ok = await addSinglePerformer(stashId, sourceName);
-                    if (ok)
-                        addedCount++;
+                if (onConfirm) {
+                    await onConfirm(entries);
+                    showSuccess(t('faceMatch.toast.linked', { count: entries.length, s: entries.length !== 1 ? 's' : '' }));
+                    close();
+                    return;
                 }
+                if (!confirmDiscardUnsavedEdits())
+                    return;
+                const undo = await snapshotForUndo(scenario, scenarioId);
+                const addedIds = [];
+                for (const { id: stashId, source: sourceName } of entries) {
+                    if (await addSinglePerformer(stashId, sourceName))
+                        addedIds.push(stashId);
+                }
+                addedCount = addedIds.length;
                 if (addedCount === 0) {
                     const msg = stashboxStatus === 'empty'
                         ? t('faceMatch.toast.noStashbox', { url: STASHBOX_DOCS_URL })
@@ -10426,7 +11720,7 @@
                     showWarning(msg);
                     return;
                 }
-                showSuccess(t('faceMatch.toast.addedMultiple', { count: addedCount, s: addedCount !== 1 ? 's' : '', target: scenario === 'scenes' ? 'scene' : 'image' }));
+                showSuccess(addedMessage(scenario, addedIds), undo);
                 close();
             }
             catch (error) {
@@ -10437,22 +11731,16 @@
                 setAdding(false);
             }
         }
-        function hasHighConfidenceMatches() {
-            return matches.some((face) => face.performers.some(p => { var _a; return p.confidence >= 90 && !sceneStashIds.has(p.id) && ((_a = selectedPerformer.get(activeFaceIndex)) === null || _a === void 0 ? void 0 : _a.id) !== p.id; }));
-        }
-        async function assignConfidentMatches() {
-            for (let i = 0; i < matches.length; i++) {
-                const face = matches[i];
-                const bestMatch = face.performers
-                    .filter(p => { var _a; return p.confidence >= 90 && !sceneStashIds.has(p.id) && ((_a = selectedPerformer.get(i)) === null || _a === void 0 ? void 0 : _a.id) !== p.id; })
-                    .sort((a, b) => b.confidence - a.confidence)[0];
-                if (bestMatch) {
-                    selectPerformer(i, bestMatch.id);
-                }
-            }
-        }
+        const scenario = getPageScenario();
         const isSearching = loadingState['face-search'] && matches.length === 0;
+        const emptyResult = !isSearching && matches.length === 0 ? state.emptyResult : null;
+        const visibleFaceCount = matches.filter((_, i) => getPerformerCount(i) > 0).length;
+        const allExisting = matches.length > 0 && selectedPerformer.size === 0
+            && matches.every(face => face.performers.some(p => sceneStashIds.has(p.id)));
         const activeFace = matches[activeFaceIndex];
+        const hiddenCount = activeFace
+            ? activeFace.performers.length - getPerformerCount(activeFaceIndex)
+            : 0;
         const selectedId = (_a = selectedPerformer.get(activeFaceIndex)) === null || _a === void 0 ? void 0 : _a.id;
         const inSceneIdx = (_c = (_b = activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers) === null || _b === void 0 ? void 0 : _b.findIndex((p) => sceneStashIds.has(p.id))) !== null && _c !== void 0 ? _c : -1;
         const previewIdx = hasNavigated
@@ -10460,96 +11748,93 @@
             : selectedId
                 ? (_e = (_d = activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers) === null || _d === void 0 ? void 0 : _d.findIndex((p) => p.id === selectedId)) !== null && _e !== void 0 ? _e : 0
                 : inSceneIdx >= 0 ? inSceneIdx : 0;
-        return React$7.createElement('div', {
+        return React$8.createElement('div', {
             className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 close(); },
-        }, React$7.createElement('div', {
+        }, React$8.createElement('div', {
             ref: modalRef,
             className: `visage-modal ${visible ? 'visage-visible' : ''}`,
             role: 'dialog',
             'aria-modal': 'true',
             tabIndex: -1,
-        }, React$7.createElement('div', { className: 'visage-modal-header' }, React$7.createElement('div', { className: 'visage-modal-title' }, React$7.createElement('h2', null, t('faceMatch.title')), !isSearching && React$7.createElement('span', { className: 'visage-match-count' }, t('faceMatch.facesSelected', { faces: matches.length, selected: selectedPerformer.size }) + (sceneStashIds.size > 0 ? ' ' + t('faceMatch.inScene', { count: sceneStashIds.size }) : ''))), React$7.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$7.createElement(BackendBadge, null), React$7.createElement(SettingsButton, { onClick: openSettings }), React$7.createElement('button', {
+        }, React$8.createElement('div', { className: 'visage-modal-header' }, React$8.createElement('div', { className: 'visage-modal-title' }, React$8.createElement('h2', null, t(`faceMatch.title.${scenario}`))), React$8.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$8.createElement(BackendBadge, null), React$8.createElement(SettingsButton, { onClick: openSettings }), React$8.createElement('button', {
             className: 'visage-modal-close',
             onClick: close,
             'aria-label': t('faceMatch.close'),
-        }, React$7.createElement('svg', {
+        }, React$8.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-        }, React$7.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$7.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$7.createElement('div', { className: 'visage-stashbox-banner' }, React$7.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$7.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$7.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$7.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$7.createElement('span', { className: 'visage-stashbox-banner-text' }, React$7.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
+        }, React$8.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$8.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$8.createElement('div', { className: 'visage-stashbox-banner' }, React$8.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$8.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$8.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$8.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$8.createElement('span', { className: 'visage-stashbox-banner-text' }, React$8.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
             ? t('faceMatch.stashboxMissingBody')
-            : t('faceMatch.stashboxWrongNameBody'), React$7.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), isSearching
-            ? React$7.createElement('div', { className: 'visage-modal-loading' }, React$7.createElement('div', { className: 'visage-face-scan' }, React$7.createElement('span', { className: 'visage-face-scan-corner' }), React$7.createElement('span', { className: 'visage-face-scan-corner' }), React$7.createElement('span', { className: 'visage-face-scan-corner' }), React$7.createElement('span', { className: 'visage-face-scan-corner' }), React$7.createElement('svg', {
-                viewBox: '0 0 100 120',
-                fill: 'none',
-                stroke: 'currentColor',
-                strokeWidth: 1.5,
-                strokeLinecap: 'round',
-            }, React$7.createElement('path', { d: 'M50 7 C29 7 15 22 16 45 C16.5 57 20 65 24 71' }), React$7.createElement('path', { d: 'M50 7 C71 7 85 22 84 45 C83.5 57 80 65 76 71' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C37 15 27 26 27 42' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C63 15 73 26 73 42' }), React$7.createElement('path', { d: 'M27 42 C27 61 34 77 43 85 C46 88 54 88 57 85 C66 77 73 61 73 42' }), React$7.createElement('path', { d: 'M33 52 C36.5 55 42.5 55 46 52' }), React$7.createElement('path', { d: 'M54 52 C57.5 55 63.5 55 67 52' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M35 54.6 L33.8 57 M39.5 55.6 L39 58.2 M44 54.6 L45 57' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M56 54.6 L55 57 M60.5 55.6 L61 58.2 M65 54.6 L66.2 57' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M32 46 C36 43.6 43 43.6 47 46' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M53 46 C57 43.6 64 43.6 68 46' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M50 54 C50 60 49.4 63 48.8 65.2 C49.6 66.4 50.4 66.4 51.2 65.2' }), React$7.createElement('path', { d: 'M42 75 C45 72.5 48 73.8 50 74.8 C52 73.8 55 72.5 58 75 C55 79.5 45 79.5 42 75 Z' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M44.5 80.5 C47 82.5 53 82.5 55.5 80.5' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M42 87.5 C42 94 40.5 99 38 104' }), React$7.createElement('path', { strokeWidth: 1.2, d: 'M58 87.5 C58 94 59.5 99 62 104' }), ...([
-                [25, 52], [75, 52], [35, 68], [65, 68], [60.5, 82],
-            ].map(([cx, cy], i) => React$7.createElement('circle', {
-                key: i, className: 'visage-face-scan-dot', cx, cy, r: i === 4 ? 1.5 : 1.8, stroke: 'none',
-            })))), React$7.createElement('div', { className: 'visage-face-scan-beam' })), React$7.createElement('span', { className: 'visage-loading-label' }, t('faceMatch.scanning')))
-            : React$7.createElement(React$7.Fragment, null, React$7.createElement('div', { className: 'visage-face-tabs' }, matches.map((face, idx) => {
-                if (getPerformerCount(idx) === 0)
-                    return null;
-                return React$7.createElement('button', {
-                    key: idx,
-                    className: `visage-face-tab ${idx === activeFaceIndex ? 'visage-face-tab-active' : ''}`,
-                    onClick: () => setActiveFaceIndex(idx),
-                }, React$7.createElement('img', {
-                    src: `data:image/jpg;base64,${face.image}`,
-                    alt: t('faceMatch.faceAlt', { index: idx + 1 }),
-                    className: 'visage-face-tab-image',
-                }));
-            })), React$7.createElement('div', { className: 'visage-sprite-toolbar', style: { padding: '0.5rem 1.5rem' } }, React$7.createElement('div', { className: 'visage-sprite-threshold' }, React$7.createElement('span', { className: 'visage-threshold-text' }, t('faceMatch.minConf')), React$7.createElement('input', {
-                type: 'range', min: 0, max: 100, step: 5,
-                value: minConfidence,
-                onChange: (e) => {
-                    const value = Number(e.target.value);
-                    setConfidenceOverride(value);
-                },
-                title: t('faceMatch.minConfTitle', { percent: minConfidence }),
-            }), React$7.createElement('span', { className: 'visage-sprite-threshold-label' }, `${minConfidence}%`))), React$7.createElement('div', { className: 'visage-modal-body' }, React$7.createElement('div', { className: 'visage-left-panel' }, activeFace && React$7.createElement(React$7.Fragment, null, React$7.createElement('div', null, React$7.createElement('span', { className: 'visage-section-label' }, t('faceMatch.detected')), React$7.createElement('div', { className: 'visage-detect-frame' }, React$7.createElement('img', {
-                src: `data:image/jpg;base64,${activeFace.image}`,
-                alt: t('faceMatch.detectedFaceAlt'),
-                className: 'visage-detect-image',
-            }))), activeFace.performers[previewIdx] && React$7.createElement(React$7.Fragment, null, React$7.createElement('div', { className: 'visage-vs-divider' }, t('faceMatch.vs')), React$7.createElement('div', null, React$7.createElement('span', { className: 'visage-section-label-name' }, activeFace.performers[previewIdx].name), React$7.createElement('div', { className: 'visage-match-frame' }, React$7.createElement('img', {
-                src: imgSrc(activeFace.performers[previewIdx].image),
-                alt: activeFace.performers[previewIdx].name,
-                className: 'visage-match-image',
-            })))))), React$7.createElement('div', { className: 'visage-right-panel' }, React$7.createElement('div', { className: 'visage-performer-grid' }, activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers.filter((p) => (p.confidence || 0) >= minConfidence).map((performer, cardIdx) => {
-                var _a;
-                return React$7.createElement(PerformerCard, {
-                    key: performer.id,
-                    performer,
-                    isLoading: loadingState[`add-performer-${performer.id}`] || false,
-                    isKeyboardSelected: hasNavigated && selectedFaceIndex === activeFaceIndex && selectedCardIndex === cardIdx,
-                    isSelected: sceneStashIds.has(performer.id) || ((_a = selectedPerformer.get(activeFaceIndex)) === null || _a === void 0 ? void 0 : _a.id) === performer.id,
-                    onToggle: (stashId) => selectPerformer(activeFaceIndex, stashId),
-                    onQuickAdd: handleQuickAddCard,
-                });
-            })))), React$7.createElement('div', { className: 'visage-modal-footer' }, React$7.createElement('div', { className: 'visage-footer-main' }, React$7.createElement('a', {
-                className: 'visage-ext-patreon-btn',
-                href: 'https://www.patreon.com/cw/cc12340',
-                target: '_blank',
-                rel: 'noopener noreferrer',
-            }, React$7.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$7.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$7.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('faceMatch.supportPatreon')), React$7.createElement('div', { className: 'visage-progress-info' }, React$7.createElement('span', { className: 'visage-matches-assigned' }, selectedPerformer.size > 0
-                ? t('faceMatch.ofSelected', { selected: selectedPerformer.size, total: matches.length })
-                : sceneStashIds.size > 0
-                    ? t('faceMatch.allInScene', { total: matches.length })
-                    : t('faceMatch.clickToSelect', { total: matches.length })), React$7.createElement('div', { className: 'visage-keyboard-hints' }, React$7.createElement('kbd', null, '\u2191\u2193'), ' ' + t('faceMatch.kbSwitch') + ' \u2022 ', React$7.createElement('kbd', null, '\u2190\u2192'), ' ' + t('faceMatch.kbSelect') + ' \u2022 ', React$7.createElement('kbd', null, 'Enter'), ' ' + t('faceMatch.kbToggle') + ' \u2022 ', t('faceMatch.kbAddInstant'))), React$7.createElement('div', { className: 'visage-button-group' }, hasHighConfidenceMatches() && React$7.createElement('button', {
-                className: 'visage-btn visage-btn-secondary',
-                onClick: assignConfidentMatches,
-            }, React$7.createElement('svg', {
-                width: 16, height: 16, viewBox: '0 0 24 24',
-                fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-            }, React$7.createElement('path', { d: 'M9 11l3 3 8-8' })), t('faceMatch.selectBest')), React$7.createElement('button', {
+            : t('faceMatch.stashboxWrongNameBody'), React$8.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), emptyResult
+            ? React$8.createElement('div', { className: 'visage-empty-result' }, React$8.createElement('p', null, emptyResult.message), React$8.createElement('div', { className: 'visage-button-group' }, React$8.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('faceMatch.close')), emptyResult.action && React$8.createElement('button', {
                 className: 'visage-btn visage-btn-primary',
-                onClick: addConfirmed,
-                disabled: selectedPerformer.size === 0 || adding,
-            }, adding ? t('faceMatch.adding') : t('faceMatch.done', { count: selectedPerformer.size }))))))));
+                onClick: () => { showMatchModal(false); emptyResult.action.run(); },
+            }, emptyResult.action.label)))
+            : isSearching
+                ? React$8.createElement('div', { className: 'visage-modal-loading' }, React$8.createElement('div', { className: 'visage-face-scan' }, React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('span', { className: 'visage-face-scan-corner' }), React$8.createElement('svg', {
+                    viewBox: '0 0 100 120',
+                    fill: 'none',
+                    stroke: 'currentColor',
+                    strokeWidth: 1.5,
+                    strokeLinecap: 'round',
+                }, React$8.createElement('path', { d: 'M50 7 C29 7 15 22 16 45 C16.5 57 20 65 24 71' }), React$8.createElement('path', { d: 'M50 7 C71 7 85 22 84 45 C83.5 57 80 65 76 71' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C37 15 27 26 27 42' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 15 C63 15 73 26 73 42' }), React$8.createElement('path', { d: 'M27 42 C27 61 34 77 43 85 C46 88 54 88 57 85 C66 77 73 61 73 42' }), React$8.createElement('path', { d: 'M33 52 C36.5 55 42.5 55 46 52' }), React$8.createElement('path', { d: 'M54 52 C57.5 55 63.5 55 67 52' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M35 54.6 L33.8 57 M39.5 55.6 L39 58.2 M44 54.6 L45 57' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M56 54.6 L55 57 M60.5 55.6 L61 58.2 M65 54.6 L66.2 57' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M32 46 C36 43.6 43 43.6 47 46' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M53 46 C57 43.6 64 43.6 68 46' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M50 54 C50 60 49.4 63 48.8 65.2 C49.6 66.4 50.4 66.4 51.2 65.2' }), React$8.createElement('path', { d: 'M42 75 C45 72.5 48 73.8 50 74.8 C52 73.8 55 72.5 58 75 C55 79.5 45 79.5 42 75 Z' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M44.5 80.5 C47 82.5 53 82.5 55.5 80.5' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M42 87.5 C42 94 40.5 99 38 104' }), React$8.createElement('path', { strokeWidth: 1.2, d: 'M58 87.5 C58 94 59.5 99 62 104' }), ...([
+                    [25, 52], [75, 52], [35, 68], [65, 68], [60.5, 82],
+                ].map(([cx, cy], i) => React$8.createElement('circle', {
+                    key: i, className: 'visage-face-scan-dot', cx, cy, r: i === 4 ? 1.5 : 1.8, stroke: 'none',
+                })))), React$8.createElement('div', { className: 'visage-face-scan-beam' })), React$8.createElement('span', { className: 'visage-loading-label' }, t('faceMatch.scanning')))
+                : React$8.createElement(React$8.Fragment, null, visibleFaceCount > 1 && React$8.createElement('div', { className: 'visage-face-tabs' }, matches.map((face, idx) => {
+                    if (getPerformerCount(idx) === 0)
+                        return null;
+                    return React$8.createElement('button', {
+                        key: idx,
+                        className: `visage-face-tab ${idx === activeFaceIndex ? 'visage-face-tab-active' : ''}`,
+                        onClick: () => { setSelectedFaceIndex(idx); setSelectedCardIndex(0); },
+                    }, React$8.createElement('img', {
+                        src: `data:image/jpg;base64,${face.image}`,
+                        alt: t('faceMatch.faceAlt', { index: idx + 1 }),
+                        className: 'visage-face-tab-image',
+                    }));
+                })), React$8.createElement('div', { className: 'visage-modal-body' }, React$8.createElement('div', { className: 'visage-left-panel' }, activeFace && React$8.createElement(React$8.Fragment, null, React$8.createElement('div', null, React$8.createElement('span', { className: 'visage-section-label' }, t('faceMatch.detected')), React$8.createElement('div', { className: 'visage-detect-frame' }, React$8.createElement('img', {
+                    src: `data:image/jpg;base64,${activeFace.image}`,
+                    alt: t('faceMatch.detectedFaceAlt'),
+                    className: 'visage-detect-image',
+                }))), activeFace.performers[previewIdx] && React$8.createElement(React$8.Fragment, null, React$8.createElement('div', { className: 'visage-vs-divider' }, t('faceMatch.vs')), React$8.createElement('div', null, React$8.createElement('span', { className: 'visage-section-label-name' }, activeFace.performers[previewIdx].name), React$8.createElement('div', { className: 'visage-match-frame' }, React$8.createElement('img', {
+                    src: imgSrc(activeFace.performers[previewIdx].image),
+                    alt: activeFace.performers[previewIdx].name,
+                    className: 'visage-match-image',
+                })))))), React$8.createElement('div', { className: 'visage-right-panel' }, React$8.createElement('div', { className: 'visage-performer-grid' }, activeFace === null || activeFace === void 0 ? void 0 : activeFace.performers.filter((p) => (p.confidence || 0) >= minConfidence).map((performer, cardIdx) => {
+                    var _a;
+                    return React$8.createElement(PerformerCard, {
+                        key: performer.id,
+                        performer,
+                        isLoading: loadingState[`add-performer-${performer.id}`] || false,
+                        isKeyboardSelected: hasNavigated && selectedCardIndex === cardIdx,
+                        isSelected: ((_a = selectedPerformer.get(activeFaceIndex)) === null || _a === void 0 ? void 0 : _a.id) === performer.id,
+                        existingLabel: sceneStashIds.has(performer.id) ? t(`card.existing.${scenario}`) : undefined,
+                        onToggle: (stashId) => selectPerformer(activeFaceIndex, stashId),
+                        onQuickAdd: handleQuickAddCard,
+                    });
+                })), (hiddenCount > 0 || showAll) && React$8.createElement('button', {
+                    className: 'visage-show-more',
+                    onClick: () => setShowAll(v => !v),
+                }, showAll ? t('faceMatch.showFewer') : t('faceMatch.showMore', { count: hiddenCount })))), React$8.createElement('div', { className: 'visage-modal-footer' }, React$8.createElement('div', { className: 'visage-footer-main' }, React$8.createElement('a', {
+                    className: 'visage-ext-patreon-btn',
+                    href: PATREON_URL,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                }, React$8.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$8.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$8.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('faceMatch.supportPatreon')), React$8.createElement('div', { className: 'visage-progress-info' }, React$8.createElement('span', { className: 'visage-matches-assigned' }, selectedPerformer.size > 0
+                    ? t('faceMatch.ofSelected', { selected: selectedPerformer.size, total: matches.length })
+                    : allExisting
+                        ? t(`faceMatch.allExisting.${scenario}`)
+                        : t('faceMatch.clickToSelect')), 
+                // Shown once the user starts using the keyboard, to keep the footer calm.
+                hasNavigated && React$8.createElement('div', { className: 'visage-keyboard-hints' }, React$8.createElement('kbd', null, '\u2191\u2193'), ' ' + t('faceMatch.kbSwitch') + ' \u2022 ', React$8.createElement('kbd', null, '\u2190\u2192'), ' ' + t('faceMatch.kbSelect') + ' \u2022 ', React$8.createElement('kbd', null, 'Enter'), ' ' + t('faceMatch.kbToggle') + ' \u2022 ', t('faceMatch.kbAddInstant'))), React$8.createElement('div', { className: 'visage-button-group' }, React$8.createElement('button', {
+                    className: 'visage-btn visage-btn-primary',
+                    onClick: addConfirmed,
+                    disabled: selectedPerformer.size === 0 || adding,
+                }, adding ? t(`faceMatch.adding.${scenario}`) : t(`faceMatch.confirm.${scenario}`, { count: selectedPerformer.size }))))))));
     }
 
     function formatTime(seconds) {
@@ -10560,49 +11845,25 @@
         return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
     }
 
-    function getConfidenceClass(confidence) {
-        return confidence >= 90
-            ? 'visage-confidence-excellent'
-            : confidence >= 70
-                ? 'visage-confidence-good'
-                : 'visage-confidence-uncertain';
+    const React$7 = window.PluginApi.React;
+    function ScanConveyor() {
+        return React$7.createElement('div', { className: 'visage-conveyor' }, React$7.createElement('div', { className: 'visage-conveyor-track' }, Array.from({ length: 14 }, (_, i) => React$7.createElement('div', { key: i, className: 'visage-conveyor-frame' }))), React$7.createElement('div', { className: 'visage-conveyor-beam' }), React$7.createElement('div', { className: 'visage-conveyor-rail' }));
     }
 
     const React$6 = window.PluginApi.React;
-    function ConfidenceRing({ confidence, confClass }) {
-        const size = 46;
-        const stroke = 4;
-        const r = (size - stroke) / 2;
-        const circumference = 2 * Math.PI * r;
-        const offset = circumference * (1 - confidence / 100);
-        return React$6.createElement('div', { className: 'visage-sprite-ring' }, React$6.createElement('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}` }, React$6.createElement('circle', {
-            cx: size / 2, cy: size / 2, r,
-            fill: 'none', stroke: 'rgba(255,255,255,0.08)', strokeWidth: stroke,
-        }), React$6.createElement('circle', {
-            className: `visage-sprite-ring-fill ${confClass}`,
-            cx: size / 2, cy: size / 2, r,
-            fill: 'none', strokeWidth: stroke,
-            strokeDasharray: circumference,
-            strokeDashoffset: offset,
-            strokeLinecap: 'round',
-            transform: `rotate(-90 ${size / 2} ${size / 2})`,
-        })), React$6.createElement('span', { className: 'visage-sprite-ring-label' }, `${confidence}%`));
-    }
-
-    const React$5 = window.PluginApi.React;
-    const { useEffect: useEffect$2, useMemo: useMemo$1, useState: useState$1, useRef: useRef$2, useCallback: useCallback$1 } = React$5;
+    const { useEffect: useEffect$3, useMemo: useMemo$2, useState: useState$2, useRef: useRef$3, useCallback: useCallback$1 } = React$6;
     function useSpriteModalData(spriteResult, onError) {
-        const [performerCache, setPerformerCache] = useState$1({});
-        const [loadingPerformers, setLoadingPerformers] = useState$1(new Set());
-        const [sceneStashIds, setSceneStashIds] = useState$1(new Set());
-        const [stashboxStatus, setStashboxStatus] = useState$1(null);
-        const abortRef = useRef$2(false);
-        const performers = useMemo$1(() => {
+        const [performerCache, setPerformerCache] = useState$2({});
+        const [loadingPerformers, setLoadingPerformers] = useState$2(new Set());
+        const [sceneStashIds, setSceneStashIds] = useState$2(new Set());
+        const [stashboxStatus, setStashboxStatus] = useState$2(null);
+        const abortRef = useRef$3(false);
+        const performers = useMemo$2(() => {
             if (!(spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.performers))
                 return [];
             return Object.values(spriteResult.performers).sort((a, b) => b.confidence - a.confidence);
         }, [spriteResult]);
-        const maxEndTime = useMemo$1(() => {
+        const maxEndTime = useMemo$2(() => {
             var _a, _b, _c;
             let max = 0;
             for (const p of performers) {
@@ -10619,6 +11880,11 @@
         const fetchStashData = useCallback$1(async (stashId, sourceName) => {
             var _a;
             try {
+                // A private match's id is the Stash performer id.
+                if (isLocalMatch(sourceName)) {
+                    setPerformerCache(prev => ({ ...prev, [stashId]: { id: stashId, image: `/performer/${stashId}/image` } }));
+                    return;
+                }
                 const existing = await getPerformers(stashId);
                 if (abortRef.current)
                     return;
@@ -10651,11 +11917,11 @@
                 }
             }
         }, []);
-        useEffect$2(() => {
+        useEffect$3(() => {
             const [scenario, id] = getScenarioAndID();
             if (scenario === 'scenes') {
                 (async () => {
-                    var _a, _b, _c, _d;
+                    var _a, _b, _c;
                     try {
                         const GQL = window.PluginApi.GQL;
                         const client = window.PluginApi.utils.StashService.getClient();
@@ -10663,17 +11929,12 @@
                             query: GQL.FindSceneDocument,
                             variables: { id },
                         });
-                        const stashIds = new Set();
-                        for (const p of (_c = (_b = (_a = res.data) === null || _a === void 0 ? void 0 : _a.findScene) === null || _b === void 0 ? void 0 : _b.performers) !== null && _c !== void 0 ? _c : []) {
-                            for (const s of (_d = p.stash_ids) !== null && _d !== void 0 ? _d : []) {
-                                if (s.stash_id)
-                                    stashIds.add(s.stash_id);
-                            }
-                        }
+                        // Stash-box ids and local ids, so private matches show "In scene" too.
+                        const ids = new Set(matchIdsOf((_c = (_b = (_a = res.data) === null || _a === void 0 ? void 0 : _a.findScene) === null || _b === void 0 ? void 0 : _b.performers) !== null && _c !== void 0 ? _c : []));
                         if (!abortRef.current)
-                            setSceneStashIds(stashIds);
+                            setSceneStashIds(ids);
                     }
-                    catch (_e) { }
+                    catch (_d) { }
                 })();
             }
             (async () => {
@@ -10689,7 +11950,7 @@
             })();
             return () => { abortRef.current = true; };
         }, []);
-        useEffect$2(() => {
+        useEffect$3(() => {
             for (const p of performers) {
                 if (p.id in performerCache || loadingPerformers.has(p.id))
                     continue;
@@ -10707,8 +11968,8 @@
         };
     }
 
-    const React$4 = window.PluginApi.React;
-    const { useEffect: useEffect$1, useMemo, useState, useRef: useRef$1, useCallback } = React$4;
+    const React$5 = window.PluginApi.React;
+    const { useEffect: useEffect$2, useMemo: useMemo$1, useState: useState$1, useRef: useRef$2, useCallback } = React$5;
     const GENDER_SYMBOLS = {
         MALE: '\u2642',
         FEMALE: '\u2640',
@@ -10725,53 +11986,69 @@
         NON_BINARY: 'gender.nonBinary',
         INTERSEX: 'gender.intersex',
     };
+    // Confident matches not yet in the scene, selected for the user up front.
+    function preselectIds(result, existing) {
+        var _a;
+        return new Set(Object.values((_a = result === null || result === void 0 ? void 0 : result.performers) !== null && _a !== void 0 ? _a : {})
+            .filter(p => p.confidence >= PRESELECT_MIN && !existing.has(p.id))
+            .map(p => p.id));
+    }
     function SpriteResultModal() {
+        var _a;
         useLocale();
-        const { state, showSpriteModal, clearSpriteResult, setLoading, showError, showSuccess, showWarning, openSettings } = useVisage();
+        const { state, showSpriteModal, clearSpriteResult, setLoading, setScanProgress, showError, showSuccess, showWarning, openSettings } = useVisage();
+        const emptyMessage = (_a = state.emptyResult) === null || _a === void 0 ? void 0 : _a.message;
         const { spriteResult, loading: loadingState, scanProgress, scanProgressDesc } = state;
-        const [visible, setVisible] = useState(false);
-        const [confirmedIds, setConfirmedIds] = useState(new Set());
-        const [adding, setAdding] = useState(false);
-        const [sortBy, setSortBy] = useState('confidence');
-        const [minConfidence, setMinConfidence] = useState(() => {
-            const raw = localStorage.getItem('visage:minConfidence:sprite');
-            const parsed = raw === null ? NaN : Number(raw);
-            return Number.isFinite(parsed) ? parsed : 20;
-        });
-        const [focusedIndex, setFocusedIndex] = useState(0);
+        const snapshotForUndo = useUndoSnapshot();
+        const [visible, setVisible] = useState$1(false);
+        const [confirmedIds, setConfirmedIds] = useState$1(() => preselectIds(spriteResult, new Set()));
+        const [adding, setAdding] = useState$1(false);
+        // Matches under LIKELY_MIN stay folded until the user asks for them.
+        const [showUnlikely, setShowUnlikely] = useState$1(false);
+        const [focusedIndex, setFocusedIndex] = useState$1(0);
         const isProcessing = loadingState['face-detection'] && spriteResult === null;
-        const abortRef = useRef$1(false);
+        const abortRef = useRef$2(false);
         const { performers, maxEndTime, performerCache, loadingPerformers, sceneStashIds, stashboxStatus, } = useSpriteModalData(spriteResult);
-        useEffect$1(() => {
+        useEffect$2(() => {
             requestAnimationFrame(() => setVisible(true));
             return () => { abortRef.current = true; };
         }, []);
-        const visiblePerformers = useMemo(() => {
+        // New matches first, by confidence. Performers already in the scene go last.
+        const sortedPerformers = useMemo$1(() => {
             var _a;
-            let list = Object.values((_a = spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.performers) !== null && _a !== void 0 ? _a : {});
-            if (minConfidence > 0) {
-                list = list.filter(p => p.confidence >= minConfidence);
-            }
-            const sorted = [...list];
-            switch (sortBy) {
-                case 'name':
-                    sorted.sort((a, b) => a.name.localeCompare(b.name));
-                    break;
-                case 'hits':
-                    sorted.sort((a, b) => b.hit_count - a.hit_count);
-                    break;
-                default: sorted.sort((a, b) => b.confidence - a.confidence);
-            }
-            return sorted;
-        }, [spriteResult, minConfidence, sortBy]);
-        useEffect$1(() => {
+            const list = Object.values((_a = spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.performers) !== null && _a !== void 0 ? _a : {});
+            const rank = (p) => (sceneStashIds.has(p.id) ? 1 : 0);
+            return list.sort((a, b) => rank(a) - rank(b) || b.confidence - a.confidence);
+        }, [spriteResult, sceneStashIds]);
+        const unlikelyCount = sortedPerformers.filter(p => p.confidence < LIKELY_MIN).length;
+        const visiblePerformers = useMemo$1(() => (showUnlikely
+            ? sortedPerformers
+            : sortedPerformers.filter(p => p.confidence >= LIKELY_MIN)), [sortedPerformers, showUnlikely]);
+        // Pre-select confident new matches once per result, so Add is one click.
+        // Ids that load later as already in the scene are dropped.
+        const [resultFor, setResultFor] = useState$1(spriteResult);
+        if (resultFor !== spriteResult) {
+            setResultFor(spriteResult);
+            setShowUnlikely(false);
+            setConfirmedIds(preselectIds(spriteResult, sceneStashIds));
+        }
+        useEffect$2(() => {
+            setConfirmedIds(prev => {
+                const next = new Set([...prev].filter(id => !sceneStashIds.has(id)));
+                return next.size === prev.size ? prev : next;
+            });
+        }, [sceneStashIds]);
+        useEffect$2(() => {
             if (!visible)
                 return;
             const count = visiblePerformers.length;
             if (!count)
                 return;
             function onKey(e) {
-                var _a;
+                // Cards are role=button, so only defer to other focused controls.
+                const onCard = e.target instanceof Element && e.target.closest('.visage-sprite-card');
+                if (!onCard && isOwnedByControl(e))
+                    return;
                 if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
                     e.preventDefault();
                     setFocusedIndex(i => (i + 1) % count);
@@ -10781,8 +12058,6 @@
                     setFocusedIndex(i => (i - 1 + count) % count);
                 }
                 else if (e.key === ' ' || e.key === 'Enter') {
-                    if (((_a = e.target) === null || _a === void 0 ? void 0 : _a.tagName) === 'INPUT')
-                        return;
                     e.preventDefault();
                     const p = visiblePerformers[focusedIndex];
                     if (p)
@@ -10793,6 +12068,9 @@
             return () => document.removeEventListener('keydown', onKey);
         }, [visible, visiblePerformers, focusedIndex]);
         function toggleConfirm(stashId) {
+            // Already in the scene: shown as confirmed, nothing to add.
+            if (sceneStashIds.has(stashId))
+                return;
             setConfirmedIds(prev => {
                 const next = new Set(prev);
                 if (next.has(stashId))
@@ -10802,37 +12080,35 @@
                 return next;
             });
         }
+        // The scene the scan ran on, not the current URL: the page may have moved on.
+        function resultScene() {
+            return (spriteResult === null || spriteResult === void 0 ? void 0 : spriteResult.sceneId) ? ['scenes', spriteResult.sceneId] : getScenarioAndID();
+        }
+        // The Stash performer to add for a match: the cached one, else resolved by
+        // resolveMatchPerformer (a private match is added by its own id). Null when
+        // the stash-box has no such performer.
+        async function resolvePid(stashId) {
+            var _a;
+            const cached = performerCache[stashId];
+            if (cached && cached.id !== stashId)
+                return cached.id;
+            return resolveMatchPerformer(stashId, (_a = performers.find(p => p.id === stashId)) === null || _a === void 0 ? void 0 : _a.source);
+        }
         async function spriteQuickAdd(stashId) {
+            var _a, _b;
             if (adding || sceneStashIds.has(stashId))
                 return;
             setAdding(true);
-            const [scenario, scenarioId] = getScenarioAndID();
+            const [scenario, scenarioId] = resultScene();
             try {
-                const cached = performerCache[stashId];
-                let pid = cached === null || cached === void 0 ? void 0 : cached.id;
-                if (!pid || pid === stashId) {
-                    if ((cached === null || cached === void 0 ? void 0 : cached.image) && cached.id !== stashId) {
-                        pid = cached.id;
-                    }
-                    else {
-                        const existing = await getPerformers(stashId);
-                        if (existing.length > 0) {
-                            pid = existing[0].id;
-                        }
-                        else {
-                            const sourceName = getSpriteSource(stashId);
-                            const scraped = await getPerformerDataFromStashID(stashId, sourceName);
-                            if (!scraped) {
-                                setAdding(false);
-                                return;
-                            }
-                            const { performerId: pid2 } = await createOrGetPerformer(scraped, stashId, sourceName);
-                            pid = pid2;
-                        }
-                    }
-                }
+                const pid = await resolvePid(stashId);
+                if (!pid)
+                    return;
+                if (!confirmDiscardUnsavedEdits())
+                    return;
+                const undo = await snapshotForUndo(scenario, scenarioId);
                 await addPerformerToContent(scenario, scenarioId, pid);
-                showSuccess(t('faceMatch.toast.added', { target: scenario === 'scenes' ? 'scene' : 'image' }));
+                showSuccess(t('faceMatch.toast.added.scenes', { name: (_b = (_a = performers.find(p => p.id === stashId)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : '' }), undo);
                 close();
             }
             catch (e) {
@@ -10843,50 +12119,33 @@
                 setAdding(false);
             }
         }
-        function getSpriteSource(stashId) {
-            var _a;
-            return (_a = performers.find(p => p.id === stashId)) === null || _a === void 0 ? void 0 : _a.source;
-        }
         async function addConfirmed() {
+            var _a, _b;
             if (confirmedIds.size === 0)
                 return;
             setAdding(true);
-            const [scenario, scenarioId] = getScenarioAndID();
+            const [scenario, scenarioId] = resultScene();
             const ids = Array.from(confirmedIds).filter(id => !sceneStashIds.has(id));
             if (ids.length === 0) {
                 close();
                 return;
             }
             let addedCount = 0;
+            let lastAddedId = '';
             try {
+                if (!confirmDiscardUnsavedEdits())
+                    return;
+                const undo = await snapshotForUndo(scenario, scenarioId);
                 for (const stashId of ids) {
                     const key = `sprite-add-${stashId}`;
                     setLoading(key, true);
                     try {
-                        let cached = performerCache[stashId];
-                        let pid = cached === null || cached === void 0 ? void 0 : cached.id;
-                        if (!pid || pid === stashId) {
-                            if ((cached === null || cached === void 0 ? void 0 : cached.image) && cached.id !== stashId) {
-                                pid = cached.id;
-                            }
-                            else {
-                                const existing = await getPerformers(stashId);
-                                if (existing.length > 0) {
-                                    pid = existing[0].id;
-                                }
-                                else {
-                                    const sourceName = getSpriteSource(stashId);
-                                    const scraped = await getPerformerDataFromStashID(stashId, sourceName);
-                                    if (!scraped) {
-                                        continue;
-                                    }
-                                    const { performerId: pid2 } = await createOrGetPerformer(scraped, stashId, sourceName);
-                                    pid = pid2;
-                                }
-                            }
-                        }
+                        const pid = await resolvePid(stashId);
+                        if (!pid)
+                            continue;
                         await addPerformerToContent(scenario, scenarioId, pid);
                         addedCount++;
+                        lastAddedId = stashId;
                     }
                     finally {
                         setLoading(key, false);
@@ -10901,7 +12160,9 @@
                     showWarning(msg);
                     return;
                 }
-                showSuccess(t('faceMatch.toast.addedMultiple', { count: addedCount, s: addedCount !== 1 ? 's' : '', target: scenario === 'scenes' ? 'scene' : 'image' }));
+                showSuccess(addedCount === 1
+                    ? t('faceMatch.toast.added.scenes', { name: (_b = (_a = performers.find(p => p.id === lastAddedId)) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : '' })
+                    : t('faceMatch.toast.addedMany.scenes', { count: addedCount }), undo);
                 close();
             }
             catch (e) {
@@ -10913,17 +12174,21 @@
             }
         }
         function jumpToTime(seconds) {
-            const [scenario, id] = getScenarioAndID();
+            const [scenario] = getScenarioAndID();
             if (scenario !== 'scenes')
                 return;
-            setVisible(false);
-            setTimeout(() => {
-                clearSpriteResult();
-                showSpriteModal(false);
-                window.location.href = `${window.location.pathname}?t=${Math.floor(seconds)}`;
-            }, 300);
+            seekVideo(seconds);
+            close();
         }
+        // X, Esc, the backdrop and Cancel all close here. During a scan, closing
+        // cancels it: a deep scan would hold the server's one slot for minutes and
+        // its result would open the modal again later.
         function close() {
+            if (isProcessing) {
+                cancelDetection();
+                setLoading('face-detection', false);
+                setScanProgress(0, '');
+            }
             setVisible(false);
             setTimeout(() => {
                 clearSpriteResult();
@@ -10945,58 +12210,38 @@
             const entries = Array.isArray(timeRanges) ? timeRanges : Object.values(timeRanges !== null && timeRanges !== void 0 ? timeRanges : {});
             return [...entries].sort((a, b) => { var _a, _b, _c, _d; return Number((_b = (_a = a === null || a === void 0 ? void 0 : a[0]) !== null && _a !== void 0 ? _a : a === null || a === void 0 ? void 0 : a.start) !== null && _b !== void 0 ? _b : 0) - Number((_d = (_c = b === null || b === void 0 ? void 0 : b[0]) !== null && _c !== void 0 ? _c : b === null || b === void 0 ? void 0 : b.start) !== null && _d !== void 0 ? _d : 0); });
         }
-        return React$4.createElement('div', {
+        return React$5.createElement('div', {
             className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 close(); },
-        }, React$4.createElement('div', {
+        }, React$5.createElement('div', {
             ref: shellRef,
             className: `visage-modal visage-sprite-modal ${visible ? 'visage-visible' : ''}`,
             role: 'dialog',
             'aria-modal': 'true',
-        }, React$4.createElement('div', { className: 'visage-modal-header' }, React$4.createElement('div', { className: 'visage-modal-title' }, React$4.createElement('h2', null, t('sprite.title')), !isProcessing && React$4.createElement('span', { className: 'visage-match-count' }, t('sprite.foundConfirmed', { found: performers.length, confirmed: confirmedIds.size }))), React$4.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$4.createElement(BackendBadge, null), React$4.createElement(SettingsButton, { onClick: openSettings }), React$4.createElement('button', {
+        }, React$5.createElement('div', { className: 'visage-modal-header' }, React$5.createElement('div', { className: 'visage-modal-title' }, React$5.createElement('h2', null, t('sprite.title'))), React$5.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, React$5.createElement(BackendBadge, null), React$5.createElement(SettingsButton, { onClick: openSettings }), React$5.createElement('button', {
             className: 'visage-modal-close',
             onClick: close,
             'aria-label': t('sprite.close'),
-        }, React$4.createElement('svg', {
+        }, React$5.createElement('svg', {
             width: 20, height: 20, viewBox: '0 0 24 24',
             fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-        }, React$4.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$4.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })))), !isProcessing && React$4.createElement('div', { className: 'visage-sprite-toolbar' }, React$4.createElement('div', { className: 'visage-sprite-sort' }, ['confidence', 'name', 'hits'].map(s => {
-            const label = s === 'confidence' ? t('sprite.confidence') : s === 'name' ? t('sprite.name') : t('sprite.hits');
-            return React$4.createElement('button', {
-                key: s,
-                className: `visage-sprite-sort-btn${sortBy === s ? ' visage-active' : ''}`,
-                onClick: () => { setSortBy(s); setFocusedIndex(0); },
-            }, label);
-        })), React$4.createElement('div', { className: 'visage-sprite-threshold' }, React$4.createElement('span', { className: 'visage-threshold-text' }, t('sprite.minConf')), React$4.createElement('input', {
-            type: 'range', min: 0, max: 100, step: 5,
-            value: minConfidence,
-            onChange: (e) => {
-                const value = Number(e.target.value);
-                setMinConfidence(value);
-                localStorage.setItem('visage:minConfidence:sprite', String(value));
-            },
-            title: t('sprite.minConfTitle', { percent: minConfidence }),
-        }), React$4.createElement('span', { className: 'visage-sprite-threshold-label' }, `${minConfidence}%`)))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$4.createElement('div', { className: 'visage-stashbox-banner' }, React$4.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$4.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$4.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$4.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$4.createElement('span', { className: 'visage-stashbox-banner-text' }, React$4.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
+        }, React$5.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$5.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))))), stashboxStatus !== null && stashboxStatus !== 'configured' && React$5.createElement('div', { className: 'visage-stashbox-banner' }, React$5.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$5.createElement('path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }), React$5.createElement('line', { x1: 12, y1: 9, x2: 12, y2: 13 }), React$5.createElement('line', { x1: 12, y1: 17, x2: 12.01, y2: 17 })), React$5.createElement('span', { className: 'visage-stashbox-banner-text' }, React$5.createElement('strong', null, stashboxStatus === 'empty' ? t('faceMatch.stashboxMissing') : t('faceMatch.stashboxWrongName')), stashboxStatus === 'empty'
             ? t('faceMatch.stashboxMissingBody')
-            : t('faceMatch.stashboxWrongNameBody'), React$4.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), isProcessing
-            ? React$4.createElement('div', { className: 'visage-modal-loading' }, React$4.createElement('div', { className: 'visage-conveyor' }, React$4.createElement('div', { className: 'visage-conveyor-track' }, Array.from({ length: 14 }, (_, i) => React$4.createElement('div', { key: i, className: 'visage-conveyor-frame' }))), React$4.createElement('div', { className: 'visage-conveyor-beam' }), React$4.createElement('div', { className: 'visage-conveyor-rail' })), (scanProgress > 0 || scanProgressDesc) && React$4.createElement('div', { className: 'visage-scan-progress' }, React$4.createElement('div', { className: 'visage-scan-progress-bar' }, React$4.createElement('div', {
+            : t('faceMatch.stashboxWrongNameBody'), React$5.createElement('a', { href: STASHBOX_DOCS_URL, target: '_blank', rel: 'noopener noreferrer' }, t('faceMatch.learnMore')))), isProcessing
+            ? React$5.createElement('div', { className: 'visage-modal-loading' }, React$5.createElement(ScanConveyor, null), (scanProgress > 0 || scanProgressDesc) && React$5.createElement('div', { className: 'visage-scan-progress' }, React$5.createElement('div', { className: 'visage-scan-progress-bar' }, React$5.createElement('div', {
                 className: 'visage-scan-progress-fill',
                 style: { width: `${Math.round(scanProgress * 100)}%` },
-            }))), React$4.createElement('span', { className: 'visage-loading-label' }, scanProgressDesc || t('sprite.scanning')), React$4.createElement('button', {
+            }))), React$5.createElement('span', { className: 'visage-loading-label' }, scanProgressDesc || t('sprite.scanning')), React$5.createElement('button', {
                 className: 'visage-btn visage-btn-secondary',
-                onClick: () => {
-                    cancelDetection();
-                    setLoading('face-detection', false);
-                    close();
-                },
+                onClick: close,
                 style: { marginTop: 12 },
             }, t('sprite.cancel')))
-            : React$4.createElement(React$4.Fragment, null, React$4.createElement('div', { className: 'visage-sprite-body' }, performers.length === 0
-                ? React$4.createElement('div', { className: 'visage-sprite-empty' }, React$4.createElement('p', null, t('sprite.empty')))
-                : React$4.createElement('div', { className: 'visage-sprite-grid' }, visiblePerformers.map((p, idx) => {
+            : React$5.createElement(React$5.Fragment, null, React$5.createElement('div', { className: 'visage-sprite-body' }, performers.length === 0
+                ? React$5.createElement('div', { className: 'visage-empty-result' }, React$5.createElement('p', null, emptyMessage !== null && emptyMessage !== void 0 ? emptyMessage : t('sprite.empty')), React$5.createElement('div', { className: 'visage-button-group' }, React$5.createElement('button', { className: 'visage-btn visage-btn-secondary', onClick: close }, t('sprite.close'))))
+                : React$5.createElement(React$5.Fragment, null, React$5.createElement('div', { className: 'visage-sprite-grid' }, visiblePerformers.map((p, idx) => {
                     const alreadyInScene = sceneStashIds.has(p.id);
-                    const isConfirmed = confirmedIds.has(p.id) || alreadyInScene;
+                    const isConfirmed = confirmedIds.has(p.id);
                     const isFocused = idx === focusedIndex;
                     const cached = performerCache[p.id];
                     const stashImg = cached === null || cached === void 0 ? void 0 : cached.image;
@@ -11006,6 +12251,7 @@
                     const segments = getSegments(sortedRanges);
                     const cardClass = [
                         'visage-sprite-card',
+                        alreadyInScene ? 'visage-sprite-existing' : '',
                         isConfirmed ? 'visage-sprite-confirmed' : '',
                         isFocused ? 'visage-sprite-focused' : '',
                         adding ? 'visage-sprite-disabled' : '',
@@ -11020,99 +12266,117 @@
                             toggleConfirm(p.id);
                         }
                     }
-                    return React$4.createElement('div', {
+                    return React$5.createElement('div', {
                         key: p.id,
                         className: cardClass,
                         onClick: onSpriteCardClick,
                         role: 'button',
                         tabIndex: 0,
                         'aria-pressed': isConfirmed,
-                    }, React$4.createElement('div', { className: 'visage-sprite-compare' }, React$4.createElement('div', { className: 'visage-sprite-face' }, React$4.createElement('img', {
+                        'aria-disabled': alreadyInScene || undefined,
+                    }, React$5.createElement('div', { className: 'visage-sprite-compare' }, React$5.createElement('div', { className: 'visage-sprite-face' }, React$5.createElement('img', {
                         src: `data:image/jpeg;base64,${p.thumbnail}`,
                         alt: t('sprite.detectedFaceAlt'),
                         className: 'visage-sprite-face-img',
-                    }), React$4.createElement('span', { className: 'visage-sprite-label' }, t('sprite.spriteLabel'))), React$4.createElement('div', { className: 'visage-sprite-vs' }, React$4.createElement('span', null, t('sprite.vs'))), React$4.createElement('div', { className: 'visage-sprite-performer-img' }, React$4.createElement('div', { className: 'visage-sprite-img-placeholder' }, React$4.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$4.createElement('path', { d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2' }), React$4.createElement('circle', { cx: 12, cy: 7, r: 4 }))), isLoadingImg && React$4.createElement('div', { className: 'visage-sprite-img-loading' }), stashImg && React$4.createElement('img', {
+                    })), React$5.createElement('div', { className: 'visage-sprite-performer-img' }, React$5.createElement('div', { className: 'visage-sprite-img-placeholder' }, React$5.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$5.createElement('path', { d: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2' }), React$5.createElement('circle', { cx: 12, cy: 7, r: 4 }))), isLoadingImg && React$5.createElement('div', { className: 'visage-sprite-img-loading' }), stashImg && React$5.createElement('img', {
                         src: stashImg,
                         alt: p.name,
                         className: 'visage-sprite-performer-img-src',
                         onError: (e) => { e.target.remove(); },
-                    }), React$4.createElement('span', { className: 'visage-sprite-label' }, t('sprite.stashLabel')), (cached === null || cached === void 0 ? void 0 : cached.gender) && React$4.createElement('span', {
+                    }), (cached === null || cached === void 0 ? void 0 : cached.gender) && React$5.createElement('span', {
                         className: 'visage-sprite-gender-badge visage-gender-badge visage-gender-' + cached.gender.toLowerCase().replace(/_/g, '-'),
                         title: GENDER_NAME_KEY[cached.gender]
                             ? t(GENDER_NAME_KEY[cached.gender])
                             : cached.gender.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()),
-                    }, GENDER_SYMBOLS[cached.gender] || '?'), (cached === null || cached === void 0 ? void 0 : cached.country) && React$4.createElement('span', {
+                    }, GENDER_SYMBOLS[cached.gender] || '?'), (cached === null || cached === void 0 ? void 0 : cached.country) && React$5.createElement('span', {
                         className: 'visage-sprite-country-flag fi fi-' + cached.country.toLowerCase(),
-                    })), alreadyInScene && React$4.createElement('div', { className: 'visage-sprite-in-scene' }, t('sprite.inScene')), isConfirmed && !alreadyInScene && React$4.createElement('div', { className: 'visage-sprite-check-badge' }, React$4.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3 }, React$4.createElement('polyline', { points: '20 6 9 17 4 12' })))), React$4.createElement('div', { className: 'visage-sprite-info' }, React$4.createElement('div', { className: 'visage-sprite-summary' }, ConfidenceRing({ confidence: p.confidence, confClass }), React$4.createElement('div', { className: 'visage-sprite-summary-text' }, React$4.createElement('a', {
+                    })), alreadyInScene && React$5.createElement('div', { className: 'visage-sprite-in-scene' }, t('card.existing.scenes')), isConfirmed && React$5.createElement('div', { className: 'visage-sprite-check-badge' }, React$5.createElement('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 3 }, React$5.createElement('polyline', { points: '20 6 9 17 4 12' })))), React$5.createElement('div', { className: 'visage-sprite-info' }, React$5.createElement('div', { className: 'visage-sprite-summary' }, React$5.createElement(ConfidenceRing, { confidence: p.confidence }), React$5.createElement('div', { className: 'visage-sprite-summary-text' }, React$5.createElement('a', {
                         href: p.performer_url,
                         target: '_blank',
                         rel: 'noopener noreferrer',
                         className: 'visage-sprite-performer-link',
                         onClick: (e) => e.stopPropagation(),
-                    }, p.name), React$4.createElement('div', { className: 'visage-sprite-stats-row' }, React$4.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.hitsCount', { count: p.hit_count, s: p.hit_count !== 1 ? 's' : '' })), React$4.createElement('span', { className: 'visage-sprite-stat-sep' }, '\u00B7'), React$4.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.totalTime', { time: formatTime(sortedRanges.reduce((sum, r) => {
+                    }, p.name), React$5.createElement('div', { className: 'visage-sprite-stats-row' }, React$5.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.hitsCount', { count: p.hit_count, s: p.hit_count !== 1 ? 's' : '' })), React$5.createElement('span', { className: 'visage-sprite-stat-sep' }, '\u00B7'), React$5.createElement('span', { className: 'visage-sprite-stat' }, t('sprite.totalTime', { time: formatTime(sortedRanges.reduce((sum, r) => {
                             var _a, _b, _c, _d;
                             const end = Number((_b = (_a = r === null || r === void 0 ? void 0 : r[1]) !== null && _a !== void 0 ? _a : r === null || r === void 0 ? void 0 : r.end) !== null && _b !== void 0 ? _b : 0);
                             const start = Number((_d = (_c = r === null || r === void 0 ? void 0 : r[0]) !== null && _c !== void 0 ? _c : r === null || r === void 0 ? void 0 : r.start) !== null && _d !== void 0 ? _d : 0);
                             return sum + (end - start);
-                        }, 0)) }))))), React$4.createElement('div', { className: 'visage-sprite-timeline-wrap' }, React$4.createElement('div', { className: 'visage-sprite-timeline' }, segments.map((seg, i) => {
+                        }, 0)) }))))), React$5.createElement('div', { className: 'visage-sprite-timeline-wrap' }, React$5.createElement('div', { className: 'visage-sprite-timeline' }, segments.map((seg, i) => {
                         var _a, _b, _c, _d;
                         const range = sortedRanges[i];
                         const start = Number((_b = (_a = range === null || range === void 0 ? void 0 : range[0]) !== null && _a !== void 0 ? _a : range === null || range === void 0 ? void 0 : range.start) !== null && _b !== void 0 ? _b : 0);
                         const end = Number((_d = (_c = range === null || range === void 0 ? void 0 : range[1]) !== null && _c !== void 0 ? _c : range === null || range === void 0 ? void 0 : range.end) !== null && _d !== void 0 ? _d : 0);
-                        return React$4.createElement('div', {
+                        return React$5.createElement('div', {
                             key: i,
                             className: `visage-sprite-timeline-seg ${confClass}`,
                             style: { left: `${seg.left}%`, width: `${seg.width}%` },
                             onClick: (e) => { e.stopPropagation(); jumpToTime(start); },
                             title: `${formatTime(start)}\u2013${formatTime(end)}`,
                         });
-                    })), React$4.createElement('div', { className: 'visage-sprite-timeline-labels' }, React$4.createElement('span', null, '00:00'), React$4.createElement('span', null, formatTime(maxEndTime)))), alreadyInScene && React$4.createElement('div', { className: 'visage-sprite-hint visage-sprite-hint-done' }, React$4.createElement('span', null, t('sprite.alreadyInScene'))), !isConfirmed && !alreadyInScene && React$4.createElement('div', { className: 'visage-sprite-hint' }, React$4.createElement('span', null, t('sprite.clickToConfirm'))), isConfirmed && !alreadyInScene && React$4.createElement('div', { className: 'visage-sprite-hint visage-sprite-hint-done' }, React$4.createElement('span', null, t('sprite.confirmed')))));
-                }))), React$4.createElement('div', { className: 'visage-modal-footer' }, React$4.createElement('div', { className: 'visage-footer-main' }, React$4.createElement('a', {
+                    })))));
+                })), unlikelyCount > 0 && React$5.createElement('button', {
+                    className: 'visage-show-more',
+                    onClick: () => { setShowUnlikely(v => !v); setFocusedIndex(0); },
+                }, showUnlikely ? t('sprite.showFewer') : t('sprite.showMore', { count: unlikelyCount })))), React$5.createElement('div', { className: 'visage-modal-footer' }, React$5.createElement('div', { className: 'visage-footer-main' }, React$5.createElement('a', {
                 className: 'visage-ext-patreon-btn',
-                href: 'https://www.patreon.com/cw/cc12340',
+                href: PATREON_URL,
                 target: '_blank',
                 rel: 'noopener noreferrer',
-            }, React$4.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$4.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$4.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('sprite.supportPatreon')), React$4.createElement('div', { className: 'visage-progress-info' }, confirmedIds.size > 0
-                ? React$4.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmedCount', { confirmed: confirmedIds.size, total: performers.length }))
-                : React$4.createElement('span', { className: 'visage-matches-assigned' }, visiblePerformers.length < performers.length
-                    ? t('sprite.shownHint', { shown: visiblePerformers.length, total: performers.length })
-                    : t('sprite.confirmHint'))), React$4.createElement('div', { className: 'visage-button-group' }, React$4.createElement('button', {
+            }, React$5.createElement('svg', { width: 13, height: 13, viewBox: '0 0 24 24', fill: 'currentColor' }, React$5.createElement('circle', { cx: 15, cy: 9, r: 7 }), React$5.createElement('rect', { x: 2, y: 2, width: 4, height: 20, rx: 1 })), t('sprite.supportPatreon')), React$5.createElement('div', { className: 'visage-progress-info' }, confirmedIds.size > 0
+                ? React$5.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmedCount', { confirmed: confirmedIds.size, total: performers.length }))
+                : React$5.createElement('span', { className: 'visage-matches-assigned' }, t('sprite.confirmHint'))), React$5.createElement('div', { className: 'visage-button-group' }, React$5.createElement('button', {
                 className: 'visage-btn visage-btn-primary',
                 onClick: addConfirmed,
                 disabled: confirmedIds.size === 0 || adding,
-            }, adding ? t('sprite.adding') : t('sprite.done', { count: confirmedIds.size }))))))));
+            }, adding ? t('sprite.adding') : t('sprite.confirm', { count: confirmedIds.size }))))))));
     }
 
-    const React$3 = window.PluginApi.React;
-    const { useEffect, useRef } = React$3;
+    const React$4 = window.PluginApi.React;
+    const { useEffect: useEffect$1, useRef: useRef$1 } = React$4;
     const ICONS = {
         error: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
         warning: 'M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2V8h2v6z',
         success: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
     };
+    const AUTO_DISMISS_MS = 10000;
+    // Shows the message from showError/showWarning/showSuccess.
+    // - error: stays until dismissed, so the user can read it and press "Try again".
+    // - warning: auto-dismisses after 10s.
+    // - success: a toast. It does not take focus or keys, so work continues
+    //   while it shows. It auto-dismisses after 10s and can carry an "Undo" action.
     function ErrorDialog() {
+        var _a;
         useLocale();
         const { state, hideErrorDialog } = useVisage();
-        const dialogRef = useRef(null);
-        const timerRef = useRef(null);
-        useEffect(() => {
-            var _a;
+        const dialogRef = useRef$1(null);
+        const actionRef = useRef$1(null);
+        const timerRef = useRef$1(null);
+        const variant = (_a = state.errorDialog) === null || _a === void 0 ? void 0 : _a.variant;
+        const isToast = variant === 'success';
+        const autoDismiss = variant === 'warning' || variant === 'success';
+        useEffect$1(() => {
+            var _a, _b;
             if (!state.errorDialog)
                 return;
             if (timerRef.current)
                 clearTimeout(timerRef.current);
-            timerRef.current = setTimeout(hideErrorDialog, 10000);
-            (_a = dialogRef.current) === null || _a === void 0 ? void 0 : _a.focus();
+            if (autoDismiss)
+                timerRef.current = setTimeout(hideErrorDialog, AUTO_DISMISS_MS);
+            if (!isToast)
+                (_b = ((_a = actionRef.current) !== null && _a !== void 0 ? _a : dialogRef.current)) === null || _b === void 0 ? void 0 : _b.focus();
             return () => {
                 if (timerRef.current)
                     clearTimeout(timerRef.current);
             };
         }, [state.errorDialog]);
-        useEffect(() => {
-            if (!state.errorDialog)
+        useEffect$1(() => {
+            if (!state.errorDialog || isToast)
                 return;
             function onKey(e) {
-                if (e.key === 'Escape' || e.key === 'Enter') {
+                var _a;
+                // Enter on a focused dialog button must click it, not dismiss.
+                const onButton = e.target instanceof HTMLButtonElement && ((_a = dialogRef.current) === null || _a === void 0 ? void 0 : _a.contains(e.target));
+                if (e.key === 'Escape' || (e.key === 'Enter' && !onButton)) {
                     e.preventDefault();
                     e.stopPropagation();
                     hideErrorDialog();
@@ -11120,25 +12384,604 @@
             }
             document.addEventListener('keydown', onKey, true);
             return () => document.removeEventListener('keydown', onKey, true);
-        }, [state.errorDialog, hideErrorDialog]);
+        }, [state.errorDialog, isToast, hideErrorDialog]);
         if (!state.errorDialog)
             return null;
-        const { message, variant } = state.errorDialog;
-        return React$3.createElement('div', {
-            className: `visage-error-backdrop`,
+        const { message, action } = state.errorDialog;
+        return React$4.createElement('div', {
+            className: `visage-error-backdrop${isToast ? ' visage-error-backdrop-toast' : ''}`,
             onClick: (e) => { if (e.target === e.currentTarget)
                 hideErrorDialog(); },
-        }, React$3.createElement('div', {
+        }, React$4.createElement('div', {
             ref: dialogRef,
             className: `visage-error-dialog visage-error-${variant}`,
-            role: 'alertdialog',
-            'aria-modal': 'true',
-            tabIndex: -1,
-        }, React$3.createElement('div', { className: 'visage-error-icon' }, React$3.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'currentColor' }, React$3.createElement('path', { d: ICONS[variant] }))), React$3.createElement('div', { className: 'visage-error-message' }, message), React$3.createElement('button', {
+            ...(isToast
+                ? { role: 'status', 'aria-live': 'polite' }
+                : { role: 'alertdialog', 'aria-modal': 'true', tabIndex: -1 }),
+        }, React$4.createElement('div', { className: 'visage-error-icon' }, React$4.createElement('svg', { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'currentColor' }, React$4.createElement('path', { d: ICONS[variant] }))), React$4.createElement('div', { className: 'visage-error-message' }, message), action && React$4.createElement('button', {
+            ref: actionRef,
+            className: 'visage-error-action',
+            onClick: () => { hideErrorDialog(); action.run(); },
+        }, action.label), React$4.createElement('button', {
             className: 'visage-error-close',
             onClick: hideErrorDialog,
             'aria-label': t('error.dismiss'),
-        }, React$3.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$3.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$3.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))), React$3.createElement('div', { className: 'visage-error-timer' })));
+        }, React$4.createElement('svg', { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }, React$4.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }), React$4.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 }))), autoDismiss && React$4.createElement('div', { className: 'visage-error-timer' })));
+    }
+
+    // Matches the user can still act on, best first. Performers already in the
+    // scene are left out: the review lists them with the scene.
+    function newMatches({ scene, result }) {
+        var _a, _b;
+        const existing = new Set((_a = scene === null || scene === void 0 ? void 0 : scene.matchIds) !== null && _a !== void 0 ? _a : []);
+        return Object.values((_b = result === null || result === void 0 ? void 0 : result.performers) !== null && _b !== void 0 ? _b : {})
+            .filter(m => !existing.has(m.id))
+            .sort((a, b) => b.confidence - a.confidence);
+    }
+    function isReviewable(entry) {
+        return newMatches(entry).some(m => m.confidence >= LIKELY_MIN);
+    }
+    // The confident new matches, selected for the user up front.
+    function preselect(entry) {
+        return newMatches(entry).filter(m => m.confidence >= PRESELECT_MIN).map(m => m.id);
+    }
+    // Sprite first, then the preview video, as on the scene page. Null means no
+    // faces. 'missing' means the scene has neither file to scan. Stop aborts the
+    // run's fetches, so the scene in flight ends at once.
+    async function scanScene(sceneId, run) {
+        const sprite = await trySprite(sceneId, undefined, run.signal);
+        if (sprite || run.cancelled)
+            return sprite;
+        if (await getUrlPreview(sceneId))
+            return tryPreview(sceneId, undefined, run.signal);
+        return (await getUrlSprite(sceneId)) ? null : 'missing';
+    }
+    // Deep scan of one scene. A result with no performers means no faces. The
+    // stream closes at once on Stop, which frees the server's one deep scan slot.
+    async function deepScanScene(sceneId, run, onProgress) {
+        const result = await tryDeep(sceneId, onProgress, run.signal);
+        if (!result && !run.cancelled)
+            throw new DeepScanError(t('scene.deepNoFile'));
+        return result;
+    }
+    // Null when the batch may start, else the message that fails every scene.
+    // Batches need Visage Server (its /health reports an index size), never Cloud:
+    // they would overload the shared service. Deep batches also need its deep
+    // scan. `unreachable` is set when the server did not answer (with the cause).
+    async function batchBlocker(mode) {
+        const endpoint = getApiEndpoint();
+        if (isHostedEndpoint(endpoint))
+            return { message: t('batch.serverOnly'), unreachable: false };
+        const probe = await probeHealth(endpoint);
+        if (probe.kind === 'unreachable')
+            return { message: probe.message, unreachable: true };
+        const deep = deepScanState(probe.kind === 'ok' ? probe.health : null);
+        if (!deep)
+            return { message: t('batch.serverOnly'), unreachable: false };
+        if (mode === 'sprite' || deep.ready === true)
+            return null;
+        if ('text' in deep)
+            return { message: deep.text, unreachable: true };
+        return { message: t(deep.reason, { origin: window.location.origin }), unreachable: false };
+    }
+    /**
+     * Scans scenes one at a time and reports each change through onChange. Stops
+     * on cancel (Stop, closing the modal, leaving the page, or a newer run). When
+     * the next scenes would fail the same way, they fail at once with that message:
+     * an unreachable backend, and in deep mode also a refused origin, a busy deep
+     * scan slot (another tab or the scene page) or a server without ffmpeg or
+     * Stash. `onProgress` gets the stage of the deep scan in flight (0 to 1, a
+     * translated label), reset at the start of each scene. Sprite mode never calls it.
+     */
+    async function runBatch(sceneIds, onChange, { mode = 'sprite', onProgress } = {}) {
+        var _a, _b;
+        const run = resetCancelled();
+        const progress = (p, label) => { if (!run.cancelled)
+            onProgress === null || onProgress === void 0 ? void 0 : onProgress(p, label); };
+        const blocker = await batchBlocker(mode);
+        if (run.cancelled)
+            return { unreachable: null };
+        if (blocker) {
+            for (const id of sceneIds)
+                onChange(id, { status: 'failed', error: blocker.message });
+            return { unreachable: blocker.unreachable ? blocker.message : null };
+        }
+        for (let i = 0; i < sceneIds.length; i++) {
+            const id = sceneIds[i];
+            if (run.cancelled)
+                break;
+            try {
+                if (mode === 'deep')
+                    progress(0, t('scene.deepSprite'));
+                const scene = await getScene(id);
+                const result = mode === 'deep' ? await deepScanScene(id, run, progress) : await scanScene(id, run);
+                if (run.cancelled)
+                    break;
+                if (result === 'missing')
+                    onChange(id, { status: 'missing' });
+                else
+                    onChange(id, { status: 'done', scene, result });
+            }
+            catch (error) {
+                // Stop aborted this scene's fetches: it is stopped, not failed.
+                if (run.cancelled)
+                    break;
+                console.error('[Visage] batch scan error:', id, error);
+                const deep = error instanceof DeepScanError ? error : null;
+                const backend = deep ? null : describeBackendError(error);
+                const message = (_b = (_a = deep === null || deep === void 0 ? void 0 : deep.message) !== null && _a !== void 0 ? _a : backend === null || backend === void 0 ? void 0 : backend.message) !== null && _b !== void 0 ? _b : getErrorMessage(error);
+                onChange(id, { status: 'failed', error: message });
+                if ((backend === null || backend === void 0 ? void 0 : backend.unreachable) || (deep === null || deep === void 0 ? void 0 : deep.stopsBatch)) {
+                    for (const rest of sceneIds.slice(i + 1))
+                        onChange(rest, { status: 'failed', error: message });
+                    return { unreachable: (backend === null || backend === void 0 ? void 0 : backend.unreachable) ? message : null };
+                }
+            }
+        }
+        return { unreachable: null };
+    }
+    // Writes each scene once. A performer found in several scenes resolves once, so
+    // a new import is never created twice. One failed scene does not stop the rest.
+    async function applyBatch(plan) {
+        const outcome = { applied: {}, addedCount: 0, failedScenes: [], skippedPerformers: [] };
+        const resolved = new Map();
+        for (const { sceneId, performers } of plan) {
+            try {
+                const ids = [];
+                for (const p of performers) {
+                    if (!resolved.has(p.id))
+                        resolved.set(p.id, resolveMatchPerformer(p.id, p.source));
+                    const pid = await resolved.get(p.id);
+                    if (pid) {
+                        ids.push(pid);
+                    }
+                    else if (!outcome.skippedPerformers.includes(p.name)) {
+                        outcome.skippedPerformers.push(p.name);
+                    }
+                }
+                if (ids.length === 0)
+                    continue;
+                const before = await getContentPerformers('scenes', sceneId);
+                await setContentPerformers('scenes', sceneId, [...new Set([...before, ...ids])]);
+                outcome.applied[sceneId] = before;
+                outcome.addedCount += ids.length;
+            }
+            catch (error) {
+                console.error('[Visage] batch apply error:', sceneId, error);
+                outcome.failedScenes.push(sceneId);
+            }
+        }
+        return outcome;
+    }
+    // Restores the performer lists saved by applyBatch and returns the scenes it
+    // could not restore. Imported performers stay.
+    async function undoBatch(applied) {
+        const failed = [];
+        for (const [sceneId, before] of Object.entries(applied)) {
+            try {
+                await setContentPerformers('scenes', sceneId, before);
+            }
+            catch (error) {
+                console.error('[Visage] batch undo error:', sceneId, error);
+                failed.push(sceneId);
+            }
+        }
+        return failed;
+    }
+    const imageCache = new Map();
+    // Stash image for a match, or the stash-box image if not imported yet. A
+    // private match's id is the Stash performer id. Cached because the same
+    // performer often shows up in many scenes of a batch.
+    function getMatchImage(stashId, source) {
+        let image = imageCache.get(stashId);
+        if (!image) {
+            image = (async () => {
+                var _a, _b;
+                if (isLocalMatch(source))
+                    return `/performer/${stashId}/image`;
+                const existing = await getPerformers(stashId);
+                if (existing.length > 0)
+                    return `/performer/${existing[0].id}/image`;
+                const scraped = await getPerformerDataFromStashID(stashId, source);
+                return (_b = (_a = scraped === null || scraped === void 0 ? void 0 : scraped.images) === null || _a === void 0 ? void 0 : _a[0]) !== null && _b !== void 0 ? _b : null;
+            })().catch(() => null);
+            imageCache.set(stashId, image);
+        }
+        return image;
+    }
+
+    const React$3 = window.PluginApi.React;
+    const { useEffect, useMemo, useRef, useState } = React$3;
+    const plural = (count) => pluralize(count, '', 's');
+    // One line for every scene that needs no decision, so those scenes take no rows.
+    // Failed scenes are left out: failureReasons lists them with the reason.
+    function summarize(entries) {
+        const rest = entries.filter(e => !isReviewable(e));
+        const tagged = rest.filter(e => { var _a, _b; return e.status === 'done' && Object.keys((_b = (_a = e.result) === null || _a === void 0 ? void 0 : _a.performers) !== null && _b !== void 0 ? _b : {}).length > newMatches(e).length; }).length;
+        const parts = [
+            [rest.filter(e => e.status === 'missing').length, 'batch.sumMissing'],
+            [rest.filter(e => e.status === 'done').length - tagged, 'batch.sumNoMatch'],
+            [tagged, 'batch.sumTagged'],
+            [rest.filter(e => e.status === 'stopped').length, 'batch.sumSkipped'],
+        ];
+        return parts.filter(([count]) => count > 0).map(([count, key]) => t(key, { count }));
+    }
+    // Failed scenes grouped by reason, the most common first, one line each:
+    // "2 could not scan: <reason>".
+    function failureReasons(entries) {
+        var _a, _b, _c;
+        const counts = new Map();
+        for (const e of entries) {
+            if (e.status === 'failed')
+                counts.set((_a = e.error) !== null && _a !== void 0 ? _a : '', ((_c = counts.get((_b = e.error) !== null && _b !== void 0 ? _b : '')) !== null && _c !== void 0 ? _c : 0) + 1);
+        }
+        return [...counts]
+            .sort((a, b) => b[1] - a[1])
+            .map(([reason, count]) => (reason ? t('batch.failedReason', { count, reason }) : t('batch.sumFailed', { count })));
+    }
+    // Visible on every backend. On Cloud it opens the upsell instead of a scan.
+    function SceneBatchMenuItem({ onStart, onUpsell }) {
+        useLocale();
+        const { showWarning } = useVisage();
+        return React$3.createElement('a', {
+            href: '#',
+            className: 'bg-secondary text-white dropdown-item',
+            role: 'button',
+            onClick: (e) => {
+                var _a;
+                e.preventDefault();
+                const ids = getSelectedSceneIds();
+                // Through the toggle, so Stash's own open state stays correct.
+                (_a = document.getElementById('more-menu')) === null || _a === void 0 ? void 0 : _a.click();
+                if (ids.length === 0)
+                    showWarning(t('batch.selectFirst'));
+                else if (isHostedEndpoint(getApiEndpoint()))
+                    onUpsell(ids.length);
+                else
+                    onStart(ids);
+            },
+        }, t('batch.menuItem'));
+    }
+    // "Deep scan with Visage", next to the batch item. Same rules as the scene
+    // page deep scan item: on Cloud it calls onUpsell, on any other backend /health
+    // decides. Ready starts a deep batch, else the item is muted with the reason
+    // as its hint. No Visage Server answer shows nothing. Checked again each time
+    // the scene list dropdown opens.
+    function DeepBatchMenuItem({ onStart, onUpsell }) {
+        useLocale();
+        const { showWarning } = useVisage();
+        const { hosted, state } = useDeepScanSupport(isSceneListMenuToggle);
+        if (!hosted && state === null)
+            return null;
+        const offHint = hosted ? null : deepOffHint(state);
+        return React$3.createElement('a', {
+            href: '#',
+            // Not Bootstrap's `disabled`: its pointer-events: none would hide the hint.
+            className: `bg-secondary text-white dropdown-item${offHint ? ' visage-menu-item-off' : ''}`,
+            role: 'button',
+            'aria-disabled': offHint ? 'true' : undefined,
+            title: offHint !== null && offHint !== void 0 ? offHint : t('scene.deepScanTitle'),
+            onClick: (e) => {
+                var _a;
+                e.preventDefault();
+                const ids = getSelectedSceneIds();
+                (_a = document.getElementById('more-menu')) === null || _a === void 0 ? void 0 : _a.click();
+                if (offHint)
+                    showWarning(offHint);
+                else if (ids.length === 0)
+                    showWarning(t('batch.selectFirst'));
+                else if (hosted)
+                    onUpsell();
+                else
+                    onStart(ids);
+            },
+        }, t('batch.deepMenuItem'));
+    }
+    // Shown to Cloud users who try a batch. Batches stay off Cloud to protect the
+    // shared service.
+    function SceneBatchUpsell({ sceneCount, onClose }) {
+        useLocale();
+        return React$3.createElement(ServerUpsell, {
+            title: t('batch.upsellTitle', { count: sceneCount, s: plural(sceneCount) }),
+            body: t('batch.upsellBody'),
+            onClose,
+        });
+    }
+    function MatchImage({ match }) {
+        const [src, setSrc] = useState(null);
+        useEffect(() => {
+            let live = true;
+            getMatchImage(match.id, match.source).then(image => { if (live)
+                setSrc(image); });
+            return () => { live = false; };
+        }, [match.id, match.source]);
+        return src
+            ? React$3.createElement('img', { src, alt: '', className: 'visage-batch-img', onError: () => setSrc(null) })
+            : React$3.createElement('span', { className: 'visage-batch-img visage-batch-img-empty' });
+    }
+    function MatchTile({ match, selected, disabled, onToggle }) {
+        const hits = t('sprite.hitsCount', { count: match.hit_count, s: plural(match.hit_count) });
+        return React$3.createElement('button', {
+            type: 'button',
+            className: `visage-batch-tile${selected ? ' visage-batch-selected' : ''}`,
+            onClick: onToggle,
+            disabled,
+            title: hits,
+            'aria-pressed': selected,
+            'aria-label': `${match.name}, ${match.confidence}%, ${hits}`,
+        }, React$3.createElement('span', { className: 'visage-batch-pair' }, React$3.createElement('img', {
+            src: `data:image/jpeg;base64,${match.thumbnail}`,
+            alt: '',
+            className: 'visage-batch-img',
+        }), React$3.createElement(MatchImage, { match }), React$3.createElement(ConfidenceBadge, { confidence: match.confidence })), React$3.createElement('span', { className: 'visage-batch-name' }, match.name));
+    }
+    function SceneRow({ entry, selected, disabled, onToggle }) {
+        const [showUnlikely, setShowUnlikely] = useState(false);
+        const scene = entry.scene;
+        const matches = useMemo(() => newMatches(entry), [entry]);
+        // A picked tile never hides, so the screen always shows what will be written.
+        const shown = matches.filter(m => showUnlikely || m.confidence >= LIKELY_MIN || selected.has(m.id));
+        const unlikely = matches.filter(m => m.confidence < LIKELY_MIN && !selected.has(m.id)).length;
+        const names = scene.performerNames;
+        return React$3.createElement('section', { className: 'visage-batch-row' }, React$3.createElement('div', { className: 'visage-batch-scene' }, scene.screenshot
+            ? React$3.createElement('img', { src: scene.screenshot, alt: '', className: 'visage-batch-shot' })
+            : React$3.createElement('div', { className: 'visage-batch-shot' }), React$3.createElement('a', {
+            href: `/scenes/${entry.id}`,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'visage-batch-title',
+            title: scene.title,
+        }, scene.title), React$3.createElement('span', { className: 'visage-batch-meta' }, names.length > 0 ? t('batch.inScene', { names: names.join(', ') }) : t('batch.noPerformers'))), React$3.createElement('div', { className: 'visage-batch-matches' }, React$3.createElement('div', { className: 'visage-batch-tiles' }, shown.map(m => React$3.createElement(MatchTile, {
+            key: m.id,
+            match: m,
+            selected: selected.has(m.id),
+            disabled,
+            onToggle: () => onToggle(m.id),
+        }))), (unlikely > 0 || showUnlikely) && React$3.createElement('button', {
+            type: 'button',
+            className: 'visage-show-more',
+            onClick: () => setShowUnlikely(v => !v),
+        }, showUnlikely ? t('batch.showFewer') : t('batch.showMore', { count: unlikely }))));
+    }
+    // Left and Right walk the tiles, Up and Down jump between scenes. Space toggles
+    // natively, because tiles are buttons.
+    function moveTileFocus(e, body) {
+        var _a, _b, _c, _d, _e;
+        const tile = (_b = (_a = e.target).closest) === null || _b === void 0 ? void 0 : _b.call(_a, '.visage-batch-tile');
+        if (!tile || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key))
+            return;
+        e.preventDefault();
+        const tiles = Array.from(body.querySelectorAll('.visage-batch-tile:not(:disabled)'));
+        const index = tiles.indexOf(tile);
+        if (e.key === 'ArrowLeft')
+            (_c = tiles[index - 1]) === null || _c === void 0 ? void 0 : _c.focus();
+        else if (e.key === 'ArrowRight')
+            (_d = tiles[index + 1]) === null || _d === void 0 ? void 0 : _d.focus();
+        else {
+            const rows = Array.from(body.querySelectorAll('.visage-batch-row'));
+            const row = rows[rows.indexOf(tile.closest('.visage-batch-row')) + (e.key === 'ArrowDown' ? 1 : -1)];
+            (_e = row === null || row === void 0 ? void 0 : row.querySelector('.visage-batch-tile:not(:disabled)')) === null || _e === void 0 ? void 0 : _e.focus();
+        }
+    }
+    // Two phases. While scanning, scenes with new matches appear as they finish.
+    // After the scan the user reviews and adds. Adding waits for the end of the
+    // scan, so a late preselected match can never be written unseen. Nothing is
+    // written until the user presses the apply button. `mode` 'deep' runs the
+    // Visage Server deep scan and shows the stage of the scene in flight. Closing
+    // the modal stops the batch.
+    function SceneBatchModal({ sceneIds, mode = 'sprite', onClose }) {
+        var _a;
+        useLocale();
+        const { showSuccess, showError, showWarning, showHealthBanner } = useVisage();
+        const [entries, setEntries] = useState(() => sceneIds.map(id => ({ id, status: 'queued', scene: null, result: null })));
+        const [selection, setSelection] = useState({});
+        const [stopping, setStopping] = useState(false);
+        const [applying, setApplying] = useState(false);
+        const [confirmingClose, setConfirmingClose] = useState(false);
+        const [visible, setVisible] = useState(false);
+        // Deep mode: stage of the scene in flight, null between scenes.
+        const [stage, setStage] = useState(null);
+        const unmounted = useRef(false);
+        const bodyRef = useRef(null);
+        const done = entries.filter(e => e.status !== 'queued').length;
+        const running = done < entries.length;
+        const reviewable = entries.filter(e => e.status === 'done' && isReviewable(e));
+        const plan = reviewable.flatMap(e => {
+            const performers = newMatches(e).filter(m => { var _a; return (_a = selection[e.id]) === null || _a === void 0 ? void 0 : _a.has(m.id); });
+            return performers.length > 0 ? [{ sceneId: e.id, performers }] : [];
+        });
+        const pickCount = plan.reduce((sum, item) => sum + item.performers.length, 0);
+        const canApply = !running && pickCount > 0 && !applying;
+        function requestClose() {
+            if (applying)
+                return;
+            if (confirmingClose)
+                setConfirmingClose(false);
+            else if (pickCount > 0)
+                setConfirmingClose(true);
+            else
+                onClose();
+        }
+        // Esc asks the same question as Close. The dialog takes focus, not its first
+        // control. That control is Stop, and the next Space or Enter would end the scan.
+        const shellRef = useModalShell(requestClose, true, true);
+        useEffect(() => {
+            requestAnimationFrame(() => setVisible(true));
+            const update = (id, patch) => {
+                if (unmounted.current)
+                    return;
+                setEntries(prev => prev.map(e => (e.id === id ? { ...e, ...patch } : e)));
+                setStage(null);
+                if (patch.status === 'done') {
+                    setSelection(s => ({ ...s, [id]: new Set(preselect({ scene: patch.scene, result: patch.result })) }));
+                }
+            };
+            const onProgress = (progress, label) => {
+                if (!unmounted.current)
+                    setStage({ progress, label });
+            };
+            runBatch(sceneIds, update, { mode, onProgress }).then(({ unreachable }) => {
+                if (unreachable)
+                    showHealthBanner(unreachable);
+                if (unmounted.current)
+                    return;
+                setEntries(prev => prev.map(e => (e.status === 'queued' ? { ...e, status: 'stopped' } : e)));
+            });
+            return () => {
+                unmounted.current = true;
+                cancelDetection();
+            };
+        }, []);
+        // Review starts on the first tile, unless the user already moved focus.
+        useEffect(() => {
+            var _a, _b;
+            if (running || document.activeElement !== shellRef.current)
+                return;
+            (_b = (_a = bodyRef.current) === null || _a === void 0 ? void 0 : _a.querySelector('.visage-batch-tile')) === null || _b === void 0 ? void 0 : _b.focus();
+        }, [running]);
+        const failures = entries.filter(e => e.status === 'failed');
+        const summary = summarize(entries);
+        const empty = !running && reviewable.length === 0;
+        const foundCount = reviewable.reduce((sum, e) => sum + newMatches(e).filter(m => m.confidence >= LIKELY_MIN).length, 0);
+        function toggle(sceneId, stashId) {
+            setSelection(prev => {
+                var _a;
+                const next = new Set((_a = prev[sceneId]) !== null && _a !== void 0 ? _a : []);
+                if (next.has(stashId))
+                    next.delete(stashId);
+                else
+                    next.add(stashId);
+                return { ...prev, [sceneId]: next };
+            });
+        }
+        function stop() {
+            cancelDetection();
+            setStopping(true);
+        }
+        async function apply() {
+            setApplying(true);
+            try {
+                const outcome = await applyBatch(plan);
+                const scenes = Object.keys(outcome.applied);
+                const total = outcome.addedCount;
+                const notes = [];
+                if (outcome.skippedPerformers.length > 0)
+                    notes.push(t('batch.skipped', { names: outcome.skippedPerformers.join(', ') }));
+                if (outcome.failedScenes.length > 0) {
+                    notes.push(t('batch.partial', { scenes: outcome.failedScenes.length, s: plural(outcome.failedScenes.length) }));
+                }
+                if (scenes.length === 0) {
+                    showWarning([t('batch.nothingApplied'), ...notes].join(' '));
+                    return;
+                }
+                const undo = {
+                    label: t('error.undo'),
+                    run: async () => {
+                        const failed = await undoBatch(outcome.applied);
+                        if (failed.length === 0)
+                            showSuccess(t('error.undone'));
+                        else
+                            showError(t('batch.undoPartial', { scenes: failed.length, s: plural(failed.length) }));
+                    },
+                };
+                const message = t('batch.applied', { performers: total, s: plural(total), scenes: scenes.length, ss: plural(scenes.length) });
+                if (notes.length > 0)
+                    showWarning([message, ...notes].join(' '), undo);
+                else
+                    showSuccess(message, undo);
+                // Scenes with no sprites stay ticked, ready for Generate.
+                clearSelectedScenes(entries.filter(e => e.status === 'done' && !outcome.failedScenes.includes(e.id)).map(e => e.id));
+                if (outcome.failedScenes.length === 0) {
+                    onClose();
+                    return;
+                }
+                // Only the scenes that failed stay, with their picks, to try again.
+                setEntries(prev => prev.filter(e => !scenes.includes(e.id)));
+            }
+            catch (error) {
+                console.error('[Visage] batch apply error:', error);
+                showError(t('faceMatch.toast.addError', { error: getErrorMessage(error) }));
+            }
+            finally {
+                if (!unmounted.current)
+                    setApplying(false);
+            }
+        }
+        const title = running
+            ? t(mode === 'deep' ? 'batch.deepTitle' : 'batch.title', { count: entries.length, s: plural(entries.length) })
+            : empty
+                ? t('batch.titleNone')
+                : t('batch.titleFound', {
+                    performers: foundCount,
+                    s: plural(foundCount),
+                    scenes: reviewable.length,
+                    total: entries.length,
+                    ss: plural(entries.length),
+                });
+        const reasons = failureReasons(entries);
+        // Every scene failed for one reason: that reason alone says it all.
+        const oneReason = failures.length === entries.length && reasons.length === 1;
+        const summaryLine = (summary.length > 0 || reasons.length > 0) && React$3.createElement('div', { className: 'visage-batch-summary' }, summary.length > 0 && React$3.createElement('p', null, summary.join(' \u00B7 ')), reasons.map(line => React$3.createElement('p', { key: line, className: 'visage-batch-reason' }, line)));
+        return React$3.createElement('div', {
+            className: `visage-modal-backdrop ${visible ? 'visage-visible' : ''}`,
+            // Keeps Stash's list shortcuts from acting on the page behind the modal.
+            onKeyDown: (e) => e.stopPropagation(),
+        }, React$3.createElement('div', {
+            ref: shellRef,
+            className: `visage-modal visage-batch-modal ${visible ? 'visage-visible' : ''}`,
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-labelledby': 'visage-batch-title',
+            tabIndex: -1,
+            onKeyDown: (e) => {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && canApply) {
+                    e.preventDefault();
+                    apply();
+                }
+            },
+        }, React$3.createElement('div', { className: 'visage-modal-header' }, React$3.createElement('div', { className: 'visage-modal-title' }, React$3.createElement('h2', { id: 'visage-batch-title', role: 'status' }, title)), React$3.createElement('div', { className: 'visage-batch-actions' }, running && React$3.createElement('span', { className: 'visage-batch-progress' }, stopping
+            ? t('batch.stopping')
+            : [t('batch.progress', { done, total: entries.length }), stage === null || stage === void 0 ? void 0 : stage.label].filter(Boolean).join(' \u00B7 ')), running && !stopping && React$3.createElement('button', {
+            type: 'button',
+            className: 'visage-show-more',
+            onClick: stop,
+        }, t('batch.stop')), React$3.createElement(BackendBadge, null)), React$3.createElement('div', {
+            className: `visage-scan-progress-bar${running ? '' : ' visage-batch-bar-done'}`,
+        }, React$3.createElement('div', {
+            className: 'visage-scan-progress-fill',
+            // The deep stage moves the bar inside the scene in flight.
+            style: { width: `${Math.round((Math.min(entries.length, done + (running ? (_a = stage === null || stage === void 0 ? void 0 : stage.progress) !== null && _a !== void 0 ? _a : 0 : 0)) / entries.length) * 100)}%` },
+        }))), React$3.createElement('div', {
+            ref: bodyRef,
+            className: 'visage-sprite-body',
+            onKeyDown: (e) => moveTileFocus(e, bodyRef.current),
+        }, empty
+            ? React$3.createElement('div', { className: 'visage-batch-empty' }, oneReason && React$3.createElement('p', null, failures[0].error), !oneReason && summaryLine, entries.some(e => e.status === 'missing') && React$3.createElement('p', null, t('batch.emptyMissing')))
+            : React$3.createElement(React$3.Fragment, null, reviewable.map(entry => {
+                var _a;
+                return React$3.createElement(SceneRow, {
+                    key: entry.id,
+                    entry,
+                    selected: (_a = selection[entry.id]) !== null && _a !== void 0 ? _a : new Set(),
+                    disabled: applying,
+                    onToggle: (stashId) => toggle(entry.id, stashId),
+                });
+            }), running && reviewable.length === 0 && React$3.createElement('div', { className: 'visage-batch-scan-wait' }, React$3.createElement(ScanConveyor, null)), summaryLine)), React$3.createElement('div', { className: 'visage-modal-footer' }, confirmingClose
+            ? React$3.createElement('div', { className: 'visage-footer-main' }, React$3.createElement('span', { className: 'visage-matches-assigned' }, t('batch.discard', { count: pickCount, s: plural(pickCount) })), React$3.createElement('div', { className: 'visage-button-group' }, React$3.createElement('button', {
+                className: 'visage-btn visage-btn-secondary',
+                onClick: () => setConfirmingClose(false),
+            }, t('batch.keepReviewing')), React$3.createElement('button', { className: 'visage-btn visage-btn-primary', onClick: onClose }, t('batch.discardConfirm'))))
+            : React$3.createElement('div', { className: 'visage-footer-main' }, React$3.createElement('span', { className: 'visage-matches-assigned' }, pickCount > 0
+                ? t('batch.selectedCount', { performers: pickCount, s: plural(pickCount), scenes: plan.length, ss: plural(plan.length) })
+                : !running && !empty && t('batch.selectHint')), React$3.createElement('div', { className: 'visage-button-group' }, React$3.createElement('button', {
+                className: `visage-btn ${empty ? 'visage-btn-primary' : 'visage-btn-secondary'}`,
+                onClick: requestClose,
+                disabled: applying,
+            }, t(empty ? 'batch.done' : 'batch.close')), !empty && React$3.createElement('button', {
+                className: 'visage-btn visage-btn-primary',
+                onClick: apply,
+                disabled: !canApply,
+            }, t(applying ? 'batch.applying' : 'batch.apply')))))));
     }
 
     const { React: React$2 } = PluginApi;
@@ -11207,20 +13050,38 @@
         }, t('firstRun.skip'))));
     }
 
-    function detectTheme() {
-        const styles = getComputedStyle(document.documentElement);
-        const accent = styles.getPropertyValue('--accent').trim() || '#5991f6';
-        return {
-            '--visage-accent': accent,
-            '--visage-accent-rgb': hexToRgb(accent),
-            '--visage-border': '#3a3a4a',
-        };
+    // Matches Visage to the active Stash theme. Stash has no theme API, so this
+    // reads the page: a light body background turns on `.visage-theme-light`
+    // (see visage.css), and a theme that sets `--accent` recolors Visage's accent.
+    // Call again whenever theme CSS may have changed.
+    function applyStashTheme(root = document.documentElement) {
+        root.classList.toggle('visage-theme-light', isLightColor(getComputedStyle(document.body).backgroundColor));
+        const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+        if (accent) {
+            root.style.setProperty('--v-accent', accent);
+            root.style.setProperty('--v-border-active', accent);
+            root.style.setProperty('--v-accent-hover', `color-mix(in srgb, ${accent} 85%, black)`);
+            root.style.setProperty('--v-accent-glow', `color-mix(in srgb, ${accent} 18%, transparent)`);
+        }
+        else {
+            for (const name of ['--v-accent', '--v-border-active', '--v-accent-hover', '--v-accent-glow']) {
+                root.style.removeProperty(name);
+            }
+        }
     }
-    function hexToRgb(hex) {
-        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-        return result
-            ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
-            : '89, 145, 246';
+    // True for an opaque rgb()/rgba() color with relative luminance above 0.5.
+    // Transparent or unparsable colors count as dark, the Stash default.
+    function isLightColor(color) {
+        const m = color.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/);
+        if (!m)
+            return false;
+        if (m[4] !== undefined && Number(m[4]) === 0)
+            return false;
+        const [r, g, b] = [m[1], m[2], m[3]].map(v => {
+            const c = Number(v) / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5;
     }
 
     // Dutch. Missing keys fall back to English automatically.
@@ -11237,17 +13098,13 @@
         'backendSettings.hintPrefix': `Wil je dat je afbeeldingen in jouw netwerk blijven?`,
         'backendSettings.hintLink': `Draai een privéserver via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Het beveiligingsbeleid (CSP) van de browser staat alleen toe`,
-        'backendSettings.csp2': `standaard. Voeg om een lokale backend op een ander adres (bijv. je LAN-IP) te bereiken dit toe aan de`,
-        'backendSettings.csp3': `lijst in het`,
-        'backendSettings.csp4': `bestand in je Stash-pluginsmap, anders worden verzoeken geblokkeerd. Let op: een update van Visage installeert`,
-        'backendSettings.csp5': `opnieuw, dus dit moet na elke update opnieuw worden toegepast.`,
         'backendSettings.testing': `Verbinding testen…`,
         'backendSettings.testConnection': `Verbinding testen`,
         'backendSettings.testingShort': `Testen…`,
         'backendSettings.cancel': `Annuleren`,
         'backendSettings.save': `Opslaan`,
         'backendSettings.feedback.reachable': `Verbinding geslaagd. De backend is klaar.`,
+        'backendSettings.feedback.restart': `Verbinding geslaagd. Er zijn nieuwe gegevens gedownload. Herstart Visage Server om ze te gebruiken.`,
         'backendSettings.feedback.degraded': `Backend bereikbaar maar gedegradeerd (modellen of index niet geladen).`,
         'backendSettings.feedback.unreachable': `Backend niet bereikbaar. Controleer de URL en of de backend actief is.`,
         // ---- Stash Sync ----
@@ -11262,10 +13119,7 @@
         'backendSettings.sync.error': `Synchronisatie mislukt`,
         'backendSettings.sync.connectionLost': `Verbinding verbroken`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `HUIDIG FRAME`,
         'faceMatch.close': `Sluiten`,
-        'faceMatch.facesSelected': `{faces} gezichten gevonden · {selected} geselecteerd`,
-        'faceMatch.inScene': `· {count} in de scène`,
         'faceMatch.stashboxMissing': `Geen stash-box geconfigureerd.`,
         'faceMatch.stashboxMissingBody': ` Voeg een stash-boxprovider toe in Instellingen → Metadata-providers om het importeren van performers in te schakelen.`,
         'faceMatch.stashboxWrongName': `Geen provider genaamd "StashDB" gevonden.`,
@@ -11273,56 +13127,34 @@
         'faceMatch.learnMore': `Meer informatie.`,
         'faceMatch.scanning': `Scannen • gezichtsherkenning…`,
         'faceMatch.faceAlt': `Gezicht {index}`,
-        'faceMatch.minConf': `Min. betr.`,
-        'faceMatch.minConfTitle': `Minimale zekerheid: {percent}%`,
         'faceMatch.detected': `Gedetecteerd`,
         'faceMatch.detectedFaceAlt': `Gedetecteerd gezicht`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Steun op Patreon`,
         'faceMatch.ofSelected': `{selected} van {total} geselecteerd`,
-        'faceMatch.allInScene': `{total} gezichten gevonden · allemaal in de scène`,
-        'faceMatch.clickToSelect': `{total} gezichten gevonden · klik om te selecteren`,
+        'faceMatch.clickToSelect': `Klik op een match om die te selecteren`,
         'faceMatch.kbSwitch': `Wissel gezichten`,
         'faceMatch.kbSelect': `Selecteer performers`,
         'faceMatch.kbToggle': `Selectie wisselen`,
         'faceMatch.kbAddInstant': `Shift+klik om direct toe te voegen`,
-        'faceMatch.selectBest': `Beste overeenkomsten selecteren`,
-        'faceMatch.adding': `Toevoegen...`,
-        'faceMatch.done': `Klaar ({count})`,
-        'faceMatch.toast.added': `Performer toegevoegd aan de {target}.`,
         'faceMatch.toast.addError': `Kon performer niet toevoegen: {error}`,
         'faceMatch.toast.noStashbox': `Geen stash-box geconfigureerd. Voeg een stash-boxprovider toe in Instellingen → Metadata-providers om het importeren van performers in te schakelen. Zie {url}`,
         'faceMatch.toast.noProvider': `Geen provider genaamd "StashDB" gevonden. Hernoem je provider naar "StashDB" in Instellingen → Metadata-providers om het importeren van performers in te schakelen.`,
         'faceMatch.toast.configureProvider': `Configureer een stash-boxprovider in Instellingen → Metadata-providers om het importeren van performers in te schakelen.`,
-        'faceMatch.toast.addedMultiple': `{count} performer{s} toegevoegd aan de {target}.`,
+        'faceMatch.toast.linked': `{count} stash-ID{s} gekoppeld aan deze performer.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `SCÈNE-PERFORMERS`,
+        'sprite.title': `Wie staat er in deze scène?`,
         'sprite.close': `Sluiten`,
-        'sprite.foundConfirmed': `{found} gevonden · {confirmed} bevestigd`,
-        'sprite.confidence': `zekerheid`,
-        'sprite.name': `naam`,
-        'sprite.hits': `treffers`,
-        'sprite.minConf': `Min. betr.`,
-        'sprite.minConfTitle': `Minimale zekerheid: {percent}%`,
         'sprite.scanning': `Visage scannen…`,
         'sprite.cancel': `Annuleren`,
         'sprite.empty': `Geen performers geïdentificeerd in deze sprite.`,
         'sprite.detectedFaceAlt': `Gedetecteerd gezicht`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `In de scène`,
         'sprite.hitsCount': `{count} treffer{s}`,
         'sprite.totalTime': `{time} totaal`,
-        'sprite.alreadyInScene': `Al in de scène`,
-        'sprite.clickToConfirm': `Klik om te bevestigen`,
-        'sprite.confirmed': `Bevestigd`,
         'sprite.supportPatreon': `Steun op Patreon`,
         'sprite.confirmedCount': `{confirmed} van {total} bevestigd`,
-        'sprite.shownHint': `{shown} getoond ({total} totaal) · klik om te bevestigen · ←→ navigeren · Enter bevestigen`,
         'sprite.confirmHint': `Klik om te bevestigen · ←→ navigeren · Enter bevestigen`,
         'sprite.adding': `Toevoegen...`,
-        'sprite.done': `Klaar ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Mannelijk`,
         'gender.female': `Vrouwelijk`,
@@ -11337,10 +13169,9 @@
         'card.deselect': `{name} deselecteren`,
         'card.openOn': `Openen op {source}`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Sleep om een gezicht te selecteren — Enter om het hele frame te scannen — Esc om te annuleren`,
+        'search.overlayHint': `Sleep rond een gezicht. Klik of druk op Enter voor het hele frame. Esc om te annuleren.`,
         'search.noFaces': `Geen gezichten gevonden in die selectie. Probeer een kleinere uitsnede of druk op Enter om het hele frame te scannen.`,
         'search.captureMediaFail': `Kan media niet vastleggen. Zorg ervoor dat de scène/afbeelding volledig is geladen.`,
-        'search.healthBanner': `De gezichtsherkennings-API is niet bereikbaar. Start de backend en probeer het opnieuw.`,
         'search.failed': `Gezichtszoekopdracht mislukt: {error}`,
         'search.fetchImageFail': `Kan afbeelding niet van Stash ophalen.`,
         'search.captureFail': `Kan afbeelding niet vastleggen: {error}`,
@@ -11348,20 +13179,48 @@
         'search.captureFrameFail': `Kan het huidige frame niet vastleggen.`,
         'search.captureFrameFail2': `Kan het huidige frame niet vastleggen.`,
         'search.selectFaceVideo': `Selecteer een gezicht binnen het videoplayergebied.`,
-        'search.menuItemTitle': `Sleep een kader rond een gezicht, of druk op Enter om het hele frame te scannen, om in StashDB naar overeenkomsten te zoeken`,
-        'search.currentFrame': `Visage: Huidig frame`,
+        'search.menuItemTitle': `Ontdek wie er in dit frame staat. Sleep een kader rond een gezicht, of klik voor het hele frame.`,
+        'search.currentFrame': `Visage: frame herkennen`,
+        'search.identifyFromImage': `Visage: herkennen`,
+        'search.identifyMenuTitle': `Vergelijk de afbeelding van deze performer met je stash-boxen en koppel de stash-ID`,
+        'search.noPerformerImage': `Geen performer-afbeelding gevonden op deze pagina.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `Geen sprite sheet of voorbeeldvideo gevonden voor deze scène. Genereer ze in de scène-instellingen en probeer het opnieuw.`,
         'scene.noFaces': `Geen gezichten of performers gevonden in het sprite sheet of de voorbeeldvideo van deze scène.`,
-        'scene.healthBanner': `De gezichtsherkennings-API is niet bereikbaar. Start de backend en probeer het opnieuw.`,
         'scene.failed': `Scènescan mislukt: {error}`,
-        'scene.menuItemTitle': `Identificeer elke performer in de scène (vereist een gegenereerd sprite sheet of voorbeeldvideo)`,
-        'scene.wholeScene': `Visage: Hele scène`,
+        'scene.menuItemTitle': `Vind iedereen in deze scène. Vereist een gegenereerde sprite sheet of preview-video.`,
+        'scene.wholeScene': `Visage: scène herkennen`,
+        'scene.deepScan': `Visage: diepe scan`,
+        'scene.deepScanTitle': `Scant videobeelden op volle grootte op je Visage Server. Trager dan de scènescan, vindt meer performers.`,
+        'scene.deepSprite': `Gezichten zoeken in het sprite sheet`,
+        'scene.deepFrames': `Videobeelden scannen`,
+        'scene.deepNoFaces': `Geen performers gevonden in de videobeelden van deze scène.`,
+        'scene.deepNoFile': `Deze scène heeft geen videobestand om te scannen.`,
+        'scene.deepNoResult': `De diepe scan eindigde zonder resultaat. Probeer het opnieuw.`,
+        'scene.deepUpsellTitle': `Diepe scan met Visage Server`,
+        'scene.deepUpsellBody': `De diepe scan leest videobeelden op volle grootte uit je eigen Stash. Hij draait alleen op Visage Server, je eigen privéserver, niet in de gedeelde Cloud. Je video's blijven op je eigen machine. Inbegrepen bij Patreon-steun.`,
+        'scene.deepRefusedOrigin': `Visage Server accepteert geen diepe scan vanaf {origin}. Voeg "{origin}" toe aan allowed_origins in visage.toml en herstart daarna Visage Server.`,
+        'scene.deepBusy': `Visage Server voert al een diepe scan uit. Probeer het opnieuw als die klaar is.`,
+        'scene.deepUnavailable': `De diepe scan staat uit op deze Visage Server. Stel url in in visage.toml, installeer ffmpeg en herstart daarna Visage Server.`,
+        'batch.deepMenuItem': `Diepe scan met Visage`,
+        'batch.deepTitle': `Diepe scan van scènes: {count}`,
+        'batch.upsellCta': `Haal Visage Server op Patreon`,
+        'batch.upsellHaveServer': `Ik heb een server`,
+        'batch.upsellClose': `Niet nu`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Backend wijzigen`,
         'banner.dismiss': `Negeren`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Negeren`,
+        'error.retry': `Opnieuw proberen`,
+        'error.undo': `Ongedaan maken`,
+        'error.undone': `Wijziging ongedaan gemaakt.`,
+        'error.undoFailed': `Ongedaan maken mislukt: {error}`,
+        'backend.busy': `De gezichtsherkenningsdienst is bezet of start op. Probeer het zo opnieuw.`,
+        'backend.serverError': `De gezichtsherkenningsdienst had een probleem met dit verzoek. Probeer het opnieuw.`,
+        'backend.unreachableCloud': `De gezichtsherkenningsdienst in de cloud is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.`,
+        'backend.notBackend': `De server op {url} is geen Visage-backend. Controleer het adres in de Visage-instellingen.`,
+        'backend.unreachableLocal': `Je gezichtsherkenningsserver op {url} is niet bereikbaar. Start hem en probeer het opnieuw.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Stel je Visage-backend in`,
         'firstRun.subtitle': `Visage stuurt gezichtsafbeeldingen naar een backend voor herkenning. Kies waar je het wilt draaien.`,
@@ -11381,6 +13240,53 @@
         'frame.close': `Frameselector sluiten`,
         'frame.seekFail': `Kan niet zoeken in de videospeler.`,
         'frame.selectAt': `Gezichtsframe selecteren op {time}s`,
+        'card.existing.scenes': `In scène`,
+        'card.existing.images': `Op afbeelding`,
+        'card.existing.performers': `Gekoppeld`,
+        'faceMatch.title.scenes': `Wie staat er in dit frame?`,
+        'faceMatch.title.images': `Wie staat er op deze afbeelding?`,
+        'faceMatch.title.performers': `Deze performer koppelen`,
+        'faceMatch.showMore': `Toon {count} meer`,
+        'faceMatch.showFewer': `Toon minder`,
+        'faceMatch.allExisting.scenes': `Iedereen die gevonden is staat al in deze scène`,
+        'faceMatch.allExisting.images': `Iedereen die gevonden is staat al op deze afbeelding`,
+        'faceMatch.allExisting.performers': `Deze performer is al gekoppeld`,
+        'faceMatch.confirm.scenes': `Toevoegen aan scène ({count})`,
+        'faceMatch.confirm.images': `Toevoegen aan afbeelding ({count})`,
+        'faceMatch.confirm.performers': `Koppelen ({count})`,
+        'faceMatch.adding.scenes': `Toevoegen…`,
+        'faceMatch.adding.performers': `Koppelen…`,
+        'faceMatch.toast.added.scenes': `{name} toegevoegd aan deze scène.`,
+        'faceMatch.toast.added.images': `{name} toegevoegd aan deze afbeelding.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performers toegevoegd aan deze scène.`,
+        'faceMatch.toast.addedMany.images': `{count} performers toegevoegd aan deze afbeelding.`,
+        'sprite.showMore': `Toon {count} minder waarschijnlijke matches`,
+        'sprite.showFewer': `Verberg minder waarschijnlijke matches`,
+        'search.overlayHintImage': `Sleep rond een gezicht. Klik of druk op Enter voor de hele afbeelding. Esc om te annuleren.`,
+        'search.noFacesPerformer': `Geen gezicht gevonden in de afbeelding van deze performer.`,
+        'search.selectAgain': `Opnieuw selecteren`,
+        'search.identifyImage': `Visage: afbeelding herkennen`,
+        'search.imageMenuTitle': `Ontdek wie er op deze afbeelding staat. Sleep een kader rond een gezicht, of klik voor de hele afbeelding.`,
+        'faceMatch.adding.images': `Toevoegen…`,
+        'sprite.confirm': `Toevoegen aan scène ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Niets op {url}/health. Verwijder elk pad na de poort, bijvoorbeeld http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Toch opslaan`,
+        'backendSettings.sync.off': `Stash-synchronisatie staat uit. Voeg url toe aan visage.toml in de datamap van de server en herstart daarna Visage Server.`,
+        'backendSettings.sync.lastError': `Laatste synchronisatie mislukt: {error}`,
+        'scene.deepReady': `Diepe scan: klaar.`,
+        'scene.deepOffNoStash': `Diepe scan: uit. Geen Stash-url in visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Diepe scan: uit. ffmpeg niet gevonden. Installeer ffmpeg of start Visage Server met --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Diepe scan: uit. De gevonden ffmpeg is een statische build, die faalt met Stash via https. Installeer de ffmpeg van je systeem.`,
+        'scene.deepUpdateServer': `Diepe scan: werk Visage Server bij naar de nieuwste versie.`,
+        'scene.deepNeedsNewerServer': `De diepe scan heeft een nieuwere Visage Server nodig. Werk Visage Server bij en laad deze pagina daarna opnieuw.`,
+        'scene.deepOriginWillRefuse': `De diepe scan zal deze pagina ({origin}) weigeren. Voeg hem toe aan allowed_origins in visage.toml en herstart daarna Visage Server.`,
+        'scene.deepOtherStash': `Visage Server leest uit {stash_url}, niet uit deze Stash ({origin}). Laat url in visage.toml naar deze Stash wijzen en herstart daarna Visage Server.`,
+        'scene.serverScanFailed': `Visage Server kon deze scène niet scannen: {error}`,
+        'backend.cspBlocked': `Stash blokkeert verzoeken naar {origin}. Voeg "{origin}" toe onder ui.csp.connect-src in plugins/visage/visage.yml en laad Stash daarna opnieuw. Doe dit opnieuw na elke Visage-update.`,
+        'backend.mixedContent': `Stash is geopend via https, dus de browser blokkeert het http-adres {url}. Bied Visage Server aan via https (bijvoorbeeld via je reverse proxy) of open Stash via http.`,
+        'backend.loopbackRemote': `localhost betekent dit apparaat, niet je server. Gebruik in de Visage-instellingen het netwerkadres van de server, bijvoorbeeld http://192.168.1.50:7860.`,
+        'batch.failedReason': `Niet te scannen ({count}): {reason}`,
     };
 
     const he = {
@@ -11395,17 +13301,13 @@
         'backendSettings.hintPrefix': `רוצה שהתמונות יישארו בתוך הרשת שלך?`,
         'backendSettings.hintLink': `הרץ שרת פרטי דרך Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `מדיניות האבטחה של הדפדפן (CSP) מאפשרת רק`,
-        'backendSettings.csp2': `כברירת מחדל. כדי לגשת לצד-שרת מקומי בכתובת אחרת (למשל IP הרשת המקומית שלך), הוסף אותו אל`,
-        'backendSettings.csp3': `ב`,
-        'backendSettings.csp4': `בתוך תיקיית התוספים של Stash, אחרת הבקשות ייחסמו. הערה: עדכון של Visage מתקין מחדש את`,
-        'backendSettings.csp5': `, ולכן יש ליישם זאת שוב אחרי כל עדכון.`,
         'backendSettings.testing': `בודק חיבור…`,
         'backendSettings.testConnection': `בדיקת חיבור`,
         'backendSettings.testingShort': `בודק…`,
         'backendSettings.cancel': `ביטול`,
         'backendSettings.save': `שמירה`,
         'backendSettings.feedback.reachable': `החיבור הצליח. צד-השרת מוכן.`,
+        'backendSettings.feedback.restart': `החיבור הצליח. הורדו נתונים חדשים. הפעל מחדש את Visage Server כדי להשתמש בהם.`,
         'backendSettings.feedback.degraded': `צד-השרת נגיש אך מוגבל (המודלים או המדד אינם נטענים).`,
         'backendSettings.feedback.unreachable': `צד-השרת אינו נגיש. בדוק את ה-URL וודא שצד-השרת פועל.`,
         // ---- Stash Sync ----
@@ -11419,10 +13321,7 @@
         'backendSettings.sync.alreadyRunning': `הסנכרון כבר מתבצע`,
         'backendSettings.sync.error': `הסנכרון נכשל`,
         'backendSettings.sync.connectionLost': `החיבור אבד`,
-        'faceMatch.title': `הפריים הנוכחי`,
         'faceMatch.close': `סגירה`,
-        'faceMatch.facesSelected': `נמצאו {faces} פנים · נבחרו {selected}`,
-        'faceMatch.inScene': `· {count} בסצנה`,
         'faceMatch.stashboxMissing': `לא הוגדר stash-box.`,
         'faceMatch.stashboxMissingBody': ` הוסף ספק stash-box בהגדרות ← ספקי מטא-נתונים כדי להפעיל ייבוא מבצעים.`,
         'faceMatch.stashboxWrongName': `לא נמצא ספק "StashDB".`,
@@ -11430,55 +13329,33 @@
         'faceMatch.learnMore': `מידע נוסף.`,
         'faceMatch.scanning': `סורק • זיהוי פנים…`,
         'faceMatch.faceAlt': `פנים {index}`,
-        'faceMatch.minConf': `מינ. ביטחון`,
-        'faceMatch.minConfTitle': `ביטחון מינימלי: {percent}%`,
         'faceMatch.detected': `זוהה`,
         'faceMatch.detectedFaceAlt': `פנים שזוהו`,
         'faceMatch.vs': `מול`,
         'faceMatch.supportPatreon': `תמיכה ב-Patreon`,
         'faceMatch.ofSelected': `נבחרו {selected} מתוך {total}`,
-        'faceMatch.allInScene': `נמצאו {total} פנים · כולם בסצנה`,
-        'faceMatch.clickToSelect': `נמצאו {total} פנים · לחץ לבחירה`,
+        'faceMatch.clickToSelect': `לחץ על התאמה כדי לבחור אותה`,
         'faceMatch.kbSwitch': `מעבר בין פנים`,
         'faceMatch.kbSelect': `בחירת מבצעים`,
         'faceMatch.kbToggle': `החלפת בחירה`,
         'faceMatch.kbAddInstant': `Shift+לחיצה להוספה מיידית`,
-        'faceMatch.selectBest': `בחירת ההתאמות הטובות ביותר`,
-        'faceMatch.adding': `מוסיף...`,
-        'faceMatch.done': `בוצע ({count})`,
-        'faceMatch.toast.added': `המבצע נוסף אל {target}.`,
         'faceMatch.toast.addError': `הוספת המבצע נכשלה: {error}`,
         'faceMatch.toast.noStashbox': `לא הוגדר stash-box. הוסף ספק stash-box בהגדרות ← ספקי מטא-נתונים כדי להפעיל ייבוא מבצעים. ראה {url}`,
         'faceMatch.toast.noProvider': `לא נמצא ספק בשם "StashDB". שנה את שם הספק שלך ל-"StashDB" בהגדרות ← ספקי מטא-נתונים כדי להפעיל ייבוא מבצעים.`,
         'faceMatch.toast.configureProvider': `הגדר ספק stash-box בהגדרות ← ספקי מטא-נתונים כדי להפעיל ייבוא מבצעים.`,
-        'faceMatch.toast.addedMultiple': `נוספו {count} מבצעים{s} אל {target}.`,
-        'sprite.title': `מבצעי הסצנה`,
+        'faceMatch.toast.linked': `{count} stash ID{s} קושרו למבצע הזה.`,
+        'sprite.title': `מי בסצנה הזו?`,
         'sprite.close': `סגירה`,
-        'sprite.foundConfirmed': `נמצאו {found} · אושרו {confirmed}`,
-        'sprite.confidence': `ביטחון`,
-        'sprite.name': `שם`,
-        'sprite.hits': `פגיעות`,
-        'sprite.minConf': `מינ. ביטחון`,
-        'sprite.minConfTitle': `ביטחון מינימלי: {percent}%`,
         'sprite.scanning': `Visage סורק…`,
         'sprite.cancel': `ביטול`,
         'sprite.empty': `לא זוהו מבצעים בספייריט זה.`,
         'sprite.detectedFaceAlt': `פנים שזוהו`,
-        'sprite.spriteLabel': `ספייריט`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `מול`,
-        'sprite.inScene': `בסצנה`,
         'sprite.hitsCount': `{count} פגיעות{s}`,
         'sprite.totalTime': `{time} בסך הכול`,
-        'sprite.alreadyInScene': `כבר בסצנה`,
-        'sprite.clickToConfirm': `לחץ לאישור`,
-        'sprite.confirmed': `אושר`,
         'sprite.supportPatreon': `תמיכה ב-Patreon`,
         'sprite.confirmedCount': `אושרו {confirmed} מתוך {total}`,
-        'sprite.shownHint': `מוצגים {shown} (מתוך {total} בסך הכול) · לחץ לאישור · ←→ ניווט · Enter לאישור`,
         'sprite.confirmHint': `לחץ לאישור · ←→ ניווט · Enter לאישור`,
         'sprite.adding': `מוסיף...`,
-        'sprite.done': `בוצע ({count})`,
         'gender.male': `זכר`,
         'gender.female': `נקבה`,
         'gender.transMale': `גבר טרנסג׳נדר`,
@@ -11491,10 +13368,9 @@
         'card.select': `בחירת {name}`,
         'card.deselect': `ביטול בחירת {name}`,
         'card.openOn': `פתיחה ב-{source}`,
-        'search.overlayHint': `גרור כדי לבחור פנים — Enter לסריקת הפריים כולו — Esc לביטול`,
+        'search.overlayHint': `גרור סביב פנים. לחץ או הקש Enter לפריים כולו. Esc לביטול.`,
         'search.noFaces': `לא נמצאו פנים בבחירה זו. נסה חיתוך הדוק יותר, או לחץ Enter כדי לסרוק את כל הפריים.`,
         'search.captureMediaFail': `לא ניתן היה ללכוד מדיה. ודא שהסצנה/התמונה נטענה במלואה.`,
-        'search.healthBanner': `ממשק זיהוי הפנים אינו נגיש. הפעל את צד-השרת ונסה שוב.`,
         'search.failed': `חיפוש הפנים נכשל: {error}`,
         'search.fetchImageFail': `לא ניתן היה לאחזר תמונה מ-Stash.`,
         'search.captureFail': `לכידת התמונה נכשלה: {error}`,
@@ -11502,17 +13378,45 @@
         'search.captureFrameFail': `לא ניתן היה ללכוד את הפריים הנוכחי.`,
         'search.captureFrameFail2': `לכידת הפריים הנוכחי נכשלה.`,
         'search.selectFaceVideo': `בחר פנים בתוך אזור נגן הווידאו.`,
-        'search.menuItemTitle': `גרור תיבה סביב פנים, או לחץ Enter לסריקת הפריים כולו, כדי לחפש התאמות ב-StashDB`,
-        'search.currentFrame': `Visage: פריים נוכחי`,
+        'search.menuItemTitle': `גלה מי בפריים הזה. גרור מסגרת סביב פנים, או לחץ לפריים כולו.`,
+        'search.currentFrame': `Visage: זיהוי פריים`,
+        'search.identifyFromImage': `Visage: זיהוי`,
+        'search.identifyMenuTitle': `השווה את תמונת המבצע הזה ל-stash-box שלך וקשר את ה-stash ID`,
+        'search.noPerformerImage': `לא נמצאה תמונת מבצע בדף הזה.`,
         'scene.noSprite': `אין גיליון ספייריט או וידאו תצוגה מקדימה לסצנה זו. צור אותם בהגדרות הסצנה, ואז נסה שוב.`,
         'scene.noFaces': `לא נמצאו פנים או מבצעים בגיליון הספייריט או בווידאו התצוגה המקדימה של סצנה זו.`,
-        'scene.healthBanner': `ממשק זיהוי הפנים אינו נגיש. הפעל את צד-השרת ונסה שוב.`,
         'scene.failed': `סריקת הסצנה נכשלה: {error}`,
-        'scene.menuItemTitle': `זהה כל מבצע בסצנה (דורש גיליון ספייריט או וידאו תצוגה מקדימה שנוצר)`,
-        'scene.wholeScene': `Visage: כל הסצנה`,
+        'scene.menuItemTitle': `מצא את כולם בסצנה הזו. נדרש sprite sheet או סרטון תצוגה מקדימה שנוצר.`,
+        'scene.wholeScene': `Visage: זיהוי סצנה`,
+        'scene.deepScan': `Visage: סריקה מעמיקה`,
+        'scene.deepScanTitle': `סורק פריימים של הווידאו בגודל מלא ב-Visage Server שלך. איטי יותר מסריקת הסצנה, מוצא יותר מבצעים.`,
+        'scene.deepSprite': `מחפש פנים בגיליון הספרייט`,
+        'scene.deepFrames': `סורק פריימים של הווידאו`,
+        'scene.deepNoFaces': `לא נמצאו מבצעים בפריימים של הווידאו בסצנה זו.`,
+        'scene.deepNoFile': `לסצנה זו אין קובץ וידאו לסריקה.`,
+        'scene.deepNoResult': `הסריקה המעמיקה הסתיימה ללא תוצאה. נסה שוב.`,
+        'scene.deepUpsellTitle': `סריקה מעמיקה עם Visage Server`,
+        'scene.deepUpsellBody': `סריקה מעמיקה קוראת פריימים של וידאו בגודל מלא מה-Stash שלך. היא פועלת רק ב-Visage Server, השרת הפרטי שלך, ולא ב-Cloud המשותף. הסרטונים שלך נשארים במחשב שלך. כלול בתמיכה ב-Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server לא מקבל סריקה מעמיקה מ-{origin}. הוסף את "{origin}" ל-allowed_origins בקובץ visage.toml, ואז הפעל מחדש את Visage Server.`,
+        'scene.deepBusy': `Visage Server כבר מבצע סריקה מעמיקה. נסה שוב כשהיא תסתיים.`,
+        'scene.deepUnavailable': `הסריקה המעמיקה כבויה ב-Visage Server הזה. הגדר url בקובץ visage.toml, התקן ffmpeg, ואז הפעל מחדש את Visage Server.`,
+        'batch.deepMenuItem': `סריקה מעמיקה עם Visage`,
+        'batch.deepTitle': `סריקה מעמיקה של סצנות: {count}`,
+        'batch.upsellCta': `קבל את Visage Server ב-Patreon`,
+        'batch.upsellHaveServer': `יש לי שרת`,
+        'batch.upsellClose': `לא עכשיו`,
         'banner.changeBackend': `החלפת צד-שרת`,
         'banner.dismiss': `סגירה`,
         'error.dismiss': `סגירה`,
+        'error.retry': `נסה שוב`,
+        'error.undo': `בטל`,
+        'error.undone': `השינוי בוטל.`,
+        'error.undoFailed': `לא ניתן לבטל: {error}`,
+        'backend.busy': `שירות זיהוי הפנים עמוס או בהפעלה. נסה שוב בעוד רגע.`,
+        'backend.serverError': `שירות זיהוי הפנים נתקל בבעיה בבקשה זו. נסה שוב.`,
+        'backend.unreachableCloud': `לא ניתן להגיע לשירות זיהוי הפנים בענן. בדוק את החיבור ונסה שוב.`,
+        'backend.notBackend': `השרת בכתובת {url} אינו צד-שרת של Visage. בדוק את הכתובת בהגדרות Visage.`,
+        'backend.unreachableLocal': `לא ניתן להגיע לשרת זיהוי הפנים שלך בכתובת {url}. הפעל אותו ונסה שוב.`,
         'firstRun.title': `הגדרת צד-השרת של Visage`,
         'firstRun.subtitle': `Visage שולח תמונות פנים לצד-השרת לצורך זיהוי. בחר היכן להריץ אותו.`,
         'firstRun.cloud': `שימוש בענן של Hugging Face`,
@@ -11528,6 +13432,53 @@
         'frame.close': `סגירת בורר הפריים`,
         'frame.seekFail': `ניווט בנגן הווידאו נכשל.`,
         'frame.selectAt': `בחירת פריים פנים ב-{time} שניות`,
+        'card.existing.scenes': `בסצנה`,
+        'card.existing.images': `בתמונה`,
+        'card.existing.performers': `מקושר`,
+        'faceMatch.title.scenes': `מי בפריים הזה?`,
+        'faceMatch.title.images': `מי בתמונה הזו?`,
+        'faceMatch.title.performers': `התאמת המבצע הזה`,
+        'faceMatch.showMore': `הצג עוד {count}`,
+        'faceMatch.showFewer': `הצג פחות`,
+        'faceMatch.allExisting.scenes': `כל מי שנמצא כבר בסצנה הזו`,
+        'faceMatch.allExisting.images': `כל מי שנמצא כבר בתמונה הזו`,
+        'faceMatch.allExisting.performers': `המבצע הזה כבר מקושר`,
+        'faceMatch.confirm.scenes': `הוסף לסצנה ({count})`,
+        'faceMatch.confirm.images': `הוסף לתמונה ({count})`,
+        'faceMatch.confirm.performers': `קשר ({count})`,
+        'faceMatch.adding.scenes': `מוסיף…`,
+        'faceMatch.adding.performers': `מקשר…`,
+        'faceMatch.toast.added.scenes': `{name} נוסף/ה לסצנה הזו.`,
+        'faceMatch.toast.added.images': `{name} נוסף/ה לתמונה הזו.`,
+        'faceMatch.toast.addedMany.scenes': `{count} מבצעים נוספו לסצנה הזו.`,
+        'faceMatch.toast.addedMany.images': `{count} מבצעים נוספו לתמונה הזו.`,
+        'sprite.showMore': `הצג {count} התאמות פחות סבירות`,
+        'sprite.showFewer': `הסתר התאמות פחות סבירות`,
+        'search.overlayHintImage': `גרור סביב פנים. לחץ או הקש Enter לתמונה כולה. Esc לביטול.`,
+        'search.noFacesPerformer': `לא נמצאו פנים בתמונה של המבצע הזה.`,
+        'search.selectAgain': `בחר שוב`,
+        'search.identifyImage': `Visage: זיהוי תמונה`,
+        'search.imageMenuTitle': `גלה מי בתמונה הזו. גרור מסגרת סביב פנים, או לחץ לתמונה כולה.`,
+        'faceMatch.adding.images': `מוסיף…`,
+        'sprite.confirm': `הוסף לסצנה ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `אין כלום ב-{url}/health. הסר כל נתיב אחרי הפורט, למשל http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `שמור בכל זאת`,
+        'backendSettings.sync.off': `סנכרון Stash כבוי. הוסף url לקובץ visage.toml בתיקיית הנתונים של השרת, ואז הפעל מחדש את Visage Server.`,
+        'backendSettings.sync.lastError': `הסנכרון האחרון נכשל: {error}`,
+        'scene.deepReady': `סריקה מעמיקה: מוכנה.`,
+        'scene.deepOffNoStash': `סריקה מעמיקה: כבויה. אין url של Stash בקובץ visage.toml.`,
+        'scene.deepOffNoFfmpeg': `סריקה מעמיקה: כבויה. ffmpeg לא נמצא. התקן ffmpeg או הפעל את Visage Server עם --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `סריקה מעמיקה: כבויה. ה-ffmpeg שנמצא הוא בנייה סטטית, שנכשלת עם Stash ב-https. התקן את ה-ffmpeg של המערכת שלך.`,
+        'scene.deepUpdateServer': `סריקה מעמיקה: עדכן את Visage Server לגרסה החדשה ביותר.`,
+        'scene.deepNeedsNewerServer': `סריקה מעמיקה דורשת Visage Server חדש יותר. עדכן את Visage Server, ואז טען מחדש את הדף.`,
+        'scene.deepOriginWillRefuse': `הסריקה המעמיקה תדחה את הדף הזה ({origin}). הוסף אותו ל-allowed_origins בקובץ visage.toml, ואז הפעל מחדש את Visage Server.`,
+        'scene.deepOtherStash': `Visage Server קורא מ-{stash_url}, לא מה-Stash הזה ({origin}). כוון את url בקובץ visage.toml ל-Stash הזה, ואז הפעל מחדש את Visage Server.`,
+        'scene.serverScanFailed': `Visage Server לא הצליח לסרוק את הסצנה הזו: {error}`,
+        'backend.cspBlocked': `Stash חוסם בקשות אל {origin}. הוסף "{origin}" תחת ui.csp.connect-src בקובץ plugins/visage/visage.yml, ואז טען מחדש את Stash. חזור על כך אחרי כל עדכון של Visage.`,
+        'backend.mixedContent': `Stash פתוח ב-https, ולכן הדפדפן חוסם את כתובת ה-http {url}. הגש את Visage Server ב-https (למשל דרך ה-reverse proxy שלך), או פתח את Stash ב-http.`,
+        'backend.loopbackRemote': `localhost פירושו המכשיר הזה, לא השרת שלך. בהגדרות Visage, השתמש בכתובת הרשת של השרת, למשל http://192.168.1.50:7860.`,
+        'batch.failedReason': `לא נסרקו ({count}): {reason}`,
     };
 
     const lt = {
@@ -11542,17 +13493,13 @@
         'backendSettings.hintPrefix': `Ar norite, kad jūsų vaizdai liktų jūsų tinkle?`,
         'backendSettings.hintLink': `Paleiskite privatų serverį per Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Naršyklės saugumo politika (CSP) pagal numatytuosius nustatymus leidžia tik`,
-        'backendSettings.csp2': `. Norėdami pasiekti vietinę pamatinę sistemą kitu adresu (pvz., savo LAN IP), pridėkite jį prie`,
-        'backendSettings.csp3': `sąrašo`,
-        'backendSettings.csp4': `faile „Stash“ papildinių aplanke, kitaip užklausos bus užblokuotos. Pastaba: atnaujinus „Visage“ sistema įdiegiama iš naujo`,
-        'backendSettings.csp5': `, todėl tai reikia pakartoti po kiekvieno atnaujinimo.`,
         'backendSettings.testing': `Tikrinamas ryšys…`,
         'backendSettings.testConnection': `Patikrinti ryšį`,
         'backendSettings.testingShort': `Tikrinama…`,
         'backendSettings.cancel': `Atšaukti`,
         'backendSettings.save': `Išsaugoti`,
         'backendSettings.feedback.reachable': `Ryšys sėkmingas. Pamatinė sistema paruošta.`,
+        'backendSettings.feedback.restart': `Prisijungta sėkmingai. Atsisiųsti nauji duomenys. Kad juos naudotumėte, iš naujo paleiskite Visage Server.`,
         'backendSettings.feedback.degraded': `Pamatinė sistema pasiekiama, bet sumažintu režimu (modeliai arba indeksas neįkelti).`,
         'backendSettings.feedback.unreachable': `Pamatinė sistema nepasiekiama. Patikrinkite URL ir įsitikinkite, kad sistema veikia.`,
         // ---- Stash Sync ----
@@ -11566,10 +13513,7 @@
         'backendSettings.sync.alreadyRunning': `Sinchronizacija jau vykdoma`,
         'backendSettings.sync.error': `Sinchronizacija nepavyko`,
         'backendSettings.sync.connectionLost': `Prarastas ryšys`,
-        'faceMatch.title': `DABARTINIS KADRAS`,
         'faceMatch.close': `Uždaryti`,
-        'faceMatch.facesSelected': `Rasta veidų: {faces} · pasirinkta: {selected}`,
-        'faceMatch.inScene': `· {count} scenoje`,
         'faceMatch.stashboxMissing': `Stash-box nesukonfigūruotas.`,
         'faceMatch.stashboxMissingBody': ` Pridėkite stash-box teikėją programoje Settings → Metadata Providers, kad įgalintumėte atlikėjų importavimą.`,
         'faceMatch.stashboxWrongName': `Teikėjas „StashDB“ nerastas.`,
@@ -11577,55 +13521,33 @@
         'faceMatch.learnMore': `Sužinoti daugiau.`,
         'faceMatch.scanning': `Skenuojama • veidų atpažinimas…`,
         'faceMatch.faceAlt': `Veidas {index}`,
-        'faceMatch.minConf': `Min. patik.`,
-        'faceMatch.minConfTitle': `Minimalus patikimumas: {percent}%`,
         'faceMatch.detected': `Aptikta`,
         'faceMatch.detectedFaceAlt': `Aptiktas veidas`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Paremkite per Patreon`,
         'faceMatch.ofSelected': `Pasirinkta {selected} iš {total}`,
-        'faceMatch.allInScene': `Rasta veidų: {total} · visi scenoje`,
-        'faceMatch.clickToSelect': `Rasta veidų: {total} · spustelėkite, kad pasirinktumėte`,
+        'faceMatch.clickToSelect': `Spustelėkite atitikmenį, kad jį pasirinktumėte`,
         'faceMatch.kbSwitch': `Veidų perjungimas`,
         'faceMatch.kbSelect': `Atlikėjų pasirinkimas`,
         'faceMatch.kbToggle': `Perjungti pasirinkimą`,
         'faceMatch.kbAddInstant': `Shift+spustelėjimas, kad pridėtumėte iš karto`,
-        'faceMatch.selectBest': `Pasirinkti geriausius atitikmenis`,
-        'faceMatch.adding': `Pridedama...`,
-        'faceMatch.done': `Atlikta ({count})`,
-        'faceMatch.toast.added': `Atlikėjas pridėtas į {target}.`,
         'faceMatch.toast.addError': `Nepavyko pridėti atlikėjo: {error}`,
         'faceMatch.toast.noStashbox': `Stash-box nesukonfigūruotas. Pridėkite stash-box teikėją programoje Settings → Metadata Providers, kad įgalintumėte atlikėjų importavimą. Žr. {url}`,
         'faceMatch.toast.noProvider': `Teikėjas „StashDB“ nerastas. Pervadinkite teikėją į „StashDB“ programoje Settings → Metadata Providers, kad įgalintumėte atlikėjų importavimą.`,
         'faceMatch.toast.configureProvider': `Sukonfigūruokite stash-box teikėją programoje Settings → Metadata Providers, kad įgalintumėte atlikėjų importavimą.`,
-        'faceMatch.toast.addedMultiple': `Pridėta atlikėjų: {count} į {target}.`,
-        'sprite.title': `SCENOS ATLIKĖJAI`,
+        'faceMatch.toast.linked': `Susieti {count} stash ID{s} su šiuo atlikėju.`,
+        'sprite.title': `Kas yra šioje scenoje?`,
         'sprite.close': `Uždaryti`,
-        'sprite.foundConfirmed': `Rasta: {found} · patvirtinta: {confirmed}`,
-        'sprite.confidence': `patikimumas`,
-        'sprite.name': `vardas`,
-        'sprite.hits': `pataikymai`,
-        'sprite.minConf': `Min. patik.`,
-        'sprite.minConfTitle': `Minimalus patikimumas: {percent}%`,
         'sprite.scanning': `Visage skenavimas…`,
         'sprite.cancel': `Atšaukti`,
         'sprite.empty': `Šiame sprite neidentifikuota atlikėjų.`,
         'sprite.detectedFaceAlt': `Aptiktas veidas`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Scenoje`,
         'sprite.hitsCount': `Pataikymų: {count}`,
         'sprite.totalTime': `Iš viso {time}`,
-        'sprite.alreadyInScene': `Jau scenoje`,
-        'sprite.clickToConfirm': `Spustelėkite, kad patvirtintumėte`,
-        'sprite.confirmed': `Patvirtinta`,
         'sprite.supportPatreon': `Paremkite per Patreon`,
         'sprite.confirmedCount': `Patvirtinta {confirmed} iš {total}`,
-        'sprite.shownHint': `Rodyta: {shown} (iš viso {total}) · spustelėkite, kad patvirtintumėte · ←→ navigacija · Enter patvirtinimas`,
         'sprite.confirmHint': `Spustelėkite, kad patvirtintumėte · ←→ navigacija · Enter patvirtinimas`,
         'sprite.adding': `Pridedama...`,
-        'sprite.done': `Atlikta ({count})`,
         'gender.male': `Vyras`,
         'gender.female': `Moteris`,
         'gender.transMale': `Translytis vyras`,
@@ -11638,10 +13560,9 @@
         'card.select': `Pasirinkti {name}`,
         'card.deselect': `Panaikinti {name} pasirinkimą`,
         'card.openOn': `Atidaryti svetainėje {source}`,
-        'search.overlayHint': `Vilkite, kad pasirinktumėte veidą — Enter, kad nuskaitytumėte visą kadrą — Esc, kad atšauktumėte`,
+        'search.overlayHint': `Apveskite veidą. Spustelėkite arba paspauskite Enter visam kadrui. Esc atšaukia.`,
         'search.noFaces': `Pasirinktoje srityje veidų nerasta. Bandykite tankesnį kadrą arba paspauskite Enter, kad nuskaitytumėte visą kadrą.`,
         'search.captureMediaFail': `Nepavyko užfiksuoti medijos. Įsitikinkite, kad scena/vaizdas visiškai įkeltas.`,
-        'search.healthBanner': `Veidų atpažinimo API nepasiekiama. Paleiskite pamatinę sistemą ir bandykite dar kartą.`,
         'search.failed': `Veido paieška nepavyko: {error}`,
         'search.fetchImageFail': `Nepavyko gauti vaizdo iš Stash.`,
         'search.captureFail': `Nepavyko užfiksuoti vaizdo: {error}`,
@@ -11649,17 +13570,45 @@
         'search.captureFrameFail': `Nepavyko užfiksuoti dabartinio kadro.`,
         'search.captureFrameFail2': `Klaida fiksuojant dabartinį kadrą.`,
         'search.selectFaceVideo': `Pasirinkite veidą vaizdo grotuvo srityje.`,
-        'search.menuItemTitle': `Vilkite langelį aplink veidą arba paspauskite Enter, kad nuskaitytumėte visą kadrą, ir ieškokite atitikmenų StashDB`,
-        'search.currentFrame': `Visage: dabartinis kadras`,
+        'search.menuItemTitle': `Sužinokite, kas yra šiame kadre. Apveskite veidą rėmeliu arba spustelėkite visam kadrui.`,
+        'search.currentFrame': `Visage: atpažinti kadrą`,
+        'search.identifyFromImage': `Visage: atpažinti`,
+        'search.identifyMenuTitle': `Palyginti šio atlikėjo paveikslėlį su jūsų stash-box ir susieti stash ID`,
+        'search.noPerformerImage': `Šiame puslapyje atlikėjo paveikslėlio nerasta.`,
         'scene.noSprite': `Šiai scenai nerastas nei sprite lapas, nei peržiūros vaizdo įrašas. Sugeneruokite juos scenos nustatymuose ir bandykite dar kartą.`,
         'scene.noFaces': `Šios scenos sprite lape arba peržiūros vaizdo įraše nerasta veidų ar atlikėjų.`,
-        'scene.healthBanner': `Veidų atpažinimo API nepasiekiama. Paleiskite pamatinę sistemą ir bandykite dar kartą.`,
         'scene.failed': `Scenos nuskaitymas nepavyko: {error}`,
-        'scene.menuItemTitle': `Identifikuokite kiekvieną atlikėją scenoje (reikia sugeneruoto sprite lapo arba peržiūros vaizdo įrašo)`,
-        'scene.wholeScene': `Visage: visa scena`,
+        'scene.menuItemTitle': `Raskite visus šioje scenoje. Reikia sugeneruoto sprite sheet arba peržiūros vaizdo įrašo.`,
+        'scene.wholeScene': `Visage: atpažinti sceną`,
+        'scene.deepScan': `Visage: gilusis nuskaitymas`,
+        'scene.deepScanTitle': `Nuskaito viso dydžio vaizdo kadrus jūsų Visage Server. Lėtesnis nei scenos nuskaitymas, randa daugiau atlikėjų.`,
+        'scene.deepSprite': `Ieškoma veidų sprite lape`,
+        'scene.deepFrames': `Nuskaitomi vaizdo kadrai`,
+        'scene.deepNoFaces': `Šios scenos vaizdo kadruose atlikėjų nerasta.`,
+        'scene.deepNoFile': `Ši scena neturi vaizdo failo nuskaitymui.`,
+        'scene.deepNoResult': `Gilusis nuskaitymas baigėsi be rezultato. Bandykite dar kartą.`,
+        'scene.deepUpsellTitle': `Gilusis nuskaitymas su Visage Server`,
+        'scene.deepUpsellBody': `Gilusis nuskaitymas skaito viso dydžio vaizdo kadrus iš jūsų paties Stash. Jis veikia tik Visage Server, jūsų privačiame serveryje, o ne bendroje Cloud paslaugoje. Jūsų vaizdo įrašai lieka jūsų kompiuteryje. Pridedamas su Patreon parama.`,
+        'scene.deepRefusedOrigin': `Visage Server nepriima giliojo nuskaitymo iš {origin}. Įtraukite "{origin}" į allowed_origins faile visage.toml, tada paleiskite Visage Server iš naujo.`,
+        'scene.deepBusy': `Visage Server jau atlieka gilųjį nuskaitymą. Bandykite dar kartą, kai jis baigsis.`,
+        'scene.deepUnavailable': `Šiame Visage Server gilusis nuskaitymas išjungtas. Nustatykite url faile visage.toml, įdiekite ffmpeg, tada paleiskite Visage Server iš naujo.`,
+        'batch.deepMenuItem': `Gilusis nuskaitymas su Visage`,
+        'batch.deepTitle': `Gilusis scenų nuskaitymas: {count}`,
+        'batch.upsellCta': `Gaukite Visage Server per Patreon`,
+        'batch.upsellHaveServer': `Turiu serverį`,
+        'batch.upsellClose': `Ne dabar`,
         'banner.changeBackend': `Keisti pamatinę sistemą`,
         'banner.dismiss': `Atmesti`,
         'error.dismiss': `Atmesti`,
+        'error.retry': `Bandyti dar kartą`,
+        'error.undo': `Anuliuoti`,
+        'error.undone': `Pakeitimas anuliuotas.`,
+        'error.undoFailed': `Nepavyko anuliuoti: {error}`,
+        'backend.busy': `Veidų atpažinimo paslauga užimta arba paleidžiama. Bandykite dar kartą po akimirkos.`,
+        'backend.serverError': `Veidų atpažinimo paslaugai kilo problema su šia užklausa. Bandykite dar kartą.`,
+        'backend.unreachableCloud': `Nepavyksta pasiekti debesijos veidų atpažinimo paslaugos. Patikrinkite ryšį ir bandykite dar kartą.`,
+        'backend.notBackend': `Serveris adresu {url} nėra Visage pamatinė sistema. Patikrinkite adresą Visage nustatymuose.`,
+        'backend.unreachableLocal': `Nepavyksta pasiekti jūsų veidų atpažinimo serverio adresu {url}. Paleiskite jį ir bandykite dar kartą.`,
         'firstRun.title': `Nustatykite savo Visage pamatinę sistemą`,
         'firstRun.subtitle': `Visage siunčia veidų vaizdus į pamatinę sistemą atpažinimui. Pasirinkite, kur ją paleisti.`,
         'firstRun.cloud': `Naudoti Hugging Face debesį`,
@@ -11675,6 +13624,53 @@
         'frame.close': `Uždaryti kadro pasirinkiklį`,
         'frame.seekFail': `Nepavyko persukti vaizdo grotuvo.`,
         'frame.selectAt': `Pasirinkti veido kadrą {time} s`,
+        'card.existing.scenes': `Scenoje`,
+        'card.existing.images': `Paveikslėlyje`,
+        'card.existing.performers': `Susieta`,
+        'faceMatch.title.scenes': `Kas yra šiame kadre?`,
+        'faceMatch.title.images': `Kas yra šiame paveikslėlyje?`,
+        'faceMatch.title.performers': `Susieti šį atlikėją`,
+        'faceMatch.showMore': `Rodyti dar {count}`,
+        'faceMatch.showFewer': `Rodyti mažiau`,
+        'faceMatch.allExisting.scenes': `Visi rasti jau yra šioje scenoje`,
+        'faceMatch.allExisting.images': `Visi rasti jau yra šiame paveikslėlyje`,
+        'faceMatch.allExisting.performers': `Šis atlikėjas jau susietas`,
+        'faceMatch.confirm.scenes': `Pridėti prie scenos ({count})`,
+        'faceMatch.confirm.images': `Pridėti prie paveikslėlio ({count})`,
+        'faceMatch.confirm.performers': `Susieti ({count})`,
+        'faceMatch.adding.scenes': `Pridedama…`,
+        'faceMatch.adding.performers': `Susiejama…`,
+        'faceMatch.toast.added.scenes': `{name} pridėtas(-a) prie šios scenos.`,
+        'faceMatch.toast.added.images': `{name} pridėtas(-a) prie šio paveikslėlio.`,
+        'faceMatch.toast.addedMany.scenes': `Prie scenos pridėta atlikėjų: {count}.`,
+        'faceMatch.toast.addedMany.images': `Prie paveikslėlio pridėta atlikėjų: {count}.`,
+        'sprite.showMore': `Rodyti mažiau tikėtinus atitikmenis ({count})`,
+        'sprite.showFewer': `Slėpti mažiau tikėtinus atitikmenis`,
+        'search.overlayHintImage': `Apveskite veidą. Spustelėkite arba paspauskite Enter visam paveikslėliui. Esc atšaukia.`,
+        'search.noFacesPerformer': `Šio atlikėjo paveikslėlyje veido nerasta.`,
+        'search.selectAgain': `Pasirinkti iš naujo`,
+        'search.identifyImage': `Visage: atpažinti paveikslėlį`,
+        'search.imageMenuTitle': `Sužinokite, kas yra šiame paveikslėlyje. Apveskite veidą rėmeliu arba spustelėkite visam paveikslėliui.`,
+        'faceMatch.adding.images': `Pridedama…`,
+        'sprite.confirm': `Pridėti prie scenos ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Adresu {url}/health nieko nėra. Pašalinkite kelią po prievado, pavyzdžiui, http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Vis tiek išsaugoti`,
+        'backendSettings.sync.off': `Stash sinchronizacija išjungta. Įtraukite url į visage.toml serverio duomenų aplanke, tada paleiskite Visage Server iš naujo.`,
+        'backendSettings.sync.lastError': `Paskutinė sinchronizacija nepavyko: {error}`,
+        'scene.deepReady': `Gilusis nuskaitymas: paruoštas.`,
+        'scene.deepOffNoStash': `Gilusis nuskaitymas: išjungtas. visage.toml nėra Stash url.`,
+        'scene.deepOffNoFfmpeg': `Gilusis nuskaitymas: išjungtas. ffmpeg nerastas. Įdiekite ffmpeg arba paleiskite Visage Server su --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Gilusis nuskaitymas: išjungtas. Rastas ffmpeg yra statinė versija, kuri neveikia su https Stash. Įdiekite savo sistemos ffmpeg.`,
+        'scene.deepUpdateServer': `Gilusis nuskaitymas: atnaujinkite Visage Server iki naujausios versijos.`,
+        'scene.deepNeedsNewerServer': `Giliajam nuskaitymui reikia naujesnio Visage Server. Atnaujinkite Visage Server, tada iš naujo įkelkite šį puslapį.`,
+        'scene.deepOriginWillRefuse': `Gilusis nuskaitymas atmes šį puslapį ({origin}). Įtraukite jį į allowed_origins faile visage.toml, tada paleiskite Visage Server iš naujo.`,
+        'scene.deepOtherStash': `Visage Server skaito iš {stash_url}, o ne iš šio Stash ({origin}). Nukreipkite url faile visage.toml į šį Stash, tada paleiskite Visage Server iš naujo.`,
+        'scene.serverScanFailed': `Visage Server nepavyko nuskaityti šios scenos: {error}`,
+        'backend.cspBlocked': `Stash blokuoja užklausas į {origin}. Įtraukite "{origin}" į ui.csp.connect-src faile plugins/visage/visage.yml, tada iš naujo įkelkite Stash. Pakartokite tai po kiekvieno Visage atnaujinimo.`,
+        'backend.mixedContent': `Stash atidarytas per https, todėl naršyklė blokuoja http adresą {url}. Teikite Visage Server per https (pavyzdžiui, per atvirkštinį tarpinį serverį) arba atidarykite Stash per http.`,
+        'backend.loopbackRemote': `localhost reiškia šį įrenginį, o ne jūsų serverį. Visage nustatymuose naudokite serverio tinklo adresą, pavyzdžiui, http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nepavyko nuskaityti ({count}): {reason}`,
     };
 
     // Spanish. Missing keys fall back to English automatically.
@@ -11691,17 +13687,13 @@
         'backendSettings.hintPrefix': `¿Quieres que tus imágenes permanezcan en tu red?`,
         'backendSettings.hintLink': `Ejecuta un servidor privado mediante Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `La política de seguridad (CSP) del navegador solo permite`,
-        'backendSettings.csp2': `por defecto. Para alcanzar un backend local en otra dirección (p. ej. tu IP LAN), añádela a la`,
-        'backendSettings.csp3': `lista en el`,
-        'backendSettings.csp4': `archivo dentro de tu carpeta de plugins de Stash; de lo contrario, las solicitudes se bloquearán. Nota: actualizar Visage reinstala`,
-        'backendSettings.csp5': `, por lo que esto debe volver a aplicarse tras cada actualización.`,
         'backendSettings.testing': `Probando la conexión…`,
         'backendSettings.testConnection': `Probar conexión`,
         'backendSettings.testingShort': `Probando…`,
         'backendSettings.cancel': `Cancelar`,
         'backendSettings.save': `Guardar`,
         'backendSettings.feedback.reachable': `Conexión exitosa. El backend está listo.`,
+        'backendSettings.feedback.restart': `Conexión correcta. Se descargaron datos nuevos. Reinicia Visage Server para usarlos.`,
         'backendSettings.feedback.degraded': `Backend accesible pero degradado (modelos o índice no cargados).`,
         'backendSettings.feedback.unreachable': `Backend inaccesible. Comprueba la URL y que el backend esté en ejecución.`,
         // ---- Stash Sync ----
@@ -11716,10 +13708,7 @@
         'backendSettings.sync.error': `Error de sincronización`,
         'backendSettings.sync.connectionLost': `Conexión perdida`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `FOTO ACTUAL`,
         'faceMatch.close': `Cerrar`,
-        'faceMatch.facesSelected': `{faces} caras encontradas · {selected} seleccionadas`,
-        'faceMatch.inScene': `· {count} en la escena`,
         'faceMatch.stashboxMissing': `No hay stash-box configurado.`,
         'faceMatch.stashboxMissingBody': ` Añade un proveedor stash-box en Configuración → Proveedores de metadatos para activar la importación de intérpretes.`,
         'faceMatch.stashboxWrongName': `No se encontró ningún proveedor llamado "StashDB".`,
@@ -11727,56 +13716,34 @@
         'faceMatch.learnMore': `Más información.`,
         'faceMatch.scanning': `Escaneando • reconocimiento facial…`,
         'faceMatch.faceAlt': `Cara {index}`,
-        'faceMatch.minConf': `Conf. mín.`,
-        'faceMatch.minConfTitle': `Confianza mínima: {percent}%`,
         'faceMatch.detected': `Detectada`,
         'faceMatch.detectedFaceAlt': `Cara detectada`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Apoyar en Patreon`,
         'faceMatch.ofSelected': `{selected} de {total} seleccionadas`,
-        'faceMatch.allInScene': `{total} caras encontradas · todas en la escena`,
-        'faceMatch.clickToSelect': `{total} caras encontradas · haz clic para seleccionar`,
+        'faceMatch.clickToSelect': `Haz clic en una coincidencia para seleccionarla`,
         'faceMatch.kbSwitch': `Cambiar caras`,
         'faceMatch.kbSelect': `Seleccionar intérpretes`,
         'faceMatch.kbToggle': `Alternar selección`,
         'faceMatch.kbAddInstant': `Mayús+clic para añadir al instante`,
-        'faceMatch.selectBest': `Seleccionar mejores coincidencias`,
-        'faceMatch.adding': `Añadiendo...`,
-        'faceMatch.done': `Hecho ({count})`,
-        'faceMatch.toast.added': `Intérprete añadido a {target}.`,
         'faceMatch.toast.addError': `Error al añadir el intérprete: {error}`,
         'faceMatch.toast.noStashbox': `No hay stash-box configurado. Añade un proveedor stash-box en Configuración → Proveedores de metadatos para activar la importación de intérpretes. Ver {url}`,
         'faceMatch.toast.noProvider': `No se encontró ningún proveedor llamado "StashDB". Renombra tu proveedor a "StashDB" en Configuración → Proveedores de metadatos para activar la importación de intérpretes.`,
         'faceMatch.toast.configureProvider': `Configura un proveedor stash-box en Configuración → Proveedores de metadatos para activar la importación de intérpretes.`,
-        'faceMatch.toast.addedMultiple': `{count} intérprete{s} añadido{s} a {target}.`,
+        'faceMatch.toast.linked': `Se vinculó {count} stash ID{s} a este intérprete.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `INTÉRPRETES DE LA ESCENA`,
+        'sprite.title': `¿Quién está en esta escena?`,
         'sprite.close': `Cerrar`,
-        'sprite.foundConfirmed': `{found} encontrados · {confirmed} confirmados`,
-        'sprite.confidence': `confianza`,
-        'sprite.name': `nombre`,
-        'sprite.hits': `aciertos`,
-        'sprite.minConf': `Conf. mín.`,
-        'sprite.minConfTitle': `Confianza mínima: {percent}%`,
         'sprite.scanning': `Visage escaneando…`,
         'sprite.cancel': `Cancelar`,
         'sprite.empty': `No se identificaron intérpretes en este sprite.`,
         'sprite.detectedFaceAlt': `Cara detectada`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `En la escena`,
         'sprite.hitsCount': `{count} acierto{s}`,
         'sprite.totalTime': `{time} en total`,
-        'sprite.alreadyInScene': `Ya en la escena`,
-        'sprite.clickToConfirm': `Haz clic para confirmar`,
-        'sprite.confirmed': `Confirmado`,
         'sprite.supportPatreon': `Apoyar en Patreon`,
         'sprite.confirmedCount': `{confirmed} de {total} confirmados`,
-        'sprite.shownHint': `{shown} mostrados ({total} en total) · haz clic para confirmar · ←→ navegar · Enter confirmar`,
         'sprite.confirmHint': `Haz clic para confirmar · ←→ navegar · Enter confirmar`,
         'sprite.adding': `Añadiendo...`,
-        'sprite.done': `Hecho ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Masculino`,
         'gender.female': `Femenino`,
@@ -11791,10 +13758,9 @@
         'card.deselect': `Deseleccionar a {name}`,
         'card.openOn': `Abrir en {source}`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Arrastra para seleccionar una cara — Enter para escanear toda la foto — Esc para cancelar`,
+        'search.overlayHint': `Dibuja un recuadro alrededor de una cara. Haz clic o pulsa Intro para todo el fotograma. Esc para cancelar.`,
         'search.noFaces': `No se encontraron caras en esa selección. Prueba con un recorte más ajustado o pulsa Enter para escanear toda la foto.`,
         'search.captureMediaFail': `No se pudo capturar el medio. Asegúrate de que la escena/imagen esté completamente cargada.`,
-        'search.healthBanner': `La API de reconocimiento facial no está accesible. Inicia el backend e inténtalo de nuevo.`,
         'search.failed': `La búsqueda de caras falló: {error}`,
         'search.fetchImageFail': `No se pudo obtener la imagen desde Stash.`,
         'search.captureFail': `Error al capturar la imagen: {error}`,
@@ -11802,20 +13768,48 @@
         'search.captureFrameFail': `No se pudo capturar el fotograma actual.`,
         'search.captureFrameFail2': `Error al capturar el fotograma actual.`,
         'search.selectFaceVideo': `Selecciona una cara dentro del área del reproductor de vídeo.`,
-        'search.menuItemTitle': `Arrastra un recuadro alrededor de una cara o pulsa Enter para escanear toda la foto, para buscar coincidencias en StashDB`,
-        'search.currentFrame': `Visage: Fotograma actual`,
+        'search.menuItemTitle': `Descubre quién está en este fotograma. Dibuja un recuadro alrededor de una cara, o haz clic para todo el fotograma.`,
+        'search.currentFrame': `Visage: identificar fotograma`,
+        'search.identifyFromImage': `Visage: identificar`,
+        'search.identifyMenuTitle': `Compara la imagen de este performer con tus stash-boxes y vincula el stash ID`,
+        'search.noPerformerImage': `No se encontró imagen del intérprete en esta página.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `No se encontró ninguna hoja de sprites ni vídeo de vista previa para esta escena. Genéralos en la configuración de la escena y vuelve a intentarlo.`,
         'scene.noFaces': `No se encontraron caras ni intérpretes en la hoja de sprites o el vídeo de vista previa de esta escena.`,
-        'scene.healthBanner': `La API de reconocimiento facial no está accesible. Inicia el backend e inténtalo de nuevo.`,
         'scene.failed': `El escaneo de la escena falló: {error}`,
-        'scene.menuItemTitle': `Identificar a cada intérprete de la escena (requiere una hoja de sprites o un vídeo de vista previa generados)`,
-        'scene.wholeScene': `Visage: Escena completa`,
+        'scene.menuItemTitle': `Encuentra a todos en esta escena. Necesita un sprite sheet o un vídeo de vista previa generado.`,
+        'scene.wholeScene': `Visage: identificar escena`,
+        'scene.deepScan': `Visage: escaneo profundo`,
+        'scene.deepScanTitle': `Escanea fotogramas de vídeo a tamaño completo en tu Visage Server. Más lento que el escaneo de escena, encuentra más intérpretes.`,
+        'scene.deepSprite': `Buscando caras en la hoja de sprites`,
+        'scene.deepFrames': `Escaneando fotogramas de vídeo`,
+        'scene.deepNoFaces': `No se encontraron intérpretes en los fotogramas de vídeo de esta escena.`,
+        'scene.deepNoFile': `Esta escena no tiene un archivo de vídeo para escanear.`,
+        'scene.deepNoResult': `El escaneo profundo terminó sin resultado. Inténtalo de nuevo.`,
+        'scene.deepUpsellTitle': `Escaneo profundo con Visage Server`,
+        'scene.deepUpsellBody': `El escaneo profundo lee fotogramas de vídeo a tamaño completo de tu propio Stash. Solo funciona en Visage Server, tu servidor privado, no en la Cloud compartida. Tus vídeos se quedan en tu equipo. Incluido con el apoyo en Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server no acepta un escaneo profundo desde {origin}. Añade "{origin}" a allowed_origins en visage.toml y reinicia Visage Server.`,
+        'scene.deepBusy': `Visage Server ya está haciendo un escaneo profundo. Inténtalo de nuevo cuando termine.`,
+        'scene.deepUnavailable': `El escaneo profundo está desactivado en este Visage Server. Define url en visage.toml, instala ffmpeg y reinicia Visage Server.`,
+        'batch.deepMenuItem': `Escaneo profundo con Visage`,
+        'batch.deepTitle': `Escaneo profundo de escenas: {count}`,
+        'batch.upsellCta': `Consigue Visage Server en Patreon`,
+        'batch.upsellHaveServer': `Tengo un servidor`,
+        'batch.upsellClose': `Ahora no`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Cambiar backend`,
         'banner.dismiss': `Descartar`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Descartar`,
+        'error.retry': `Reintentar`,
+        'error.undo': `Deshacer`,
+        'error.undone': `Cambio deshecho.`,
+        'error.undoFailed': `No se pudo deshacer: {error}`,
+        'backend.busy': `El servicio de reconocimiento facial está ocupado o iniciándose. Inténtalo de nuevo en un momento.`,
+        'backend.serverError': `El servicio de reconocimiento facial tuvo un problema con esta solicitud. Inténtalo de nuevo.`,
+        'backend.unreachableCloud': `No se puede acceder al servicio de reconocimiento facial en la nube. Comprueba tu conexión e inténtalo de nuevo.`,
+        'backend.notBackend': `El servidor en {url} no es un backend de Visage. Comprueba la dirección en los ajustes de Visage.`,
+        'backend.unreachableLocal': `No se puede acceder a tu servidor de reconocimiento facial en {url}. Inícialo e inténtalo de nuevo.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Configura tu backend de Visage`,
         'firstRun.subtitle': `Visage envía imágenes de caras a un backend para su reconocimiento. Elige dónde ejecutarlo.`,
@@ -11835,6 +13829,53 @@
         'frame.close': `Cerrar selector de fotograma`,
         'frame.seekFail': `Error al buscar en el reproductor de vídeo.`,
         'frame.selectAt': `Seleccionar cara en {time}s`,
+        'card.existing.scenes': `En la escena`,
+        'card.existing.images': `En la imagen`,
+        'card.existing.performers': `Vinculado`,
+        'faceMatch.title.scenes': `¿Quién está en este fotograma?`,
+        'faceMatch.title.images': `¿Quién está en esta imagen?`,
+        'faceMatch.title.performers': `Identificar a este performer`,
+        'faceMatch.showMore': `Mostrar {count} más`,
+        'faceMatch.showFewer': `Mostrar menos`,
+        'faceMatch.allExisting.scenes': `Todos los encontrados ya están en esta escena`,
+        'faceMatch.allExisting.images': `Todos los encontrados ya están en esta imagen`,
+        'faceMatch.allExisting.performers': `Este performer ya está vinculado`,
+        'faceMatch.confirm.scenes': `Añadir a la escena ({count})`,
+        'faceMatch.confirm.images': `Añadir a la imagen ({count})`,
+        'faceMatch.confirm.performers': `Vincular ({count})`,
+        'faceMatch.adding.scenes': `Añadiendo…`,
+        'faceMatch.adding.performers': `Vinculando…`,
+        'faceMatch.toast.added.scenes': `{name} añadido a esta escena.`,
+        'faceMatch.toast.added.images': `{name} añadido a esta imagen.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performers añadidos a esta escena.`,
+        'faceMatch.toast.addedMany.images': `{count} performers añadidos a esta imagen.`,
+        'sprite.showMore': `Mostrar {count} coincidencias menos probables`,
+        'sprite.showFewer': `Ocultar coincidencias menos probables`,
+        'search.overlayHintImage': `Dibuja un recuadro alrededor de una cara. Haz clic o pulsa Intro para toda la imagen. Esc para cancelar.`,
+        'search.noFacesPerformer': `No se encontró ninguna cara en la imagen de este performer.`,
+        'search.selectAgain': `Seleccionar de nuevo`,
+        'search.identifyImage': `Visage: identificar imagen`,
+        'search.imageMenuTitle': `Descubre quién está en esta imagen. Dibuja un recuadro alrededor de una cara, o haz clic para toda la imagen.`,
+        'faceMatch.adding.images': `Añadiendo…`,
+        'sprite.confirm': `Añadir a la escena ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `No hay nada en {url}/health. Quita cualquier ruta después del puerto, por ejemplo http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Guardar de todos modos`,
+        'backendSettings.sync.off': `La sincronización con Stash está desactivada. Añade url a visage.toml en la carpeta de datos del servidor y reinicia Visage Server.`,
+        'backendSettings.sync.lastError': `La última sincronización falló: {error}`,
+        'scene.deepReady': `Escaneo profundo: listo.`,
+        'scene.deepOffNoStash': `Escaneo profundo: desactivado. No hay url de Stash en visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Escaneo profundo: desactivado. No se encontró ffmpeg. Instala ffmpeg o inicia Visage Server con --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Escaneo profundo: desactivado. El ffmpeg encontrado es una compilación estática, que falla con un Stash en https. Instala el ffmpeg de tu sistema.`,
+        'scene.deepUpdateServer': `Escaneo profundo: actualiza Visage Server a la versión más reciente.`,
+        'scene.deepNeedsNewerServer': `El escaneo profundo necesita un Visage Server más reciente. Actualiza Visage Server y recarga esta página.`,
+        'scene.deepOriginWillRefuse': `El escaneo profundo rechazará esta página ({origin}). Añádela a allowed_origins en visage.toml y reinicia Visage Server.`,
+        'scene.deepOtherStash': `Visage Server lee de {stash_url}, no de este Stash ({origin}). Apunta url en visage.toml a este Stash y reinicia Visage Server.`,
+        'scene.serverScanFailed': `Visage Server no pudo escanear esta escena: {error}`,
+        'backend.cspBlocked': `Stash bloquea las solicitudes a {origin}. Añade "{origin}" en ui.csp.connect-src de plugins/visage/visage.yml y recarga Stash. Repítelo después de cada actualización de Visage.`,
+        'backend.mixedContent': `Stash está abierto por https, así que el navegador bloquea la dirección http {url}. Sirve Visage Server por https (por ejemplo con tu proxy inverso) o abre Stash por http.`,
+        'backend.loopbackRemote': `localhost significa este dispositivo, no tu servidor. En los ajustes de Visage, usa la dirección de red del servidor, por ejemplo http://192.168.1.50:7860.`,
+        'batch.failedReason': `No se pudo escanear ({count}): {reason}`,
     };
 
     const ar = {
@@ -11849,17 +13890,13 @@
         'backendSettings.hintPrefix': `تريد إبقاء صورك داخل شبكتك؟`,
         'backendSettings.hintLink': `شغّل خادمًا خاصًا عبر Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `تسمح سياسة أمان المتصفح (CSP) فقط بـ`,
-        'backendSettings.csp2': `افتراضيًا. للوصول إلى واجهة خلفية محلية على عنوان آخر (مثل IP شبكة LAN الخاصة بك)، أضفها إلى`,
-        'backendSettings.csp3': `في`,
-        'backendSettings.csp4': `داخل مجلد إضافات Stash لديك، وإلا فسيتم حظر الطلبات. ملاحظة: تحديث Visage يعيد تثبيت`,
-        'backendSettings.csp5': `، لذا يجب إعادة تطبيق هذا بعد كل تحديث.`,
         'backendSettings.testing': `جارٍ اختبار الاتصال…`,
         'backendSettings.testConnection': `اختبار الاتصال`,
         'backendSettings.testingShort': `جارٍ الاختبار…`,
         'backendSettings.cancel': `إلغاء`,
         'backendSettings.save': `حفظ`,
         'backendSettings.feedback.reachable': `تم الاتصال بنجاح. الواجهة الخلفية جاهزة.`,
+        'backendSettings.feedback.restart': `تم الاتصال بنجاح. تم تنزيل بيانات جديدة. أعد تشغيل Visage Server لاستخدامها.`,
         'backendSettings.feedback.degraded': `الواجهة الخلفية قابلة للوصول لكنها متدهورة (النماذج أو الفهرس غير محمّل).`,
         'backendSettings.feedback.unreachable': `الواجهة الخلفية غير قابلة للوصول. تحقق من URL وتأكد من أن الواجهة الخلفية تعمل.`,
         // ---- Stash Sync ----
@@ -11873,10 +13910,7 @@
         'backendSettings.sync.alreadyRunning': `المزامنة جارية بالفعل`,
         'backendSettings.sync.error': `فشلت المزامنة`,
         'backendSettings.sync.connectionLost': `فُقد الاتصال`,
-        'faceMatch.title': `الإطار الحالي`,
         'faceMatch.close': `إغلاق`,
-        'faceMatch.facesSelected': `تم العثور على {faces} وجهًا · تم اختيار {selected}`,
-        'faceMatch.inScene': `· {count} في المشهد`,
         'faceMatch.stashboxMissing': `لا يوجد stash-box مُهيأ.`,
         'faceMatch.stashboxMissingBody': ` أضف موفّر stash-box في الإعدادات ← موفّرو البيانات الوصفية لتفعيل استيراد المؤدين.`,
         'faceMatch.stashboxWrongName': `لم يتم العثور على موفّر "StashDB".`,
@@ -11884,55 +13918,33 @@
         'faceMatch.learnMore': `اعرف المزيد.`,
         'faceMatch.scanning': `جارٍ المسح • التعرف على الوجوه…`,
         'faceMatch.faceAlt': `الوجه {index}`,
-        'faceMatch.minConf': `أدنى ثقة`,
-        'faceMatch.minConfTitle': `أدنى ثقة: {percent}%`,
         'faceMatch.detected': `تم اكتشافه`,
         'faceMatch.detectedFaceAlt': `الوجه المكتشف`,
         'faceMatch.vs': `ضد`,
         'faceMatch.supportPatreon': `ادعمنا على Patreon`,
         'faceMatch.ofSelected': `تم اختيار {selected} من أصل {total}`,
-        'faceMatch.allInScene': `تم العثور على {total} وجهًا · جميعها في المشهد`,
-        'faceMatch.clickToSelect': `تم العثور على {total} وجهًا · انقر للاختيار`,
+        'faceMatch.clickToSelect': `انقر على تطابق لتحديده`,
         'faceMatch.kbSwitch': `تبديل الوجوه`,
         'faceMatch.kbSelect': `اختيار المؤدين`,
         'faceMatch.kbToggle': `تبديل التحديد`,
         'faceMatch.kbAddInstant': `Shift+نقرة للإضافة فورًا`,
-        'faceMatch.selectBest': `اختيار أفضل التطابقات`,
-        'faceMatch.adding': `جارٍ الإضافة...`,
-        'faceMatch.done': `تم ({count})`,
-        'faceMatch.toast.added': `تمت إضافة المؤدي إلى {target}.`,
         'faceMatch.toast.addError': `فشل إضافة المؤدي: {error}`,
         'faceMatch.toast.noStashbox': `لا يوجد stash-box مُهيأ. أضف موفّر stash-box في الإعدادات ← موفّرو البيانات الوصفية لتفعيل استيراد المؤدين. انظر {url}`,
         'faceMatch.toast.noProvider': `لم يتم العثور على موفّر باسم "StashDB". أعد تسمية الموفّر لديك إلى "StashDB" في الإعدادات ← موفّرو البيانات الوصفية لتفعيل استيراد المؤدين.`,
         'faceMatch.toast.configureProvider': `هيّئ موفّر stash-box في الإعدادات ← موفّرو البيانات الوصفية لتفعيل استيراد المؤدين.`,
-        'faceMatch.toast.addedMultiple': `تمت إضافة {count} من المؤدين{s} إلى {target}.`,
-        'sprite.title': `مؤدو المشهد`,
+        'faceMatch.toast.linked': `تم ربط {count} stash ID{s} بهذا المؤدي.`,
+        'sprite.title': `من في هذا المشهد؟`,
         'sprite.close': `إغلاق`,
-        'sprite.foundConfirmed': `تم العثور على {found} · تم تأكيد {confirmed}`,
-        'sprite.confidence': `الثقة`,
-        'sprite.name': `الاسم`,
-        'sprite.hits': `الإصابات`,
-        'sprite.minConf': `أدنى ثقة`,
-        'sprite.minConfTitle': `أدنى ثقة: {percent}%`,
         'sprite.scanning': `Visage يمسح…`,
         'sprite.cancel': `إلغاء`,
         'sprite.empty': `لم يتم تحديد أي مؤدٍ في هذه اللقطة (sprite).`,
         'sprite.detectedFaceAlt': `الوجه المكتشف`,
-        'sprite.spriteLabel': `اللقطة`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `ضد`,
-        'sprite.inScene': `في المشهد`,
         'sprite.hitsCount': `{count} إصابة{s}`,
         'sprite.totalTime': `{time} إجمالي`,
-        'sprite.alreadyInScene': `موجود بالفعل في المشهد`,
-        'sprite.clickToConfirm': `انقر للتأكيد`,
-        'sprite.confirmed': `مؤكد`,
         'sprite.supportPatreon': `ادعمنا على Patreon`,
         'sprite.confirmedCount': `تم تأكيد {confirmed} من أصل {total}`,
-        'sprite.shownHint': `يُعرض {shown} (إجمالي {total}) · انقر للتأكيد · ←→ تنقّل · Enter للتأكيد`,
         'sprite.confirmHint': `انقر للتأكيد · ←→ تنقّل · Enter للتأكيد`,
         'sprite.adding': `جارٍ الإضافة...`,
-        'sprite.done': `تم ({count})`,
         'gender.male': `ذكر`,
         'gender.female': `أنثى`,
         'gender.transMale': `رجل متحول جنسيًا`,
@@ -11945,10 +13957,9 @@
         'card.select': `اختيار {name}`,
         'card.deselect': `إلغاء اختيار {name}`,
         'card.openOn': `فتح على {source}`,
-        'search.overlayHint': `اسحب لتحديد وجه — Enter لمسح الإطار بأكمله — Esc للإلغاء`,
+        'search.overlayHint': `اسحب حول وجه. انقر أو اضغط Enter للإطار كاملًا. Esc للإلغاء.`,
         'search.noFaces': `لم يتم العثور على وجوه في هذا التحديد. جرّب اقتصاصًا أدق، أو اضغط Enter لمسح الإطار بأكمله.`,
         'search.captureMediaFail': `تعذّر التقاط الوسائط. يرجى التأكد من تحميل المشهد/الصورة بالكامل.`,
-        'search.healthBanner': `واجهة برمجة تطبيقات التعرف على الوجوه غير قابلة للوصول. ابدأ الواجهة الخلفية وحاول مرة أخرى.`,
         'search.failed': `فشل البحث عن الوجوه: {error}`,
         'search.fetchImageFail': `تعذّر جلب الصورة من Stash.`,
         'search.captureFail': `فشل التقاط الصورة: {error}`,
@@ -11956,17 +13967,45 @@
         'search.captureFrameFail': `تعذّر التقاط الإطار الحالي.`,
         'search.captureFrameFail2': `فشل التقاط الإطار الحالي.`,
         'search.selectFaceVideo': `اختر وجهًا داخل منطقة مشغّل الفيديو.`,
-        'search.menuItemTitle': `اسحب صندوقًا حول وجه، أو اضغط Enter لمسح الإطار بأكمله، للبحث عن تطابقات في StashDB`,
-        'search.currentFrame': `Visage: الإطار الحالي`,
+        'search.menuItemTitle': `اعرف من في هذا الإطار. اسحب مربعًا حول وجه، أو انقر للإطار كاملًا.`,
+        'search.currentFrame': `Visage: التعرف على الإطار`,
+        'search.identifyFromImage': `Visage: التعرف`,
+        'search.identifyMenuTitle': `قارن صورة هذا المؤدي مع stash-box الخاصة بك واربط stash ID`,
+        'search.noPerformerImage': `لم يتم العثور على صورة مؤدي في هذه الصفحة.`,
         'scene.noSprite': `لا توجد لوحة لقطات (sprite sheet) أو فيديو معاينة لهذا المشهد. أنشئها في إعدادات المشهد، ثم حاول مرة أخرى.`,
         'scene.noFaces': `لم يتم العثور على وجوه أو مؤدين في لوحة اللقطات أو فيديو المعاينة لهذا المشهد.`,
-        'scene.healthBanner': `واجهة برمجة تطبيقات التعرف على الوجوه غير قابلة للوصول. ابدأ الواجهة الخلفية وحاول مرة أخرى.`,
         'scene.failed': `فشل مسح المشهد: {error}`,
-        'scene.menuItemTitle': `حدد كل مؤدٍ في المشهد (يتطلب لوحة لقطات أو فيديو معاينة مُنشأ)`,
-        'scene.wholeScene': `Visage: المشهد بأكمله`,
+        'scene.menuItemTitle': `اعثر على الجميع في هذا المشهد. يتطلب sprite sheet أو فيديو معاينة تم إنشاؤه.`,
+        'scene.wholeScene': `Visage: التعرف على المشهد`,
+        'scene.deepScan': `Visage: فحص عميق`,
+        'scene.deepScanTitle': `افحص إطارات الفيديو بالحجم الكامل على Visage Server. أبطأ من مسح المشهد، ويجد مؤدين أكثر.`,
+        'scene.deepSprite': `جارٍ البحث عن الوجوه في لوحة اللقطات`,
+        'scene.deepFrames': `جارٍ فحص إطارات الفيديو`,
+        'scene.deepNoFaces': `لم يتم العثور على مؤدين في إطارات الفيديو لهذا المشهد.`,
+        'scene.deepNoFile': `لا يحتوي هذا المشهد على ملف فيديو لفحصه.`,
+        'scene.deepNoResult': `انتهى الفحص العميق بدون نتيجة. حاول مرة أخرى.`,
+        'scene.deepUpsellTitle': `الفحص العميق مع Visage Server`,
+        'scene.deepUpsellBody': `يقرأ الفحص العميق إطارات الفيديو بالحجم الكامل من Stash الخاص بك. يعمل فقط على Visage Server، خادمك الخاص، وليس على Cloud المشترك. تبقى مقاطع الفيديو على جهازك. متوفر مع دعم Patreon.`,
+        'scene.deepRefusedOrigin': `لا يقبل Visage Server فحصًا عميقًا من {origin}. أضف "{origin}" إلى allowed_origins في visage.toml، ثم أعد تشغيل Visage Server.`,
+        'scene.deepBusy': `يُجري Visage Server فحصًا عميقًا بالفعل. حاول مرة أخرى عند انتهائه.`,
+        'scene.deepUnavailable': `الفحص العميق متوقف على Visage Server هذا. اضبط url في visage.toml، وثبّت ffmpeg، ثم أعد تشغيل Visage Server.`,
+        'batch.deepMenuItem': `فحص عميق باستخدام Visage`,
+        'batch.deepTitle': `فحص عميق للمشاهد: {count}`,
+        'batch.upsellCta': `احصل على Visage Server على Patreon`,
+        'batch.upsellHaveServer': `لدي خادم`,
+        'batch.upsellClose': `ليس الآن`,
         'banner.changeBackend': `تغيير الواجهة الخلفية`,
         'banner.dismiss': `إغلاق`,
         'error.dismiss': `إغلاق`,
+        'error.retry': `حاول مرة أخرى`,
+        'error.undo': `تراجع`,
+        'error.undone': `تم التراجع عن التغيير.`,
+        'error.undoFailed': `تعذر التراجع: {error}`,
+        'backend.busy': `خدمة التعرف على الوجوه مشغولة أو قيد التشغيل. حاول مرة أخرى بعد قليل.`,
+        'backend.serverError': `واجهت خدمة التعرف على الوجوه مشكلة في هذا الطلب. حاول مرة أخرى.`,
+        'backend.unreachableCloud': `تعذر الوصول إلى خدمة التعرف على الوجوه السحابية. تحقق من اتصالك وحاول مرة أخرى.`,
+        'backend.notBackend': `الخادم على {url} ليس واجهة خلفية لـ Visage. تحقق من العنوان في إعدادات Visage.`,
+        'backend.unreachableLocal': `تعذر الوصول إلى خادم التعرف على الوجوه على {url}. شغّله وحاول مرة أخرى.`,
         'firstRun.title': `إعداد الواجهة الخلفية لـ Visage`,
         'firstRun.subtitle': `يرسل Visage صور الوجوه إلى الواجهة الخلفية للتعرف عليها. اختر مكان تشغيلها.`,
         'firstRun.cloud': `استخدام سحابة Hugging Face`,
@@ -11982,6 +14021,53 @@
         'frame.close': `إغلاق محدد الإطار`,
         'frame.seekFail': `فشل الانتقال في مشغّل الفيديو.`,
         'frame.selectAt': `اختر إطار الوجه عند {time} ثانية`,
+        'card.existing.scenes': `في المشهد`,
+        'card.existing.images': `في الصورة`,
+        'card.existing.performers': `مرتبط`,
+        'faceMatch.title.scenes': `من في هذا الإطار؟`,
+        'faceMatch.title.images': `من في هذه الصورة؟`,
+        'faceMatch.title.performers': `مطابقة هذا المؤدي`,
+        'faceMatch.showMore': `عرض {count} أخرى`,
+        'faceMatch.showFewer': `عرض أقل`,
+        'faceMatch.allExisting.scenes': `كل من تم العثور عليهم موجودون بالفعل في هذا المشهد`,
+        'faceMatch.allExisting.images': `كل من تم العثور عليهم موجودون بالفعل في هذه الصورة`,
+        'faceMatch.allExisting.performers': `هذا المؤدي مرتبط بالفعل`,
+        'faceMatch.confirm.scenes': `إضافة إلى المشهد ({count})`,
+        'faceMatch.confirm.images': `إضافة إلى الصورة ({count})`,
+        'faceMatch.confirm.performers': `ربط ({count})`,
+        'faceMatch.adding.scenes': `جارٍ الإضافة…`,
+        'faceMatch.adding.performers': `جارٍ الربط…`,
+        'faceMatch.toast.added.scenes': `تمت إضافة {name} إلى هذا المشهد.`,
+        'faceMatch.toast.added.images': `تمت إضافة {name} إلى هذه الصورة.`,
+        'faceMatch.toast.addedMany.scenes': `تمت إضافة {count} من المؤدين إلى هذا المشهد.`,
+        'faceMatch.toast.addedMany.images': `تمت إضافة {count} من المؤدين إلى هذه الصورة.`,
+        'sprite.showMore': `عرض {count} من التطابقات الأقل احتمالًا`,
+        'sprite.showFewer': `إخفاء التطابقات الأقل احتمالًا`,
+        'search.overlayHintImage': `اسحب حول وجه. انقر أو اضغط Enter للصورة كاملة. Esc للإلغاء.`,
+        'search.noFacesPerformer': `لم يتم العثور على وجه في صورة هذا المؤدي.`,
+        'search.selectAgain': `التحديد مرة أخرى`,
+        'search.identifyImage': `Visage: التعرف على الصورة`,
+        'search.imageMenuTitle': `اعرف من في هذه الصورة. اسحب مربعًا حول وجه، أو انقر للصورة كاملة.`,
+        'faceMatch.adding.images': `جارٍ الإضافة…`,
+        'sprite.confirm': `إضافة إلى المشهد ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `لا يوجد شيء على {url}/health. احذف أي مسار بعد المنفذ، مثل http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `احفظ على أي حال`,
+        'backendSettings.sync.off': `مزامنة Stash متوقفة. أضف url إلى visage.toml في مجلد بيانات الخادم، ثم أعد تشغيل Visage Server.`,
+        'backendSettings.sync.lastError': `فشلت آخر مزامنة: {error}`,
+        'scene.deepReady': `الفحص العميق: جاهز.`,
+        'scene.deepOffNoStash': `الفحص العميق: متوقف. لا يوجد url لـ Stash في visage.toml.`,
+        'scene.deepOffNoFfmpeg': `الفحص العميق: متوقف. لم يُعثر على ffmpeg. ثبّت ffmpeg أو شغّل Visage Server مع --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `الفحص العميق: متوقف. ffmpeg الذي عُثر عليه إصدار ثابت (static build) يفشل مع Stash عبر https. ثبّت ffmpeg الخاص بنظامك.`,
+        'scene.deepUpdateServer': `الفحص العميق: حدّث Visage Server إلى أحدث إصدار.`,
+        'scene.deepNeedsNewerServer': `يحتاج الفحص العميق إلى Visage Server أحدث. حدّث Visage Server، ثم أعد تحميل هذه الصفحة.`,
+        'scene.deepOriginWillRefuse': `سيرفض الفحص العميق هذه الصفحة ({origin}). أضفها إلى allowed_origins في visage.toml، ثم أعد تشغيل Visage Server.`,
+        'scene.deepOtherStash': `يقرأ Visage Server من {stash_url}، وليس من Stash هذا ({origin}). اجعل url في visage.toml يشير إلى Stash هذا، ثم أعد تشغيل Visage Server.`,
+        'scene.serverScanFailed': `تعذر على Visage Server فحص هذا المشهد: {error}`,
+        'backend.cspBlocked': `يحظر Stash الطلبات إلى {origin}. أضف "{origin}" تحت ui.csp.connect-src في plugins/visage/visage.yml، ثم أعد تحميل Stash. كرر ذلك بعد كل تحديث لـ Visage.`,
+        'backend.mixedContent': `Stash مفتوح عبر https، لذا يحظر المتصفح عنوان http التالي: {url}. قدّم Visage Server عبر https (مثلًا عبر الوكيل العكسي لديك)، أو افتح Stash عبر http.`,
+        'backend.loopbackRemote': `localhost تعني هذا الجهاز، وليس خادمك. في إعدادات Visage، استخدم عنوان الشبكة للخادم، مثل http://192.168.1.50:7860.`,
+        'batch.failedReason': `تعذر الفحص ({count}): {reason}`,
     };
 
     // French. Missing keys fall back to English automatically.
@@ -11998,17 +14084,13 @@
         'backendSettings.hintPrefix': `Vous voulez que vos images restent sur votre réseau ?`,
         'backendSettings.hintLink': `Exécuter un serveur privé via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `La politique de sécurité (CSP) du navigateur n'autorise que`,
-        'backendSettings.csp2': `par défaut. Pour joindre un backend local sur une autre adresse (p. ex. votre IP LAN), ajoutez-la à la`,
-        'backendSettings.csp3': `liste dans le`,
-        'backendSettings.csp4': `fichier dans votre dossier de plugins Stash, sinon les requêtes seront bloquées. Remarque : une mise à jour de Visage réinstalle`,
-        'backendSettings.csp5': `, donc cela doit être réappliqué après chaque mise à jour.`,
         'backendSettings.testing': `Test de la connexion…`,
         'backendSettings.testConnection': `Tester la connexion`,
         'backendSettings.testingShort': `Test en cours…`,
         'backendSettings.cancel': `Annuler`,
         'backendSettings.save': `Enregistrer`,
         'backendSettings.feedback.reachable': `Connexion réussie. Le backend est prêt.`,
+        'backendSettings.feedback.restart': `Connexion réussie. De nouvelles données ont été téléchargées. Redémarrez Visage Server pour les utiliser.`,
         'backendSettings.feedback.degraded': `Backend joignable mais dégradé (modèles ou index non chargés).`,
         'backendSettings.feedback.unreachable': `Backend injoignable. Vérifiez l'URL et que le backend est en cours d'exécution.`,
         // ---- Stash Sync ----
@@ -12023,10 +14105,7 @@
         'backendSettings.sync.error': `Échec de la synchronisation`,
         'backendSettings.sync.connectionLost': `Connexion perdue`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `IMAGE ACTUELLE`,
         'faceMatch.close': `Fermer`,
-        'faceMatch.facesSelected': `{faces} visages trouvés · {selected} sélectionnés`,
-        'faceMatch.inScene': `· {count} dans la scène`,
         'faceMatch.stashboxMissing': `Aucun stash-box configuré.`,
         'faceMatch.stashboxMissingBody': ` Ajoutez un fournisseur stash-box dans Paramètres → Fournisseurs de métadonnées pour activer l'import d'interprètes.`,
         'faceMatch.stashboxWrongName': `Aucun fournisseur nommé « StashDB » trouvé.`,
@@ -12034,56 +14113,34 @@
         'faceMatch.learnMore': `En savoir plus.`,
         'faceMatch.scanning': `Analyse • reconnaissance faciale…`,
         'faceMatch.faceAlt': `Visage {index}`,
-        'faceMatch.minConf': `Conf. min.`,
-        'faceMatch.minConfTitle': `Confiance minimale : {percent}%`,
         'faceMatch.detected': `Détecté`,
         'faceMatch.detectedFaceAlt': `Visage détecté`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Soutenir sur Patreon`,
         'faceMatch.ofSelected': `{selected} sur {total} sélectionnés`,
-        'faceMatch.allInScene': `{total} visages trouvés · tous dans la scène`,
-        'faceMatch.clickToSelect': `{total} visages trouvés · cliquer pour sélectionner`,
+        'faceMatch.clickToSelect': `Cliquez sur une correspondance pour la sélectionner`,
         'faceMatch.kbSwitch': `Changer de visage`,
         'faceMatch.kbSelect': `Sélectionner les interprètes`,
         'faceMatch.kbToggle': `Basculer la sélection`,
         'faceMatch.kbAddInstant': `Maj+clic pour ajouter instantanément`,
-        'faceMatch.selectBest': `Sélectionner les meilleures correspondances`,
-        'faceMatch.adding': `Ajout...`,
-        'faceMatch.done': `Terminé ({count})`,
-        'faceMatch.toast.added': `Interprète ajouté à la {target}.`,
         'faceMatch.toast.addError': `Échec de l'ajout de l'interprète : {error}`,
         'faceMatch.toast.noStashbox': `Aucun stash-box configuré. Ajoutez un fournisseur stash-box dans Paramètres → Fournisseurs de métadonnées pour activer l'import d'interprètes. Voir {url}`,
         'faceMatch.toast.noProvider': `Aucun fournisseur nommé « StashDB » trouvé. Renommez votre fournisseur en « StashDB » dans Paramètres → Fournisseurs de métadonnées pour activer l'import d'interprètes.`,
         'faceMatch.toast.configureProvider': `Configurez un fournisseur stash-box dans Paramètres → Fournisseurs de métadonnées pour activer l'import d'interprètes.`,
-        'faceMatch.toast.addedMultiple': `{count} interprète{s} ajouté{s} à la {target}.`,
+        'faceMatch.toast.linked': `{count} stash ID{s} lié{s} à cet interprète.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `INTERPRÈTES DE LA SCÈNE`,
+        'sprite.title': `Qui est dans cette scène ?`,
         'sprite.close': `Fermer`,
-        'sprite.foundConfirmed': `{found} trouvé{s} · {confirmed} confirmé{s}`,
-        'sprite.confidence': `confiance`,
-        'sprite.name': `nom`,
-        'sprite.hits': `occurrences`,
-        'sprite.minConf': `Conf. min.`,
-        'sprite.minConfTitle': `Confiance minimale : {percent}%`,
         'sprite.scanning': `Analyse Visage…`,
         'sprite.cancel': `Annuler`,
         'sprite.empty': `Aucun interprète identifié dans ce sprite.`,
         'sprite.detectedFaceAlt': `Visage détecté`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Dans la scène`,
         'sprite.hitsCount': `{count} occurrence{s}`,
         'sprite.totalTime': `{time} au total`,
-        'sprite.alreadyInScene': `Déjà dans la scène`,
-        'sprite.clickToConfirm': `Cliquer pour confirmer`,
-        'sprite.confirmed': `Confirmé`,
         'sprite.supportPatreon': `Soutenir sur Patreon`,
         'sprite.confirmedCount': `{confirmed} sur {total} confirmés`,
-        'sprite.shownHint': `{shown} affiché{s} ({total} au total) · cliquer pour confirmer · ←→ naviguer · Enter pour confirmer`,
         'sprite.confirmHint': `Cliquer pour confirmer · ←→ naviguer · Enter pour confirmer`,
         'sprite.adding': `Ajout...`,
-        'sprite.done': `Terminé ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Homme`,
         'gender.female': `Femme`,
@@ -12098,10 +14155,9 @@
         'card.deselect': `Désélectionner {name}`,
         'card.openOn': `Ouvrir sur {source}`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Faites glisser pour sélectionner un visage — Enter pour analyser toute l'image — Esc pour annuler`,
+        'search.overlayHint': `Tracez un cadre autour d’un visage. Cliquez ou appuyez sur Entrée pour toute l’image. Échap pour annuler.`,
         'search.noFaces': `Aucun visage trouvé dans cette sélection. Essayez un recadrage plus serré ou appuyez sur Enter pour analyser toute l'image.`,
         'search.captureMediaFail': `Impossible de capturer le média. Assurez-vous que la scène/l'image est entièrement chargée.`,
-        'search.healthBanner': `L'API de reconnaissance faciale n'est pas joignable. Démarrez le backend et réessayez.`,
         'search.failed': `Échec de la recherche de visage : {error}`,
         'search.fetchImageFail': `Impossible de récupérer l'image depuis Stash.`,
         'search.captureFail': `Échec de la capture de l'image : {error}`,
@@ -12109,20 +14165,48 @@
         'search.captureFrameFail': `Impossible de capturer l'image actuelle.`,
         'search.captureFrameFail2': `Échec de la capture de l'image actuelle.`,
         'search.selectFaceVideo': `Sélectionnez un visage dans la zone du lecteur vidéo.`,
-        'search.menuItemTitle': `Tracez un cadre autour d'un visage ou appuyez sur Enter pour analyser toute l'image, afin de rechercher des correspondances dans StashDB`,
-        'search.currentFrame': `Visage : Image actuelle`,
+        'search.menuItemTitle': `Trouvez qui est dans cette image. Tracez un cadre autour d’un visage, ou cliquez pour toute l’image.`,
+        'search.currentFrame': `Visage : identifier l’image`,
+        'search.identifyFromImage': `Visage : identifier`,
+        'search.identifyMenuTitle': `Comparer l’image de ce performer à vos stash-box et lier le stash ID`,
+        'search.noPerformerImage': `Aucune image d'interprète trouvée sur cette page.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `Aucune feuille de sprite ou vidéo d'aperçu trouvée pour cette scène. Générez-les dans les paramètres de la scène, puis réessayez.`,
         'scene.noFaces': `Aucun visage ou interprète trouvé dans la feuille de sprite ou la vidéo d'aperçu de cette scène.`,
-        'scene.healthBanner': `L'API de reconnaissance faciale n'est pas joignable. Démarrez le backend et réessayez.`,
         'scene.failed': `Échec de l'analyse de la scène : {error}`,
-        'scene.menuItemTitle': `Identifier chaque interprète de la scène (nécessite une feuille de sprite ou une vidéo d'aperçu générée)`,
-        'scene.wholeScene': `Visage : Scène entière`,
+        'scene.menuItemTitle': `Trouvez toutes les personnes de cette scène. Nécessite une planche de vignettes ou une vidéo d’aperçu générée.`,
+        'scene.wholeScene': `Visage : identifier la scène`,
+        'scene.deepScan': `Visage : analyse approfondie`,
+        'scene.deepScanTitle': `Analyse les images vidéo en taille réelle sur votre Visage Server. Plus lente que l'analyse de scène, trouve plus d'interprètes.`,
+        'scene.deepSprite': `Recherche de visages dans la feuille de sprite`,
+        'scene.deepFrames': `Analyse des images vidéo`,
+        'scene.deepNoFaces': `Aucun interprète trouvé dans les images vidéo de cette scène.`,
+        'scene.deepNoFile': `Cette scène n'a pas de fichier vidéo à analyser.`,
+        'scene.deepNoResult': `L'analyse approfondie s'est terminée sans résultat. Réessayez.`,
+        'scene.deepUpsellTitle': `Analyse approfondie avec Visage Server`,
+        'scene.deepUpsellBody': `L'analyse approfondie lit les images vidéo en taille réelle depuis votre propre Stash. Elle fonctionne uniquement sur Visage Server, votre serveur privé, pas sur le Cloud partagé. Vos vidéos restent sur votre machine. Inclus avec le soutien Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server n'accepte pas d'analyse approfondie depuis {origin}. Ajoutez « {origin} » à allowed_origins dans visage.toml, puis redémarrez Visage Server.`,
+        'scene.deepBusy': `Visage Server effectue déjà une analyse approfondie. Réessayez quand elle sera terminée.`,
+        'scene.deepUnavailable': `L'analyse approfondie est désactivée sur ce Visage Server. Définissez url dans visage.toml, installez ffmpeg, puis redémarrez Visage Server.`,
+        'batch.deepMenuItem': `Analyse approfondie avec Visage`,
+        'batch.deepTitle': `Analyse approfondie des scènes : {count}`,
+        'batch.upsellCta': `Obtenir Visage Server sur Patreon`,
+        'batch.upsellHaveServer': `J'ai un serveur`,
+        'batch.upsellClose': `Pas maintenant`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Changer de backend`,
         'banner.dismiss': `Ignorer`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Ignorer`,
+        'error.retry': `Réessayer`,
+        'error.undo': `Annuler`,
+        'error.undone': `Modification annulée.`,
+        'error.undoFailed': `Impossible d’annuler : {error}`,
+        'backend.busy': `Le service de reconnaissance faciale est occupé ou en cours de démarrage. Réessayez dans un instant.`,
+        'backend.serverError': `Le service de reconnaissance faciale a rencontré un problème avec cette requête. Réessayez.`,
+        'backend.unreachableCloud': `Impossible de joindre le service de reconnaissance faciale dans le cloud. Vérifiez votre connexion et réessayez.`,
+        'backend.notBackend': `Le serveur à l’adresse {url} n’est pas un backend Visage. Vérifiez l’adresse dans les paramètres de Visage.`,
+        'backend.unreachableLocal': `Impossible de joindre votre serveur de reconnaissance faciale à l’adresse {url}. Démarrez-le et réessayez.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Configurer votre backend Visage`,
         'firstRun.subtitle': `Visage envoie des images de visage à un backend pour reconnaissance. Choisissez où l'exécuter.`,
@@ -12142,6 +14226,53 @@
         'frame.close': `Fermer le sélecteur d'image`,
         'frame.seekFail': `Échec de la navigation dans le lecteur vidéo.`,
         'frame.selectAt': `Sélectionner le visage à {time}s`,
+        'card.existing.scenes': `Dans la scène`,
+        'card.existing.images': `Sur l’image`,
+        'card.existing.performers': `Lié`,
+        'faceMatch.title.scenes': `Qui est dans cette image ?`,
+        'faceMatch.title.images': `Qui est sur cette photo ?`,
+        'faceMatch.title.performers': `Identifier ce performer`,
+        'faceMatch.showMore': `Afficher {count} de plus`,
+        'faceMatch.showFewer': `Afficher moins`,
+        'faceMatch.allExisting.scenes': `Toutes les personnes trouvées sont déjà dans cette scène`,
+        'faceMatch.allExisting.images': `Toutes les personnes trouvées sont déjà sur cette photo`,
+        'faceMatch.allExisting.performers': `Ce performer est déjà lié`,
+        'faceMatch.confirm.scenes': `Ajouter à la scène ({count})`,
+        'faceMatch.confirm.images': `Ajouter à la photo ({count})`,
+        'faceMatch.confirm.performers': `Lier ({count})`,
+        'faceMatch.adding.scenes': `Ajout…`,
+        'faceMatch.adding.performers': `Liaison…`,
+        'faceMatch.toast.added.scenes': `{name} ajouté(e) à cette scène.`,
+        'faceMatch.toast.added.images': `{name} ajouté(e) à cette photo.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performers ajoutés à cette scène.`,
+        'faceMatch.toast.addedMany.images': `{count} performers ajoutés à cette photo.`,
+        'sprite.showMore': `Afficher {count} correspondances moins probables`,
+        'sprite.showFewer': `Masquer les correspondances moins probables`,
+        'search.overlayHintImage': `Tracez un cadre autour d’un visage. Cliquez ou appuyez sur Entrée pour toute la photo. Échap pour annuler.`,
+        'search.noFacesPerformer': `Aucun visage trouvé dans l’image de ce performer.`,
+        'search.selectAgain': `Sélectionner à nouveau`,
+        'search.identifyImage': `Visage : identifier la photo`,
+        'search.imageMenuTitle': `Trouvez qui est sur cette photo. Tracez un cadre autour d’un visage, ou cliquez pour toute la photo.`,
+        'faceMatch.adding.images': `Ajout…`,
+        'sprite.confirm': `Ajouter à la scène ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Rien à {url}/health. Supprimez tout chemin après le port, par exemple http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Enregistrer quand même`,
+        'backendSettings.sync.off': `La synchronisation Stash est désactivée. Ajoutez url à visage.toml dans le dossier de données du serveur, puis redémarrez Visage Server.`,
+        'backendSettings.sync.lastError': `Échec de la dernière synchronisation : {error}`,
+        'scene.deepReady': `Analyse approfondie : prête.`,
+        'scene.deepOffNoStash': `Analyse approfondie : désactivée. Aucune url Stash dans visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Analyse approfondie : désactivée. ffmpeg introuvable. Installez ffmpeg ou démarrez Visage Server avec --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Analyse approfondie : désactivée. Le ffmpeg trouvé est une version statique, qui échoue avec un Stash en https. Installez le ffmpeg de votre système.`,
+        'scene.deepUpdateServer': `Analyse approfondie : mettez Visage Server à jour vers la dernière version.`,
+        'scene.deepNeedsNewerServer': `L'analyse approfondie nécessite un Visage Server plus récent. Mettez Visage Server à jour, puis rechargez cette page.`,
+        'scene.deepOriginWillRefuse': `L'analyse approfondie refusera cette page ({origin}). Ajoutez-la à allowed_origins dans visage.toml, puis redémarrez Visage Server.`,
+        'scene.deepOtherStash': `Visage Server lit depuis {stash_url}, pas depuis ce Stash ({origin}). Faites pointer url dans visage.toml vers ce Stash, puis redémarrez Visage Server.`,
+        'scene.serverScanFailed': `Visage Server n'a pas pu analyser cette scène : {error}`,
+        'backend.cspBlocked': `Stash bloque les requêtes vers {origin}. Ajoutez "{origin}" sous ui.csp.connect-src dans plugins/visage/visage.yml, puis rechargez Stash. Refaites-le après chaque mise à jour de Visage.`,
+        'backend.mixedContent': `Stash est ouvert en https, donc le navigateur bloque l'adresse http {url}. Servez Visage Server en https (par exemple via votre proxy inverse), ou ouvrez Stash en http.`,
+        'backend.loopbackRemote': `localhost désigne cet appareil, pas votre serveur. Dans les paramètres de Visage, utilisez l'adresse réseau du serveur, par exemple http://192.168.1.50:7860.`,
+        'batch.failedReason': `Analyse impossible ({count}) : {reason}`,
     };
 
     // Norwegian Nynorsk.
@@ -12157,17 +14288,13 @@
         'backendSettings.hintPrefix': `Vil du at bileta dine skal bli på nettverket ditt?`,
         'backendSettings.hintLink': `Køyr ein privat server via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Sikkerheitspolitikken til nettlesaren (CSP) tillèt berre",
-        'backendSettings.csp2': `som standard. For å nå ein lokal backend på ei anna adresse (t.d. LAN-IP-en din) må du leggje han til i`,
-        'backendSettings.csp3': `lista i`,
-        'backendSettings.csp4': `-fila i Stash-plugins-mappa di, elles vert førespurnadane blokkerte. Merk: oppdatering av Visage installerer`,
-        'backendSettings.csp5': `på nytt, så dette må gjerast på nytt etter kvar oppdatering.`,
         'backendSettings.testing': `Testar tilkopling…`,
         'backendSettings.testConnection': `Test tilkopling`,
         'backendSettings.testingShort': `Testar…`,
         'backendSettings.cancel': `Avbryt`,
         'backendSettings.save': `Lagre`,
         'backendSettings.feedback.reachable': `Tilkopling vellukka. Backend er klar.`,
+        'backendSettings.feedback.restart': `Tilkoplinga var vellukka. Nye data er lasta ned. Start Visage Server på nytt for å bruke dei.`,
         'backendSettings.feedback.degraded': `Backend er tilgjengeleg, men redusert (modellar eller indeks er ikkje lasta inn).`,
         'backendSettings.feedback.unreachable': `Backend er utilgjengeleg. Sjekk URL-en og at backend køyrer.`,
         // ---- Stash Sync ----
@@ -12181,10 +14308,7 @@
         'backendSettings.sync.alreadyRunning': `Synkroniseringa held allereie på`,
         'backendSettings.sync.error': `Synkronisering mislukkast`,
         'backendSettings.sync.connectionLost': `Tilkopling tapt`,
-        'faceMatch.title': `GJELDANDE RAME`,
         'faceMatch.close': `Lukk`,
-        'faceMatch.facesSelected': `{faces} andlet funne · {selected} valt`,
-        'faceMatch.inScene': `· {count} i scene`,
         'faceMatch.stashboxMissing': `Ingen stash-box konfigurert.`,
         'faceMatch.stashboxMissingBody': ` Legg til ein stash-box-leverandør under Innstillingar → Metadata-leverandørar for å aktivere performer-import.`,
         'faceMatch.stashboxWrongName': `Fann ingen "StashDB"-leverandør.`,
@@ -12192,55 +14316,33 @@
         'faceMatch.learnMore': `Les meir.`,
         'faceMatch.scanning': `Skannar • andletsattkjenning…`,
         'faceMatch.faceAlt': `Andlet {index}`,
-        'faceMatch.minConf': `Min. konf.`,
-        'faceMatch.minConfTitle': `Minimumssikkerheit: {percent}%`,
         'faceMatch.detected': `Funne`,
         'faceMatch.detectedFaceAlt': `Funnent andlet`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Støtt på Patreon`,
         'faceMatch.ofSelected': `{selected} av {total} valt`,
-        'faceMatch.allInScene': `{total} andlet funne · alle i scene`,
-        'faceMatch.clickToSelect': `{total} andlet funne · klikk for å velje`,
+        'faceMatch.clickToSelect': `Klikk på eit treff for å velje det`,
         'faceMatch.kbSwitch': `Bytt andlet`,
         'faceMatch.kbSelect': `Vel performarar`,
         'faceMatch.kbToggle': `Veksle markering`,
         'faceMatch.kbAddInstant': `Shift+klikk for å leggje til med ein gong`,
-        'faceMatch.selectBest': `Vel beste treff`,
-        'faceMatch.adding': `Legg til...`,
-        'faceMatch.done': `Ferdig ({count})`,
-        'faceMatch.toast.added': `La til performer i {target}.`,
         'faceMatch.toast.addError': `Kunne ikkje leggje til performer: {error}`,
         'faceMatch.toast.noStashbox': `Ingen stash-box konfigurert. Legg til ein stash-box-leverandør under Innstillingar → Metadata-leverandørar for å aktivere performer-import. Sjå {url}`,
         'faceMatch.toast.noProvider': `Fann ingen leverandør som heiter "StashDB". Gje leverandøren nytt namn til "StashDB" under Innstillingar → Metadata-leverandørar for å aktivere performer-import.`,
         'faceMatch.toast.configureProvider': `Konfigurer ein stash-box-leverandør under Innstillingar → Metadata-leverandørar for å aktivere performer-import.`,
-        'faceMatch.toast.addedMultiple': `La til {count} performarar i {target}.`,
-        'sprite.title': `SCENE-PERFORMARAR`,
+        'faceMatch.toast.linked': `Lenka {count} stash-ID{s} til denne performeren.`,
+        'sprite.title': `Kven er i denne scena?`,
         'sprite.close': `Lukk`,
-        'sprite.foundConfirmed': `{found} funne · {confirmed} stadfesta`,
-        'sprite.confidence': `sikkerheit`,
-        'sprite.name': `namn`,
-        'sprite.hits': `treff`,
-        'sprite.minConf': `Min. konf.`,
-        'sprite.minConfTitle': `Minimumssikkerheit: {percent}%`,
         'sprite.scanning': `Visage skannar…`,
         'sprite.cancel': `Avbryt`,
         'sprite.empty': `Ingen performarar identifisert i denne spriten.`,
         'sprite.detectedFaceAlt': `Funnent andlet`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `I scene`,
         'sprite.hitsCount': `{count} treff`,
         'sprite.totalTime': `{time} totalt`,
-        'sprite.alreadyInScene': `Allereie i scene`,
-        'sprite.clickToConfirm': `Klikk for å stadfeste`,
-        'sprite.confirmed': `Stadfesta`,
         'sprite.supportPatreon': `Støtt på Patreon`,
         'sprite.confirmedCount': `{confirmed} av {total} stadfesta`,
-        'sprite.shownHint': `{shown} vist ({total} totalt) · klikk for å stadfeste · ←→ naviger · Enter stadfest`,
         'sprite.confirmHint': `Klikk for å stadfeste · ←→ naviger · Enter stadfest`,
         'sprite.adding': `Legg til...`,
-        'sprite.done': `Ferdig ({count})`,
         'gender.male': `Mann`,
         'gender.female': `Kvinne`,
         'gender.transMale': `Transmann`,
@@ -12253,10 +14355,9 @@
         'card.select': `Vel {name}`,
         'card.deselect': `Fravel {name}`,
         'card.openOn': `Opne på {source}`,
-        'search.overlayHint': `Dra for å velje eit andlet — Enter for å skanne heile rama — Esc for å avbryte`,
+        'search.overlayHint': `Dra rundt eit andlet. Klikk eller trykk Enter for heile biletet. Esc avbryt.`,
         'search.noFaces': `Ingen andlet funne i utvalet. Prøv ein tettare utskjering, eller trykk Enter for å skanne heile rama.`,
         'search.captureMediaFail': `Kunne ikkje fange mediet. Kontroller at scenen/biletet er fullasta.`,
-        'search.healthBanner': `Andletsattkjenning-API-et er ikkje tilgjengeleg. Start backend og prøv igjen.`,
         'search.failed': `Andletsøk mislukkast: {error}`,
         'search.fetchImageFail': `Kunne ikkje hente bilete frå Stash.`,
         'search.captureFail': `Kunne ikkje fange bilete: {error}`,
@@ -12264,17 +14365,45 @@
         'search.captureFrameFail': `Kunne ikkje fange gjeldande rame.`,
         'search.captureFrameFail2': `Innfanging av gjeldande rame mislukkast.`,
         'search.selectFaceVideo': `Vel eit andlet i videoavspelarområdet.`,
-        'search.menuItemTitle': `Dra ein boks rundt eit andlet, eller trykk Enter for å skanne heile rama, for å søkje StashDB etter treff`,
-        'search.currentFrame': `Visage: Gjeldande rame`,
+        'search.menuItemTitle': `Finn ut kven som er i biletet. Dra ei ramme rundt eit andlet, eller klikk for heile biletet.`,
+        'search.currentFrame': `Visage: Identifiser bilete`,
+        'search.identifyFromImage': `Visage: Identifiser`,
+        'search.identifyMenuTitle': `Samanlikn biletet av denne performeren med stash-boksane dine og kople stash-ID-en`,
+        'search.noPerformerImage': `Fann inga performer-bilete på denne sida.`,
         'scene.noSprite': `Fann ingen sprite-ark eller forhåndsvisingsvideo for denne scenen. Generer dei i Scene-innstillingane, og prøv igjen.`,
         'scene.noFaces': `Fann ingen andlet eller performarar i sprite-arket eller forhåndsvisingsvideoen til denne scenen.`,
-        'scene.healthBanner': `Andletsattkjenning-API-et er ikkje tilgjengeleg. Start backend og prøv igjen.`,
         'scene.failed': `Scene-skanning mislukkast: {error}`,
-        'scene.menuItemTitle': `Identifiser kvar performer i scenen (krev eit generert sprite-ark eller ein forhåndsvisingsvideo)`,
-        'scene.wholeScene': `Visage: Heile scenen`,
+        'scene.menuItemTitle': `Finn alle i denne scena. Krev eit generert sprite sheet eller ein førehandsvisingsvideo.`,
+        'scene.wholeScene': `Visage: Identifiser scene`,
+        'scene.deepScan': `Visage: Djupskanning`,
+        'scene.deepScanTitle': `Skannar videobilete i full storleik på Visage Server. Tregare enn scene-skanninga, finn fleire performarar.`,
+        'scene.deepSprite': `Finn andlet i sprite-arket`,
+        'scene.deepFrames': `Skannar videobilete`,
+        'scene.deepNoFaces': `Fann ingen performarar i videobileta i denne scenen.`,
+        'scene.deepNoFile': `Denne scenen har inga videofil å skanne.`,
+        'scene.deepNoResult': `Djupskanninga enda utan resultat. Prøv igjen.`,
+        'scene.deepUpsellTitle': `Djupskanning med Visage Server`,
+        'scene.deepUpsellBody': `Djupskanninga les videobilete i full storleik frå din eigen Stash. Ho køyrer berre på Visage Server, din private server, ikkje i den delte Cloud-tenesta. Videoane dine blir verande på maskina di. Følgjer med Patreon-støtte.`,
+        'scene.deepRefusedOrigin': `Visage Server godtek ikkje ei djupskanning frå {origin}. Legg til "{origin}" i allowed_origins i visage.toml, og start så Visage Server på nytt.`,
+        'scene.deepBusy': `Visage Server køyrer alt ei djupskanning. Prøv igjen når ho er ferdig.`,
+        'scene.deepUnavailable': `Djupskanning er slått av på denne Visage Server. Set url i visage.toml, installer ffmpeg, og start så Visage Server på nytt.`,
+        'batch.deepMenuItem': `Djupskanning med Visage`,
+        'batch.deepTitle': `Djupskannar scener: {count}`,
+        'batch.upsellCta': `Få Visage Server på Patreon`,
+        'batch.upsellHaveServer': `Eg har ein server`,
+        'batch.upsellClose': `Ikkje no`,
         'banner.changeBackend': `Byt backend`,
         'banner.dismiss': `Avvis`,
         'error.dismiss': `Avvis`,
+        'error.retry': `Prøv igjen`,
+        'error.undo': `Angre`,
+        'error.undone': `Endringa er angra.`,
+        'error.undoFailed': `Kunne ikkje angre: {error}`,
+        'backend.busy': `Andletsattkjenningstenesta er oppteken eller startar. Prøv igjen om eit augeblikk.`,
+        'backend.serverError': `Andletsattkjenningstenesta fekk eit problem med denne førespurnaden. Prøv igjen.`,
+        'backend.unreachableCloud': `Får ikkje kontakt med skytenesta for andletsattkjenning. Sjekk tilkoplinga og prøv igjen.`,
+        'backend.notBackend': `Tenaren på {url} er ikkje ein Visage-backend. Sjekk adressa i Visage-innstillingane.`,
+        'backend.unreachableLocal': `Får ikkje kontakt med andletsattkjenningstenaren din på {url}. Start han og prøv igjen.`,
         'firstRun.title': `Set opp Visage-backend-en din`,
         'firstRun.subtitle': `Visage sender andletsbilete til ein backend for attkjenning. Vel kor han skal køyre.`,
         'firstRun.cloud': `Bruk Hugging Face cloud`,
@@ -12290,6 +14419,53 @@
         'frame.close': `Lukk rammeveljaren`,
         'frame.seekFail': `Kunne ikkje søkje i videoavspelaren.`,
         'frame.selectAt': `Vel andletsrame ved {time}s`,
+        'card.existing.scenes': `I scena`,
+        'card.existing.images': `På biletet`,
+        'card.existing.performers': `Kopla`,
+        'faceMatch.title.scenes': `Kven er i dette biletet?`,
+        'faceMatch.title.images': `Kven er på dette fotoet?`,
+        'faceMatch.title.performers': `Match denne performeren`,
+        'faceMatch.showMore': `Vis {count} til`,
+        'faceMatch.showFewer': `Vis færre`,
+        'faceMatch.allExisting.scenes': `Alle som vart funne er alt i scena`,
+        'faceMatch.allExisting.images': `Alle som vart funne er alt på fotoet`,
+        'faceMatch.allExisting.performers': `Denne performeren er alt kopla`,
+        'faceMatch.confirm.scenes': `Legg til i scene ({count})`,
+        'faceMatch.confirm.images': `Legg til på foto ({count})`,
+        'faceMatch.confirm.performers': `Kople ({count})`,
+        'faceMatch.adding.scenes': `Legg til…`,
+        'faceMatch.adding.performers': `Koplar…`,
+        'faceMatch.toast.added.scenes': `{name} er lagd til i scena.`,
+        'faceMatch.toast.added.images': `{name} er lagd til på fotoet.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performarar lagde til i scena.`,
+        'faceMatch.toast.addedMany.images': `{count} performarar lagde til på fotoet.`,
+        'sprite.showMore': `Vis {count} mindre sannsynlege treff`,
+        'sprite.showFewer': `Skjul mindre sannsynlege treff`,
+        'search.overlayHintImage': `Dra rundt eit andlet. Klikk eller trykk Enter for heile fotoet. Esc avbryt.`,
+        'search.noFacesPerformer': `Fann ikkje noko andlet i biletet av denne performeren.`,
+        'search.selectAgain': `Vel på nytt`,
+        'search.identifyImage': `Visage: Identifiser foto`,
+        'search.imageMenuTitle': `Finn ut kven som er på fotoet. Dra ei ramme rundt eit andlet, eller klikk for heile fotoet.`,
+        'faceMatch.adding.images': `Legg til…`,
+        'sprite.confirm': `Legg til i scene ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Ingenting på {url}/health. Fjern eventuell sti etter porten, til dømes http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Lagre likevel`,
+        'backendSettings.sync.off': `Stash-synkronisering er slått av. Legg til url i visage.toml i datamappa til tenaren, og start så Visage Server på nytt.`,
+        'backendSettings.sync.lastError': `Siste synkronisering mislukkast: {error}`,
+        'scene.deepReady': `Djupskanning: klar.`,
+        'scene.deepOffNoStash': `Djupskanning: av. Ingen Stash-url i visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Djupskanning: av. Fann ikkje ffmpeg. Installer ffmpeg, eller start Visage Server med --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Djupskanning: av. ffmpeg som vart funnen, er ein statisk build som feilar med Stash over https. Installer ffmpeg frå systemet ditt.`,
+        'scene.deepUpdateServer': `Djupskanning: oppdater Visage Server til nyaste versjon.`,
+        'scene.deepNeedsNewerServer': `Djupskanning krev ein nyare Visage Server. Oppdater Visage Server, og last så inn denne sida på nytt.`,
+        'scene.deepOriginWillRefuse': `Djupskanning vil avvise denne sida ({origin}). Legg ho til i allowed_origins i visage.toml, og start så Visage Server på nytt.`,
+        'scene.deepOtherStash': `Visage Server les frå {stash_url}, ikkje frå denne Stash ({origin}). Peik url i visage.toml mot denne Stash, og start så Visage Server på nytt.`,
+        'scene.serverScanFailed': `Visage Server kunne ikkje skanne denne scena: {error}`,
+        'backend.cspBlocked': `Stash blokkerer førespurnader til {origin}. Legg til "{origin}" under ui.csp.connect-src i plugins/visage/visage.yml, og last så Stash inn på nytt. Gjer dette igjen etter kvar Visage-oppdatering.`,
+        'backend.mixedContent': `Stash er opna over https, så nettlesaren blokkerer http-adressa {url}. Køyr Visage Server over https (til dømes via reverse proxy-en din), eller opne Stash over http.`,
+        'backend.loopbackRemote': `localhost tyder denne eininga, ikkje tenaren din. Bruk nettverksadressa til tenaren i Visage-innstillingane, til dømes http://192.168.1.50:7860.`,
+        'batch.failedReason': `Kunne ikkje skannast ({count}): {reason}`,
     };
 
     const ko = {
@@ -12304,17 +14480,13 @@
         'backendSettings.hintPrefix': `이미지를 네트워크 내에 유지하고 싶으신가요?`,
         'backendSettings.hintLink': `Patreon을 통해 개인 서버 실행`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `브라우저의 보안 정책(CSP)은 기본적으로`,
-        'backendSettings.csp2': `만 허용합니다. 다른 주소(예: LAN IP)에 있는 로컬 백엔드에 연결하려면 해당 주소를`,
-        'backendSettings.csp3': `의`,
-        'backendSettings.csp4': `파일 목록에 추가하세요. 이 파일은 Stash 플러그인 폴더에 있습니다. 추가하지 않으면 요청이 차단됩니다. 참고: Visage를 업데이트하면`,
-        'backendSettings.csp5': `이(가) 다시 설치되므로 업데이트할 때마다 다시 적용해야 합니다.`,
         'backendSettings.testing': `연결 테스트 중…`,
         'backendSettings.testConnection': `연결 테스트`,
         'backendSettings.testingShort': `테스트 중…`,
         'backendSettings.cancel': `취소`,
         'backendSettings.save': `저장`,
         'backendSettings.feedback.reachable': `연결에 성공했습니다. 백엔드가 준비되었습니다.`,
+        'backendSettings.feedback.restart': `연결에 성공했습니다. 새 데이터를 다운로드했습니다. 사용하려면 Visage Server를 다시 시작하세요.`,
         'backendSettings.feedback.degraded': `백엔드에 연결할 수 있지만 성능이 저하되었습니다(모델 또는 인덱스가 로드되지 않음).`,
         'backendSettings.feedback.unreachable': `백엔드에 연결할 수 없습니다. URL을 확인하고 백엔드가 실행 중인지 확인하세요.`,
         // ---- Stash Sync ----
@@ -12328,10 +14500,7 @@
         'backendSettings.sync.alreadyRunning': `동기화가 이미 진행 중입니다`,
         'backendSettings.sync.error': `동기화 실패`,
         'backendSettings.sync.connectionLost': `연결이 끊어졌습니다`,
-        'faceMatch.title': `현재 프레임`,
         'faceMatch.close': `닫기`,
-        'faceMatch.facesSelected': `얼굴 {faces}개 발견 · {selected}개 선택됨`,
-        'faceMatch.inScene': `· 장면 내 {count}`,
         'faceMatch.stashboxMissing': `stash-box가 설정되어 있지 않습니다.`,
         'faceMatch.stashboxMissingBody': ` 설정 → 메타데이터 공급자에서 stash-box 공급자를 추가하면 출연자 가져오기를 활성화할 수 있습니다.`,
         'faceMatch.stashboxWrongName': `"StashDB" 공급자를 찾을 수 없습니다.`,
@@ -12339,55 +14508,33 @@
         'faceMatch.learnMore': `자세히 알아보기.`,
         'faceMatch.scanning': `스캔 중 · 얼굴 인식…`,
         'faceMatch.faceAlt': `얼굴 {index}`,
-        'faceMatch.minConf': `최소 신뢰도`,
-        'faceMatch.minConfTitle': `최소 신뢰도: {percent}%`,
         'faceMatch.detected': `감지됨`,
         'faceMatch.detectedFaceAlt': `감지된 얼굴`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Patreon에서 지원`,
         'faceMatch.ofSelected': `{total}개 중 {selected}개 선택됨`,
-        'faceMatch.allInScene': `얼굴 {total}개 발견 · 모두 장면 내`,
-        'faceMatch.clickToSelect': `얼굴 {total}개 발견 · 클릭하여 선택`,
+        'faceMatch.clickToSelect': `결과를 클릭해 선택하세요`,
         'faceMatch.kbSwitch': `얼굴 전환`,
         'faceMatch.kbSelect': `출연자 선택`,
         'faceMatch.kbToggle': `선택 전환`,
         'faceMatch.kbAddInstant': `Shift+클릭으로 즉시 추가`,
-        'faceMatch.selectBest': `최적 일치 선택`,
-        'faceMatch.adding': `추가 중...`,
-        'faceMatch.done': `완료({count})`,
-        'faceMatch.toast.added': `{target}에 출연자를 추가했습니다.`,
         'faceMatch.toast.addError': `출연자 추가 실패: {error}`,
         'faceMatch.toast.noStashbox': `stash-box가 설정되어 있지 않습니다. 설정 → 메타데이터 공급자에서 stash-box 공급자를 추가하면 출연자 가져오기를 활성화할 수 있습니다. 참조: {url}`,
         'faceMatch.toast.noProvider': `"StashDB"라는 이름의 공급자를 찾을 수 없습니다. 설정 → 메타데이터 공급자에서 공급자 이름을 "StashDB"로 변경하면 출연자 가져오기를 활성화할 수 있습니다.`,
         'faceMatch.toast.configureProvider': `설정 → 메타데이터 공급자에서 stash-box 공급자를 구성하면 출연자 가져오기를 활성화할 수 있습니다.`,
-        'faceMatch.toast.addedMultiple': `{target}에 {count}명의 출연자{s}를 추가했습니다.`,
-        'sprite.title': `장면 출연자`,
+        'faceMatch.toast.linked': `이 출연자에게 {count}개의 stash ID{s}를 연결했습니다.`,
+        'sprite.title': `이 장면에 누가 있나요?`,
         'sprite.close': `닫기`,
-        'sprite.foundConfirmed': `{found}개 발견 · {confirmed}개 확인됨`,
-        'sprite.confidence': `신뢰도`,
-        'sprite.name': `이름`,
-        'sprite.hits': `조회수`,
-        'sprite.minConf': `최소 신뢰도`,
-        'sprite.minConfTitle': `최소 신뢰도: {percent}%`,
         'sprite.scanning': `Visage 스캔 중…`,
         'sprite.cancel': `취소`,
         'sprite.empty': `이 스프라이트에서 확인된 출연자가 없습니다.`,
         'sprite.detectedFaceAlt': `감지된 얼굴`,
-        'sprite.spriteLabel': `스프라이트`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `장면 내`,
         'sprite.hitsCount': `조회수 {count}회{s}`,
         'sprite.totalTime': `총 {time}`,
-        'sprite.alreadyInScene': `이미 장면에 있음`,
-        'sprite.clickToConfirm': `클릭하여 확인`,
-        'sprite.confirmed': `확인됨`,
         'sprite.supportPatreon': `Patreon에서 지원`,
         'sprite.confirmedCount': `{total}개 중 {confirmed}개 확인됨`,
-        'sprite.shownHint': `{shown}개 표시됨(총 {total}개) · 클릭하여 확인 · ←→ 탐색 · Enter 확인`,
         'sprite.confirmHint': `클릭하여 확인 · ←→ 탐색 · Enter 확인`,
         'sprite.adding': `추가 중...`,
-        'sprite.done': `완료({count})`,
         'gender.male': `남성`,
         'gender.female': `여성`,
         'gender.transMale': `트랜스젠더 남성`,
@@ -12400,10 +14547,9 @@
         'card.select': `{name} 선택`,
         'card.deselect': `{name} 선택 해제`,
         'card.openOn': `{source}에서 열기`,
-        'search.overlayHint': `얼굴을 드래그하여 선택 — Enter로 전체 프레임 스캔 — Esc로 취소`,
+        'search.overlayHint': `얼굴 주위를 드래그하세요. 클릭하거나 Enter를 누르면 프레임 전체. Esc로 취소.`,
         'search.noFaces': `해당 선택 영역에서 얼굴을 찾을 수 없습니다. 더 좁게 자르거나 Enter를 눌러 전체 프레임을 스캔하세요.`,
         'search.captureMediaFail': `미디어를 캡처할 수 없습니다. 장면/이미지가 완전히 로드되었는지 확인하세요.`,
-        'search.healthBanner': `얼굴 인식 API에 연결할 수 없습니다. 백엔드를 시작한 후 다시 시도하세요.`,
         'search.failed': `얼굴 검색 실패: {error}`,
         'search.fetchImageFail': `Stash에서 이미지를 가져올 수 없습니다.`,
         'search.captureFail': `이미지 캡처 실패: {error}`,
@@ -12411,17 +14557,45 @@
         'search.captureFrameFail': `현재 프레임을 캡처할 수 없습니다.`,
         'search.captureFrameFail2': `현재 프레임 캡처에 실패했습니다.`,
         'search.selectFaceVideo': `비디오 플레이어 영역 내에서 얼굴을 선택하세요.`,
-        'search.menuItemTitle': `얼굴 주위에 박스를 드래그하거나 Enter를 눌러 전체 프레임을 스캔하여 StashDB에서 일치 항목을 검색합니다`,
-        'search.currentFrame': `Visage: 현재 프레임`,
+        'search.menuItemTitle': `이 프레임에 누가 있는지 찾습니다. 얼굴 주위에 상자를 그리거나 클릭해 프레임 전체를 사용하세요.`,
+        'search.currentFrame': `Visage: 프레임 식별`,
+        'search.identifyFromImage': `Visage: 식별`,
+        'search.identifyMenuTitle': `이 퍼포머의 이미지를 stash-box와 비교하고 stash ID를 연결합니다`,
+        'search.noPerformerImage': `이 페이지에서 출연자 이미지를 찾을 수 없습니다.`,
         'scene.noSprite': `이 장면에는 스프라이트 시트나 미리보기 비디오가 없습니다. 장면 설정에서 생성한 후 다시 시도하세요.`,
         'scene.noFaces': `이 장면의 스프라이트 시트나 미리보기 비디오에서 얼굴이나 출연자를 찾을 수 없습니다.`,
-        'scene.healthBanner': `얼굴 인식 API에 연결할 수 없습니다. 백엔드를 시작한 후 다시 시도하세요.`,
         'scene.failed': `장면 스캔 실패: {error}`,
-        'scene.menuItemTitle': `장면의 모든 출연자를 식별합니다(생성된 스프라이트 시트 또는 미리보기 비디오 필요)`,
-        'scene.wholeScene': `Visage: 전체 장면`,
+        'scene.menuItemTitle': `이 장면의 모든 사람을 찾습니다. 생성된 스프라이트 시트나 미리보기 영상이 필요합니다.`,
+        'scene.wholeScene': `Visage: 장면 식별`,
+        'scene.deepScan': `Visage: 정밀 스캔`,
+        'scene.deepScanTitle': `Visage Server에서 원본 크기의 비디오 프레임을 스캔합니다. 장면 스캔보다 느리지만 더 많은 출연자를 찾습니다.`,
+        'scene.deepSprite': `스프라이트 시트에서 얼굴을 찾는 중`,
+        'scene.deepFrames': `비디오 프레임을 스캔하는 중`,
+        'scene.deepNoFaces': `이 장면의 비디오 프레임에서 출연자를 찾을 수 없습니다.`,
+        'scene.deepNoFile': `이 장면에는 스캔할 비디오 파일이 없습니다.`,
+        'scene.deepNoResult': `정밀 스캔이 결과 없이 끝났습니다. 다시 시도하세요.`,
+        'scene.deepUpsellTitle': `Visage Server로 정밀 스캔`,
+        'scene.deepUpsellBody': `정밀 스캔은 내 Stash에서 원본 크기의 비디오 프레임을 읽습니다. 공유 Cloud가 아닌 개인 서버인 Visage Server에서만 실행됩니다. 동영상은 내 컴퓨터에 그대로 남습니다. Patreon 후원으로 이용할 수 있습니다.`,
+        'scene.deepRefusedOrigin': `Visage Server가 {origin}에서 보낸 정밀 스캔을 받지 않습니다. visage.toml의 allowed_origins에 "{origin}"을 추가한 뒤 Visage Server를 다시 시작하세요.`,
+        'scene.deepBusy': `Visage Server에서 이미 정밀 스캔이 실행 중입니다. 끝난 뒤 다시 시도하세요.`,
+        'scene.deepUnavailable': `이 Visage Server에서는 정밀 스캔이 꺼져 있습니다. visage.toml에 url을 설정하고 ffmpeg를 설치한 뒤 Visage Server를 다시 시작하세요.`,
+        'batch.deepMenuItem': `Visage로 정밀 스캔`,
+        'batch.deepTitle': `장면 {count}개 정밀 스캔 중`,
+        'batch.upsellCta': `Patreon에서 Visage Server 받기`,
+        'batch.upsellHaveServer': `서버가 있습니다`,
+        'batch.upsellClose': `나중에`,
         'banner.changeBackend': `백엔드 변경`,
         'banner.dismiss': `닫기`,
         'error.dismiss': `닫기`,
+        'error.retry': `다시 시도`,
+        'error.undo': `실행 취소`,
+        'error.undone': `변경 사항을 취소했습니다.`,
+        'error.undoFailed': `실행 취소할 수 없습니다: {error}`,
+        'backend.busy': `얼굴 인식 서비스가 사용 중이거나 시작하는 중입니다. 잠시 후 다시 시도하세요.`,
+        'backend.serverError': `얼굴 인식 서비스에서 이 요청을 처리하는 중 문제가 발생했습니다. 다시 시도하세요.`,
+        'backend.unreachableCloud': `클라우드 얼굴 인식 서비스에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.`,
+        'backend.notBackend': `{url}의 서버는 Visage 백엔드가 아닙니다. Visage 설정에서 주소를 확인하세요.`,
+        'backend.unreachableLocal': `{url}의 얼굴 인식 서버에 연결할 수 없습니다. 서버를 시작한 후 다시 시도하세요.`,
         'firstRun.title': `Visage 백엔드 설정`,
         'firstRun.subtitle': `Visage는 얼굴 이미지를 백엔드로 전송하여 인식합니다. 실행 위치를 선택하세요.`,
         'firstRun.cloud': `Hugging Face 클라우드 사용`,
@@ -12437,6 +14611,53 @@
         'frame.close': `프레임 선택기 닫기`,
         'frame.seekFail': `비디오 플레이어를 탐색하지 못했습니다.`,
         'frame.selectAt': `{time}초에서 얼굴 프레임 선택`,
+        'card.existing.scenes': `장면에 있음`,
+        'card.existing.images': `이미지에 있음`,
+        'card.existing.performers': `연결됨`,
+        'faceMatch.title.scenes': `이 프레임에 누가 있나요?`,
+        'faceMatch.title.images': `이 이미지에 누가 있나요?`,
+        'faceMatch.title.performers': `이 퍼포머 매칭`,
+        'faceMatch.showMore': `{count}개 더 보기`,
+        'faceMatch.showFewer': `간단히 보기`,
+        'faceMatch.allExisting.scenes': `찾은 모든 사람이 이미 이 장면에 있습니다`,
+        'faceMatch.allExisting.images': `찾은 모든 사람이 이미 이 이미지에 있습니다`,
+        'faceMatch.allExisting.performers': `이 퍼포머는 이미 연결되어 있습니다`,
+        'faceMatch.confirm.scenes': `장면에 추가 ({count})`,
+        'faceMatch.confirm.images': `이미지에 추가 ({count})`,
+        'faceMatch.confirm.performers': `연결 ({count})`,
+        'faceMatch.adding.scenes': `추가 중…`,
+        'faceMatch.adding.performers': `연결 중…`,
+        'faceMatch.toast.added.scenes': `{name}을(를) 이 장면에 추가했습니다.`,
+        'faceMatch.toast.added.images': `{name}을(를) 이 이미지에 추가했습니다.`,
+        'faceMatch.toast.addedMany.scenes': `퍼포머 {count}명을 이 장면에 추가했습니다.`,
+        'faceMatch.toast.addedMany.images': `퍼포머 {count}명을 이 이미지에 추가했습니다.`,
+        'sprite.showMore': `가능성이 낮은 결과 {count}개 보기`,
+        'sprite.showFewer': `가능성이 낮은 결과 숨기기`,
+        'search.overlayHintImage': `얼굴 주위를 드래그하세요. 클릭하거나 Enter를 누르면 이미지 전체. Esc로 취소.`,
+        'search.noFacesPerformer': `이 퍼포머의 이미지에서 얼굴을 찾지 못했습니다.`,
+        'search.selectAgain': `다시 선택`,
+        'search.identifyImage': `Visage: 이미지 식별`,
+        'search.imageMenuTitle': `이 이미지에 누가 있는지 찾습니다. 얼굴 주위에 상자를 그리거나 클릭해 이미지 전체를 사용하세요.`,
+        'faceMatch.adding.images': `추가 중…`,
+        'sprite.confirm': `장면에 추가 ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `{url}/health에 아무것도 없습니다. 포트 뒤의 경로를 지우세요. 예: http://192.168.1.50:7860`,
+        'backendSettings.saveAnyway': `그래도 저장`,
+        'backendSettings.sync.off': `Stash 동기화가 꺼져 있습니다. 서버 데이터 폴더의 visage.toml에 url을 추가한 뒤 Visage Server를 다시 시작하세요.`,
+        'backendSettings.sync.lastError': `마지막 동기화 실패: {error}`,
+        'scene.deepReady': `정밀 스캔: 준비됨.`,
+        'scene.deepOffNoStash': `정밀 스캔: 꺼짐. visage.toml에 Stash url이 없습니다.`,
+        'scene.deepOffNoFfmpeg': `정밀 스캔: 꺼짐. ffmpeg를 찾을 수 없습니다. ffmpeg를 설치하거나 --ffmpeg <path>로 Visage Server를 시작하세요.`,
+        'scene.deepOffStaticFfmpeg': `정밀 스캔: 꺼짐. 찾은 ffmpeg는 정적 빌드이며 https Stash에서 실패합니다. 시스템의 ffmpeg를 설치하세요.`,
+        'scene.deepUpdateServer': `정밀 스캔: Visage Server를 최신 버전으로 업데이트하세요.`,
+        'scene.deepNeedsNewerServer': `정밀 스캔에는 더 새로운 Visage Server가 필요합니다. Visage Server를 업데이트한 뒤 이 페이지를 새로고침하세요.`,
+        'scene.deepOriginWillRefuse': `정밀 스캔이 이 페이지({origin})를 거부합니다. visage.toml의 allowed_origins에 추가한 뒤 Visage Server를 다시 시작하세요.`,
+        'scene.deepOtherStash': `Visage Server는 이 Stash({origin})가 아니라 {stash_url}에서 읽습니다. visage.toml의 url을 이 Stash로 지정한 뒤 Visage Server를 다시 시작하세요.`,
+        'scene.serverScanFailed': `Visage Server가 이 장면을 스캔하지 못했습니다: {error}`,
+        'backend.cspBlocked': `Stash가 {origin}에 대한 요청을 차단합니다. plugins/visage/visage.yml의 ui.csp.connect-src에 "{origin}"을 추가한 뒤 Stash를 새로고침하세요. Visage를 업데이트할 때마다 다시 하세요.`,
+        'backend.mixedContent': `Stash가 https로 열려 있어 브라우저가 http 주소 {url}을 차단합니다. Visage Server를 https로 제공하거나(예: 리버스 프록시 사용) Stash를 http로 여세요.`,
+        'backend.loopbackRemote': `localhost는 서버가 아니라 이 기기를 뜻합니다. Visage 설정에서 서버의 네트워크 주소를 사용하세요. 예: http://192.168.1.50:7860`,
+        'batch.failedReason': `스캔 실패 {count}개: {reason}`,
     };
 
     const zhCn = {
@@ -12451,17 +14672,13 @@
         'backendSettings.hintPrefix': `希望图像保留在你的网络中？`,
         'backendSettings.hintLink': `通过 Patreon 运行私有服务器`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `浏览器的安全策略（CSP）仅允许`,
-        'backendSettings.csp2': `默认情况下。要访问其他地址（例如你的局域网 IP）上的本地后端，请将其添加到`,
-        'backendSettings.csp3': `中的`,
-        'backendSettings.csp4': `文件的列表里，该文件位于你的 Stash 插件文件夹中，否则请求将被阻止。注意：更新 Visage 会重新安装`,
-        'backendSettings.csp5': `，因此每次更新后都必须重新应用此设置。`,
         'backendSettings.testing': `正在测试连接…`,
         'backendSettings.testConnection': `测试连接`,
         'backendSettings.testingShort': `正在测试…`,
         'backendSettings.cancel': `取消`,
         'backendSettings.save': `保存`,
         'backendSettings.feedback.reachable': `连接成功。后端已就绪。`,
+        'backendSettings.feedback.restart': `连接成功。已下载新数据。请重启 Visage Server 以使用这些数据。`,
         'backendSettings.feedback.degraded': `后端可访问但已降级（模型或索引未加载）。`,
         'backendSettings.feedback.unreachable': `后端不可访问。请检查 URL 并确认后端正在运行。`,
         // ---- Stash Sync ----
@@ -12475,10 +14692,7 @@
         'backendSettings.sync.alreadyRunning': `同步已在进行中`,
         'backendSettings.sync.error': `同步失败`,
         'backendSettings.sync.connectionLost': `连接已断开`,
-        'faceMatch.title': `当前帧`,
         'faceMatch.close': `关闭`,
-        'faceMatch.facesSelected': `发现 {faces} 张人脸 · 已选择 {selected}`,
-        'faceMatch.inScene': `· {count} 在场景中`,
         'faceMatch.stashboxMissing': `未配置 stash-box。`,
         'faceMatch.stashboxMissingBody': ` 请在设置 → 元数据提供程序中添加 stash-box 提供程序，以启用表演者导入。`,
         'faceMatch.stashboxWrongName': `未找到 "StashDB" 提供程序。`,
@@ -12486,55 +14700,33 @@
         'faceMatch.learnMore': `了解更多。`,
         'faceMatch.scanning': `正在扫描 · 人脸识别…`,
         'faceMatch.faceAlt': `人脸 {index}`,
-        'faceMatch.minConf': `最小置信度`,
-        'faceMatch.minConfTitle': `最低置信度：{percent}%`,
         'faceMatch.detected': `已检测到`,
         'faceMatch.detectedFaceAlt': `检测到的人脸`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `在 Patreon 上支持`,
         'faceMatch.ofSelected': `已选择 {total} 中的 {selected}`,
-        'faceMatch.allInScene': `发现 {total} 张人脸 · 全部在场景中`,
-        'faceMatch.clickToSelect': `发现 {total} 张人脸 · 点击以选择`,
+        'faceMatch.clickToSelect': `点击匹配项即可选择`,
         'faceMatch.kbSwitch': `切换人脸`,
         'faceMatch.kbSelect': `选择表演者`,
         'faceMatch.kbToggle': `切换选择`,
         'faceMatch.kbAddInstant': `Shift+点击立即添加`,
-        'faceMatch.selectBest': `选择最佳匹配`,
-        'faceMatch.adding': `正在添加...`,
-        'faceMatch.done': `完成（{count}）`,
-        'faceMatch.toast.added': `已将表演者添加到 {target}。`,
         'faceMatch.toast.addError': `添加表演者失败：{error}`,
         'faceMatch.toast.noStashbox': `未配置 stash-box。请在设置 → 元数据提供程序中添加 stash-box 提供程序以启用表演者导入。参见 {url}`,
         'faceMatch.toast.noProvider': `未找到名为 "StashDB" 的提供程序。请在设置 → 元数据提供程序中重命名你的提供程序，使其为 "StashDB"，以启用表演者导入。`,
         'faceMatch.toast.configureProvider': `请在设置 → 元数据提供程序中配置 stash-box 提供程序，以启用表演者导入。`,
-        'faceMatch.toast.addedMultiple': `已将 {count} 位表演者{s}添加到 {target}。`,
-        'sprite.title': `场景表演者`,
+        'faceMatch.toast.linked': `已将 {count} 个 stash ID{s}关联到此表演者。`,
+        'sprite.title': `这个场景里是谁?`,
         'sprite.close': `关闭`,
-        'sprite.foundConfirmed': `找到 {found} · 已确认 {confirmed}`,
-        'sprite.confidence': `置信度`,
-        'sprite.name': `姓名`,
-        'sprite.hits': `命中`,
-        'sprite.minConf': `最小置信度`,
-        'sprite.minConfTitle': `最低置信度：{percent}%`,
         'sprite.scanning': `Visage 正在扫描…`,
         'sprite.cancel': `取消`,
         'sprite.empty': `此精灵图中未识别出任何表演者。`,
         'sprite.detectedFaceAlt': `检测到的人脸`,
-        'sprite.spriteLabel': `精灵图`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `在场景中`,
         'sprite.hitsCount': `{count} 次命中{s}`,
         'sprite.totalTime': `共 {time}`,
-        'sprite.alreadyInScene': `已在场景中`,
-        'sprite.clickToConfirm': `点击以确认`,
-        'sprite.confirmed': `已确认`,
         'sprite.supportPatreon': `在 Patreon 上支持`,
         'sprite.confirmedCount': `已确认 {total} 中的 {confirmed}`,
-        'sprite.shownHint': `显示 {shown}（共 {total} 个）· 点击以确认 · ←→ 导航 · Enter 确认`,
         'sprite.confirmHint': `点击以确认 · ←→ 导航 · Enter 确认`,
         'sprite.adding': `正在添加...`,
-        'sprite.done': `完成（{count}）`,
         'gender.male': `男性`,
         'gender.female': `女性`,
         'gender.transMale': `跨性别男性`,
@@ -12547,10 +14739,9 @@
         'card.select': `选择 {name}`,
         'card.deselect': `取消选择 {name}`,
         'card.openOn': `在 {source} 上打开`,
-        'search.overlayHint': `拖动以选择人脸 — Enter 扫描整个画面 — Esc 取消`,
+        'search.overlayHint': `在人脸周围拖动。点击或按 Enter 使用整帧。按 Esc 取消。`,
         'search.noFaces': `该选择中未找到人脸。请尝试更紧的裁剪，或按 Enter 扫描整个画面。`,
         'search.captureMediaFail': `无法捕获媒体。请确保场景/图像已完全加载。`,
-        'search.healthBanner': `人脸识别 API 不可访问。请启动后端并重试。`,
         'search.failed': `人脸搜索失败：{error}`,
         'search.fetchImageFail': `无法从 Stash 获取图像。`,
         'search.captureFail': `捕获图像失败：{error}`,
@@ -12558,17 +14749,45 @@
         'search.captureFrameFail': `无法捕获当前帧。`,
         'search.captureFrameFail2': `捕获当前帧失败。`,
         'search.selectFaceVideo': `在视频播放器区域内选择一张人脸。`,
-        'search.menuItemTitle': `拖动框选一张人脸，或按 Enter 扫描整个画面，以在 StashDB 中搜索匹配项`,
-        'search.currentFrame': `Visage：当前帧`,
+        'search.menuItemTitle': `找出这一帧里是谁。在人脸周围拖出方框,或点击使用整帧。`,
+        'search.currentFrame': `Visage:识别画面`,
+        'search.identifyFromImage': `Visage:识别`,
+        'search.identifyMenuTitle': `将此演员的图片与你的 stash-box 比对并关联 stash ID`,
+        'search.noPerformerImage': `此页面上未找到表演者图片。`,
         'scene.noSprite': `此场景没有精灵图或预览视频。请在场景设置中生成它们，然后重试。`,
         'scene.noFaces': `在此场景的精灵图或预览视频中未找到人脸或表演者。`,
-        'scene.healthBanner': `人脸识别 API 不可访问。请启动后端并重试。`,
         'scene.failed': `场景扫描失败：{error}`,
-        'scene.menuItemTitle': `识别场景中的每个表演者（需要生成的精灵图或预览视频）`,
-        'scene.wholeScene': `Visage：整个场景`,
+        'scene.menuItemTitle': `找出此场景中的所有人。需要已生成的雪碧图或预览视频。`,
+        'scene.wholeScene': `Visage:识别场景`,
+        'scene.deepScan': `Visage:深度扫描`,
+        'scene.deepScanTitle': `在你的 Visage Server 上扫描全尺寸视频帧。比场景扫描慢，但能找到更多表演者。`,
+        'scene.deepSprite': `正在精灵图中查找人脸`,
+        'scene.deepFrames': `正在扫描视频帧`,
+        'scene.deepNoFaces': `在此场景的视频帧中未找到表演者。`,
+        'scene.deepNoFile': `此场景没有可扫描的视频文件。`,
+        'scene.deepNoResult': `深度扫描结束，但没有结果。请重试。`,
+        'scene.deepUpsellTitle': `使用 Visage Server 进行深度扫描`,
+        'scene.deepUpsellBody': `深度扫描会从你自己的 Stash 读取全尺寸视频帧。它只在你的私有服务器 Visage Server 上运行，不在共享的 Cloud 上运行。你的视频始终留在你的机器上。随 Patreon 支持提供。`,
+        'scene.deepRefusedOrigin': `Visage Server 不接受来自 {origin} 的深度扫描。请将 "{origin}" 添加到 visage.toml 的 allowed_origins 中，然后重启 Visage Server。`,
+        'scene.deepBusy': `Visage Server 正在进行一次深度扫描。请在完成后重试。`,
+        'scene.deepUnavailable': `此 Visage Server 未启用深度扫描。请在 visage.toml 中设置 url，安装 ffmpeg，然后重启 Visage Server。`,
+        'batch.deepMenuItem': `使用 Visage 深度扫描`,
+        'batch.deepTitle': `正在深度扫描 {count} 个场景`,
+        'batch.upsellCta': `在 Patreon 获取 Visage Server`,
+        'batch.upsellHaveServer': `我有服务器`,
+        'batch.upsellClose': `暂不`,
         'banner.changeBackend': `更换后端`,
         'banner.dismiss': `关闭`,
         'error.dismiss': `关闭`,
+        'error.retry': `重试`,
+        'error.undo': `撤销`,
+        'error.undone': `已撤销更改。`,
+        'error.undoFailed': `无法撤销：{error}`,
+        'backend.busy': `人脸识别服务繁忙或正在启动。请稍后重试。`,
+        'backend.serverError': `人脸识别服务处理此请求时出现问题。请重试。`,
+        'backend.unreachableCloud': `无法连接云端人脸识别服务。请检查网络连接后重试。`,
+        'backend.notBackend': `{url} 上的服务器不是 Visage 后端。请在 Visage 设置中检查地址。`,
+        'backend.unreachableLocal': `无法连接位于 {url} 的人脸识别服务器。请启动它后重试。`,
         'firstRun.title': `设置你的 Visage 后端`,
         'firstRun.subtitle': `Visage 会将人脸图像发送到后端进行识别。选择在哪里运行它。`,
         'firstRun.cloud': `使用 Hugging Face 云端`,
@@ -12584,6 +14803,53 @@
         'frame.close': `关闭帧选择器`,
         'frame.seekFail': `无法快进视频播放器。`,
         'frame.selectAt': `选择 {time} 秒处的人脸帧`,
+        'card.existing.scenes': `已在场景中`,
+        'card.existing.images': `已在图片中`,
+        'card.existing.performers': `已关联`,
+        'faceMatch.title.scenes': `这一帧里是谁?`,
+        'faceMatch.title.images': `这张图片里是谁?`,
+        'faceMatch.title.performers': `匹配此演员`,
+        'faceMatch.showMore': `再显示 {count} 个`,
+        'faceMatch.showFewer': `收起`,
+        'faceMatch.allExisting.scenes': `找到的人都已在此场景中`,
+        'faceMatch.allExisting.images': `找到的人都已在此图片中`,
+        'faceMatch.allExisting.performers': `此演员已关联`,
+        'faceMatch.confirm.scenes': `添加到场景 ({count})`,
+        'faceMatch.confirm.images': `添加到图片 ({count})`,
+        'faceMatch.confirm.performers': `关联 ({count})`,
+        'faceMatch.adding.scenes': `正在添加…`,
+        'faceMatch.adding.performers': `正在关联…`,
+        'faceMatch.toast.added.scenes': `已将 {name} 添加到此场景。`,
+        'faceMatch.toast.added.images': `已将 {name} 添加到此图片。`,
+        'faceMatch.toast.addedMany.scenes': `已将 {count} 位演员添加到此场景。`,
+        'faceMatch.toast.addedMany.images': `已将 {count} 位演员添加到此图片。`,
+        'sprite.showMore': `显示 {count} 个可能性较低的匹配`,
+        'sprite.showFewer': `隐藏可能性较低的匹配`,
+        'search.overlayHintImage': `在人脸周围拖动。点击或按 Enter 使用整张图片。按 Esc 取消。`,
+        'search.noFacesPerformer': `在此演员的图片中未找到人脸。`,
+        'search.selectAgain': `重新选择`,
+        'search.identifyImage': `Visage:识别图片`,
+        'search.imageMenuTitle': `找出这张图片里是谁。在人脸周围拖出方框,或点击使用整张图片。`,
+        'faceMatch.adding.images': `正在添加…`,
+        'sprite.confirm': `添加到场景 ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `{url}/health 上没有内容。请删除端口后面的路径，例如 http://192.168.1.50:7860。`,
+        'backendSettings.saveAnyway': `仍然保存`,
+        'backendSettings.sync.off': `Stash 同步已关闭。请在服务器数据文件夹的 visage.toml 中添加 url，然后重启 Visage Server。`,
+        'backendSettings.sync.lastError': `上次同步失败：{error}`,
+        'scene.deepReady': `深度扫描：就绪。`,
+        'scene.deepOffNoStash': `深度扫描：已关闭。visage.toml 中没有 Stash url。`,
+        'scene.deepOffNoFfmpeg': `深度扫描：已关闭。未找到 ffmpeg。请安装 ffmpeg，或使用 --ffmpeg <path> 启动 Visage Server。`,
+        'scene.deepOffStaticFfmpeg': `深度扫描：已关闭。找到的 ffmpeg 是静态构建版本，在 https 的 Stash 上会失败。请安装系统自带的 ffmpeg。`,
+        'scene.deepUpdateServer': `深度扫描：请将 Visage Server 更新到最新版本。`,
+        'scene.deepNeedsNewerServer': `深度扫描需要更新版本的 Visage Server。请更新 Visage Server，然后重新加载此页面。`,
+        'scene.deepOriginWillRefuse': `深度扫描将拒绝此页面（{origin}）。请将其添加到 visage.toml 的 allowed_origins 中，然后重启 Visage Server。`,
+        'scene.deepOtherStash': `Visage Server 读取的是 {stash_url}，而不是此 Stash（{origin}）。请将 visage.toml 中的 url 指向此 Stash，然后重启 Visage Server。`,
+        'scene.serverScanFailed': `Visage Server 无法扫描此场景：{error}`,
+        'backend.cspBlocked': `Stash 阻止了对 {origin} 的请求。请在 plugins/visage/visage.yml 的 ui.csp.connect-src 下添加 "{origin}"，然后重新加载 Stash。每次更新 Visage 后都需重新添加。`,
+        'backend.mixedContent': `Stash 通过 https 打开，因此浏览器阻止了 http 地址 {url}。请通过 https 提供 Visage Server（例如通过反向代理），或通过 http 打开 Stash。`,
+        'backend.loopbackRemote': `localhost 指的是这台设备，而不是你的服务器。请在 Visage 设置中使用服务器的网络地址，例如 http://192.168.1.50:7860。`,
+        'batch.failedReason': `{count} 个无法扫描：{reason}`,
     };
 
     const bg = {
@@ -12598,17 +14864,13 @@
         'backendSettings.hintPrefix': `Искате ли изображенията ви да останат във вашата мрежа?`,
         'backendSettings.hintLink': `Стартирайте частен сървър чрез Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Политиката за сигурност на браузъра (CSP) по подразбиране позволява само`,
-        'backendSettings.csp2': `. За да достигнете до локален бекенд на друг адрес (напр. IP на вашата LAN), добавете го към`,
-        'backendSettings.csp3': `списъка в`,
-        'backendSettings.csp4': `файла в папката за плъгини на Stash, в противен случай заявките ще бъдат блокирани. Забележка: актуализирането на Visage преинсталира`,
-        'backendSettings.csp5': `, така че това трябва да се приложи отново след всяка актуализация.`,
         'backendSettings.testing': `Тестване на връзката…`,
         'backendSettings.testConnection': `Тествай връзката`,
         'backendSettings.testingShort': `Тестване…`,
         'backendSettings.cancel': `Отказ`,
         'backendSettings.save': `Запазване`,
         'backendSettings.feedback.reachable': `Връзката е успешна. Бекендът е готов.`,
+        'backendSettings.feedback.restart': `Връзката е успешна. Изтеглени са нови данни. Рестартирайте Visage Server, за да ги използвате.`,
         'backendSettings.feedback.degraded': `Бекендът е достъпен, но деградиран (моделите или индексът не са заредени).`,
         'backendSettings.feedback.unreachable': `Бекендът е недостъпен. Проверете URL адреса и се уверете, че бекендът работи.`,
         // ---- Stash Sync ----
@@ -12622,10 +14884,7 @@
         'backendSettings.sync.alreadyRunning': `Синхронизацията вече е в ход`,
         'backendSettings.sync.error': `Синхронизацията е неуспешна`,
         'backendSettings.sync.connectionLost': `Връзката е прекъсната`,
-        'faceMatch.title': `ТЕКУЩ КАДЪР`,
         'faceMatch.close': `Затваряне`,
-        'faceMatch.facesSelected': `Намерени лица: {faces} · избрани: {selected}`,
-        'faceMatch.inScene': `· {count} в сцената`,
         'faceMatch.stashboxMissing': `Не е конфигуриран stash-box.`,
         'faceMatch.stashboxMissingBody': ` Добавете доставчик на stash-box в Settings → Metadata Providers, за да активирате импортирането на изпълнители.`,
         'faceMatch.stashboxWrongName': `Не е намерен доставчик "StashDB".`,
@@ -12633,55 +14892,33 @@
         'faceMatch.learnMore': `Научете повече.`,
         'faceMatch.scanning': `Сканиране • разпознаване на лица…`,
         'faceMatch.faceAlt': `Лице {index}`,
-        'faceMatch.minConf': `Мин. ув.`,
-        'faceMatch.minConfTitle': `Минимална увереност: {percent}%`,
         'faceMatch.detected': `Открито`,
         'faceMatch.detectedFaceAlt': `Открито лице`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Подкрепа в Patreon`,
         'faceMatch.ofSelected': `Избрани {selected} от {total}`,
-        'faceMatch.allInScene': `Намерени лица: {total} · всички в сцената`,
-        'faceMatch.clickToSelect': `Намерени лица: {total} · щракнете, за да изберете`,
+        'faceMatch.clickToSelect': `Щракнете върху съвпадение, за да го изберете`,
         'faceMatch.kbSwitch': `Превключване на лица`,
         'faceMatch.kbSelect': `Избор на изпълнители`,
         'faceMatch.kbToggle': `Превключване на избора`,
         'faceMatch.kbAddInstant': `Shift+щракване за незабавно добавяне`,
-        'faceMatch.selectBest': `Изберете най-добрите съвпадения`,
-        'faceMatch.adding': `Добавяне...`,
-        'faceMatch.done': `Готово ({count})`,
-        'faceMatch.toast.added': `Изпълнителят е добавен към {target}.`,
         'faceMatch.toast.addError': `Неуспешно добавяне на изпълнител: {error}`,
         'faceMatch.toast.noStashbox': `Не е конфигуриран stash-box. Добавете доставчик на stash-box в Settings → Metadata Providers, за да активирате импортирането на изпълнители. Вижте {url}`,
         'faceMatch.toast.noProvider': `Не е намерен доставчик "StashDB". Преименувайте доставчика на "StashDB" в Settings → Metadata Providers, за да активирате импортирането на изпълнители.`,
         'faceMatch.toast.configureProvider': `Конфигурирайте доставчик на stash-box в Settings → Metadata Providers, за да активирате импортирането на изпълнители.`,
-        'faceMatch.toast.addedMultiple': `Добавени изпълнители: {count} към {target}.`,
-        'sprite.title': `ИЗПЪЛНИТЕЛИ НА СЦЕНАТА`,
+        'faceMatch.toast.linked': `Свързани {count} stash ID{s} с този изпълнител.`,
+        'sprite.title': `Кой е в тази сцена?`,
         'sprite.close': `Затвори`,
-        'sprite.foundConfirmed': `Намерени: {found} · потвърдени: {confirmed}`,
-        'sprite.confidence': `увереност`,
-        'sprite.name': `име`,
-        'sprite.hits': `съвпадения`,
-        'sprite.minConf': `Мин. ув.`,
-        'sprite.minConfTitle': `Минимална увереност: {percent}%`,
         'sprite.scanning': `Сканиране на Visage…`,
         'sprite.cancel': `Отказ`,
         'sprite.empty': `В този спрайт не са идентифицирани изпълнители.`,
         'sprite.detectedFaceAlt': `Открито лице`,
-        'sprite.spriteLabel': `СПРАЙТ`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `В сцената`,
         'sprite.hitsCount': `Съвпадения: {count}`,
         'sprite.totalTime': `Общо {time}`,
-        'sprite.alreadyInScene': `Вече в сцената`,
-        'sprite.clickToConfirm': `Щракнете, за да потвърдите`,
-        'sprite.confirmed': `Потвърдено`,
         'sprite.supportPatreon': `Подкрепа в Patreon`,
         'sprite.confirmedCount': `Потвърдени {confirmed} от {total}`,
-        'sprite.shownHint': `Показани: {shown} (общо {total}) · щракнете за потвърждение · ←→ навигация · Enter потвърждение`,
         'sprite.confirmHint': `Щракнете за потвърждение · ←→ навигация · Enter потвърждение`,
         'sprite.adding': `Добавяне...`,
-        'sprite.done': `Готово ({count})`,
         'gender.male': `Мъж`,
         'gender.female': `Жена`,
         'gender.transMale': `Трансджендър мъж`,
@@ -12694,10 +14931,9 @@
         'card.select': `Изберете {name}`,
         'card.deselect': `Отмяна на избора на {name}`,
         'card.openOn': `Отваряне в {source}`,
-        'search.overlayHint': `Плъзнете, за да изберете лице — Enter, за да сканирате целия кадър — Esc, за да отмените`,
+        'search.overlayHint': `Плъзнете около лице. Щракнете или натиснете Enter за целия кадър. Esc за отказ.`,
         'search.noFaces': `В избраната област не са открити лица. Опитайте по-плътно изрязване или натиснете Enter, за да сканирате целия кадър.`,
         'search.captureMediaFail': `Неуспешно заснемане на медията. Уверете се, че сцената/изображението е напълно заредено.`,
-        'search.healthBanner': `API за разпознаване на лица е недостъпен. Стартирайте бекенда и опитайте отново.`,
         'search.failed': `Търсенето на лице се провали: {error}`,
         'search.fetchImageFail': `Неуспешно извличане на изображение от Stash.`,
         'search.captureFail': `Неуспешно заснемане на изображение: {error}`,
@@ -12705,17 +14941,45 @@
         'search.captureFrameFail': `Неуспешно заснемане на текущия кадър.`,
         'search.captureFrameFail2': `Грешка при заснемане на текущия кадър.`,
         'search.selectFaceVideo': `Изберете лице в областта на видеоплейъра.`,
-        'search.menuItemTitle': `Плъзнете рамка около лице или натиснете Enter, за да сканирате целия кадър, за да потърсите съвпадения в StashDB`,
-        'search.currentFrame': `Visage: текущ кадър`,
+        'search.menuItemTitle': `Разберете кой е в този кадър. Плъзнете рамка около лице или щракнете за целия кадър.`,
+        'search.currentFrame': `Visage: Разпознай кадъра`,
+        'search.identifyFromImage': `Visage: Разпознай`,
+        'search.identifyMenuTitle': `Сравни изображението на този изпълнител със своите stash-box и свържи stash ID`,
+        'search.noPerformerImage': `Няма намерено изображение на изпълнител на тази страница.`,
         'scene.noSprite': `За тази сцена не е намерен нито спрайт лист, нито превю видео. Генерирайте ги в настройките на сцената и опитайте отново.`,
         'scene.noFaces': `В спрайт листа или превю видеото на тази сцена не са открити лица или изпълнители.`,
-        'scene.healthBanner': `API за разпознаване на лица е недостъпен. Стартирайте бекенда и опитайте отново.`,
         'scene.failed': `Сканирането на сцената се провали: {error}`,
-        'scene.menuItemTitle': `Идентифицирайте всеки изпълнител в сцената (изисква генериран спрайт лист или превю видео)`,
-        'scene.wholeScene': `Visage: цялата сцена`,
+        'scene.menuItemTitle': `Намерете всички в тази сцена. Нужен е генериран sprite sheet или видео за преглед.`,
+        'scene.wholeScene': `Visage: Разпознай сцената`,
+        'scene.deepScan': `Visage: Дълбоко сканиране`,
+        'scene.deepScanTitle': `Сканира кадри от видеото в пълен размер на вашия Visage Server. По-бавно от сканирането на сцената, открива повече изпълнители.`,
+        'scene.deepSprite': `Търсене на лица в спрайт листа`,
+        'scene.deepFrames': `Сканиране на видео кадри`,
+        'scene.deepNoFaces': `Не са открити изпълнители във видео кадрите на тази сцена.`,
+        'scene.deepNoFile': `Тази сцена няма видео файл за сканиране.`,
+        'scene.deepNoResult': `Дълбокото сканиране приключи без резултат. Опитайте отново.`,
+        'scene.deepUpsellTitle': `Дълбоко сканиране с Visage Server`,
+        'scene.deepUpsellBody': `Дълбокото сканиране чете видеокадри в пълен размер от вашия собствен Stash. Работи само на Visage Server, вашия частен сървър, а не в споделения Cloud. Видеоклиповете ви остават на вашата машина. Идва с подкрепа в Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server не приема дълбоко сканиране от {origin}. Добавете "{origin}" към allowed_origins във visage.toml, след това рестартирайте Visage Server.`,
+        'scene.deepBusy': `Visage Server вече изпълнява дълбоко сканиране. Опитайте отново, когато приключи.`,
+        'scene.deepUnavailable': `Дълбокото сканиране е изключено на този Visage Server. Задайте url във visage.toml, инсталирайте ffmpeg, след това рестартирайте Visage Server.`,
+        'batch.deepMenuItem': `Дълбоко сканиране с Visage`,
+        'batch.deepTitle': `Дълбоко сканиране на сцени: {count}`,
+        'batch.upsellCta': `Вземете Visage Server в Patreon`,
+        'batch.upsellHaveServer': `Имам сървър`,
+        'batch.upsellClose': `Не сега`,
         'banner.changeBackend': `Смяна на бекенда`,
         'banner.dismiss': `Отхвърляне`,
         'error.dismiss': `Отхвърляне`,
+        'error.retry': `Опитайте отново`,
+        'error.undo': `Отмяна`,
+        'error.undone': `Промяната е отменена.`,
+        'error.undoFailed': `Отмяната не бе успешна: {error}`,
+        'backend.busy': `Услугата за разпознаване на лица е заета или се стартира. Опитайте отново след малко.`,
+        'backend.serverError': `Услугата за разпознаване на лица срещна проблем с тази заявка. Опитайте отново.`,
+        'backend.unreachableCloud': `Облачната услуга за разпознаване на лица е недостъпна. Проверете връзката си и опитайте отново.`,
+        'backend.notBackend': `Сървърът на {url} не е бекенд на Visage. Проверете адреса в настройките на Visage.`,
+        'backend.unreachableLocal': `Сървърът ви за разпознаване на лица на {url} е недостъпен. Стартирайте го и опитайте отново.`,
         'firstRun.title': `Настройте бекенда на Visage`,
         'firstRun.subtitle': `Visage изпраща изображения на лица към бекенда за разпознаване. Изберете къде да го стартирате.`,
         'firstRun.cloud': `Използване на облака Hugging Face`,
@@ -12731,6 +14995,53 @@
         'frame.close': `Затваряне на избора на кадър`,
         'frame.seekFail': `Неуспешно превъртане на видеоплейъра.`,
         'frame.selectAt': `Изберете кадър с лице на {time} s`,
+        'card.existing.scenes': `В сцената`,
+        'card.existing.images': `В изображението`,
+        'card.existing.performers': `Свързан`,
+        'faceMatch.title.scenes': `Кой е в този кадър?`,
+        'faceMatch.title.images': `Кой е в това изображение?`,
+        'faceMatch.title.performers': `Разпознаване на този изпълнител`,
+        'faceMatch.showMore': `Покажи още {count}`,
+        'faceMatch.showFewer': `Покажи по-малко`,
+        'faceMatch.allExisting.scenes': `Всички намерени вече са в тази сцена`,
+        'faceMatch.allExisting.images': `Всички намерени вече са в това изображение`,
+        'faceMatch.allExisting.performers': `Този изпълнител вече е свързан`,
+        'faceMatch.confirm.scenes': `Добави към сцената ({count})`,
+        'faceMatch.confirm.images': `Добави към изображението ({count})`,
+        'faceMatch.confirm.performers': `Свържи ({count})`,
+        'faceMatch.adding.scenes': `Добавяне…`,
+        'faceMatch.adding.performers': `Свързване…`,
+        'faceMatch.toast.added.scenes': `{name} е добавен(а) към тази сцена.`,
+        'faceMatch.toast.added.images': `{name} е добавен(а) към това изображение.`,
+        'faceMatch.toast.addedMany.scenes': `Добавени изпълнители към сцената: {count}.`,
+        'faceMatch.toast.addedMany.images': `Добавени изпълнители към изображението: {count}.`,
+        'sprite.showMore': `Покажи по-малко вероятни съвпадения ({count})`,
+        'sprite.showFewer': `Скрий по-малко вероятните съвпадения`,
+        'search.overlayHintImage': `Плъзнете около лице. Щракнете или натиснете Enter за цялото изображение. Esc за отказ.`,
+        'search.noFacesPerformer': `Не е намерено лице в изображението на този изпълнител.`,
+        'search.selectAgain': `Избери отново`,
+        'search.identifyImage': `Visage: Разпознай изображението`,
+        'search.imageMenuTitle': `Разберете кой е в това изображение. Плъзнете рамка около лице или щракнете за цялото изображение.`,
+        'faceMatch.adding.images': `Добавяне…`,
+        'sprite.confirm': `Добави към сцената ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `На {url}/health няма нищо. Премахнете пътя след порта, например http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Запазване въпреки това`,
+        'backendSettings.sync.off': `Синхронизацията със Stash е изключена. Добавете url във visage.toml в папката с данни на сървъра, след това рестартирайте Visage Server.`,
+        'backendSettings.sync.lastError': `Последната синхронизация е неуспешна: {error}`,
+        'scene.deepReady': `Дълбоко сканиране: готово.`,
+        'scene.deepOffNoStash': `Дълбоко сканиране: изключено. Няма url на Stash във visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Дълбоко сканиране: изключено. ffmpeg не е намерен. Инсталирайте ffmpeg или стартирайте Visage Server с --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Дълбоко сканиране: изключено. Намереният ffmpeg е статична компилация, която не работи със Stash през https. Инсталирайте ffmpeg на системата си.`,
+        'scene.deepUpdateServer': `Дълбоко сканиране: обновете Visage Server до най-новата версия.`,
+        'scene.deepNeedsNewerServer': `Дълбокото сканиране изисква по-нов Visage Server. Обновете Visage Server, след това презаредете тази страница.`,
+        'scene.deepOriginWillRefuse': `Дълбокото сканиране ще откаже тази страница ({origin}). Добавете я към allowed_origins във visage.toml, след това рестартирайте Visage Server.`,
+        'scene.deepOtherStash': `Visage Server чете от {stash_url}, а не от този Stash ({origin}). Насочете url във visage.toml към този Stash, след това рестартирайте Visage Server.`,
+        'scene.serverScanFailed': `Visage Server не успя да сканира тази сцена: {error}`,
+        'backend.cspBlocked': `Stash блокира заявките към {origin}. Добавете "{origin}" в ui.csp.connect-src в plugins/visage/visage.yml, след това презаредете Stash. Повтаряйте това след всяко обновяване на Visage.`,
+        'backend.mixedContent': `Stash е отворен през https, затова браузърът блокира http адреса {url}. Предоставете Visage Server през https (например през вашия reverse proxy) или отворете Stash през http.`,
+        'backend.loopbackRemote': `localhost означава това устройство, а не вашия сървър. В настройките на Visage използвайте мрежовия адрес на сървъра, например http://192.168.1.50:7860.`,
+        'batch.failedReason': `Неуспешно сканиране ({count}): {reason}`,
     };
 
     const ru = {
@@ -12745,17 +15056,13 @@
         'backendSettings.hintPrefix': `Хотите, чтобы изображения оставались в вашей сети?`,
         'backendSettings.hintLink': `Запустите частный сервер через Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Политика безопасности браузера (CSP) по умолчанию разрешает только`,
-        'backendSettings.csp2': `. Чтобы получить доступ к локальному бэкенду по другому адресу (например, IP вашей локальной сети), добавьте его в`,
-        'backendSettings.csp3': `список в`,
-        'backendSettings.csp4': `файле в папке плагинов Stash, иначе запросы будут заблокированы. Примечание: обновление Visage переустанавливает`,
-        'backendSettings.csp5': `, поэтому это нужно повторять после каждого обновления.`,
         'backendSettings.testing': `Проверка подключения…`,
         'backendSettings.testConnection': `Проверить подключение`,
         'backendSettings.testingShort': `Проверка…`,
         'backendSettings.cancel': `Отмена`,
         'backendSettings.save': `Сохранить`,
         'backendSettings.feedback.reachable': `Подключение успешно. Бэкенд готов.`,
+        'backendSettings.feedback.restart': `Подключение успешно. Загружены новые данные. Перезапустите Visage Server, чтобы их использовать.`,
         'backendSettings.feedback.degraded': `Бэкенд доступен, но работает с ограничениями (модели или индекс не загружены).`,
         'backendSettings.feedback.unreachable': `Бэкенд недоступен. Проверьте URL и убедитесь, что бэкенд запущен.`,
         // ---- Stash Sync ----
@@ -12769,10 +15076,7 @@
         'backendSettings.sync.alreadyRunning': `Синхронизация уже выполняется`,
         'backendSettings.sync.error': `Ошибка синхронизации`,
         'backendSettings.sync.connectionLost': `Соединение потеряно`,
-        'faceMatch.title': `ТЕКУЩИЙ КАДР`,
         'faceMatch.close': `Закрыть`,
-        'faceMatch.facesSelected': `Найдено лиц: {faces} · выбрано: {selected}`,
-        'faceMatch.inScene': `· {count} в сцене`,
         'faceMatch.stashboxMissing': `Stash-box не настроен.`,
         'faceMatch.stashboxMissingBody': ` Добавьте провайдера stash-box в Settings → Metadata Providers, чтобы включить импорт исполнителей.`,
         'faceMatch.stashboxWrongName': `Провайдер "StashDB" не найден.`,
@@ -12780,55 +15084,33 @@
         'faceMatch.learnMore': `Подробнее.`,
         'faceMatch.scanning': `Сканирование • распознавание лиц…`,
         'faceMatch.faceAlt': `Лицо {index}`,
-        'faceMatch.minConf': `Мин. дост.`,
-        'faceMatch.minConfTitle': `Минимальная достоверность: {percent}%`,
         'faceMatch.detected': `Обнаружено`,
         'faceMatch.detectedFaceAlt': `Обнаруженное лицо`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Поддержать на Patreon`,
         'faceMatch.ofSelected': `Выбрано {selected} из {total}`,
-        'faceMatch.allInScene': `Найдено лиц: {total} · все в сцене`,
-        'faceMatch.clickToSelect': `Найдено лиц: {total} · нажмите, чтобы выбрать`,
+        'faceMatch.clickToSelect': `Нажмите на совпадение, чтобы выбрать его`,
         'faceMatch.kbSwitch': `Переключение лиц`,
         'faceMatch.kbSelect': `Выбор исполнителей`,
         'faceMatch.kbToggle': `Переключить выбор`,
         'faceMatch.kbAddInstant': `Shift+клик, чтобы добавить сразу`,
-        'faceMatch.selectBest': `Выбрать лучшие совпадения`,
-        'faceMatch.adding': `Добавление...`,
-        'faceMatch.done': `Готово ({count})`,
-        'faceMatch.toast.added': `Исполнитель добавлен в {target}.`,
         'faceMatch.toast.addError': `Не удалось добавить исполнителя: {error}`,
         'faceMatch.toast.noStashbox': `Stash-box не настроен. Добавьте провайдера stash-box в Settings → Metadata Providers, чтобы включить импорт исполнителей. См. {url}`,
         'faceMatch.toast.noProvider': `Провайдер "StashDB" не найден. Переименуйте провайдера в "StashDB" в Settings → Metadata Providers, чтобы включить импорт исполнителей.`,
         'faceMatch.toast.configureProvider': `Настройте провайдера stash-box в Settings → Metadata Providers, чтобы включить импорт исполнителей.`,
-        'faceMatch.toast.addedMultiple': `Добавлено исполнителей: {count} в {target}.`,
-        'sprite.title': `ИСПОЛНИТЕЛИ СЦЕНЫ`,
+        'faceMatch.toast.linked': `Привязано {count} stash ID к этому исполнителю.`,
+        'sprite.title': `Кто в этой сцене?`,
         'sprite.close': `Закрыть`,
-        'sprite.foundConfirmed': `Найдено: {found} · подтверждено: {confirmed}`,
-        'sprite.confidence': `достоверность`,
-        'sprite.name': `имя`,
-        'sprite.hits': `совпадения`,
-        'sprite.minConf': `Мин. дост.`,
-        'sprite.minConfTitle': `Минимальная достоверность: {percent}%`,
         'sprite.scanning': `Сканирование Visage…`,
         'sprite.cancel': `Отмена`,
         'sprite.empty': `В этом спрайте исполнители не обнаружены.`,
         'sprite.detectedFaceAlt': `Обнаруженное лицо`,
-        'sprite.spriteLabel': `СПРАЙТ`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `В сцене`,
         'sprite.hitsCount': `Совпадений: {count}`,
         'sprite.totalTime': `Всего {time}`,
-        'sprite.alreadyInScene': `Уже в сцене`,
-        'sprite.clickToConfirm': `Нажмите для подтверждения`,
-        'sprite.confirmed': `Подтверждено`,
         'sprite.supportPatreon': `Поддержать на Patreon`,
         'sprite.confirmedCount': `Подтверждено {confirmed} из {total}`,
-        'sprite.shownHint': `Показано: {shown} (всего {total}) · нажмите для подтверждения · ←→ навигация · Enter подтверждение`,
         'sprite.confirmHint': `Нажмите для подтверждения · ←→ навигация · Enter подтверждение`,
         'sprite.adding': `Добавление...`,
-        'sprite.done': `Готово ({count})`,
         'gender.male': `Мужчина`,
         'gender.female': `Женщина`,
         'gender.transMale': `Трансгендерный мужчина`,
@@ -12841,10 +15123,9 @@
         'card.select': `Выбрать {name}`,
         'card.deselect': `Снять выбор с {name}`,
         'card.openOn': `Открыть на {source}`,
-        'search.overlayHint': `Перетащите, чтобы выделить лицо — Enter, чтобы просканировать весь кадр — Esc, чтобы отменить`,
+        'search.overlayHint': `Обведите лицо рамкой. Нажмите или Enter для всего кадра. Esc для отмены.`,
         'search.noFaces': `В выбранной области лица не найдены. Попробуйте более плотный кадр или нажмите Enter, чтобы просканировать весь кадр.`,
         'search.captureMediaFail': `Не удалось захватить медиа. Убедитесь, что сцена/изображение полностью загружены.`,
-        'search.healthBanner': `API распознавания лиц недоступен. Запустите бэкенд и попробуйте снова.`,
         'search.failed': `Поиск лиц не удался: {error}`,
         'search.fetchImageFail': `Не удалось получить изображение из Stash.`,
         'search.captureFail': `Не удалось захватить изображение: {error}`,
@@ -12852,17 +15133,45 @@
         'search.captureFrameFail': `Не удалось захватить текущий кадр.`,
         'search.captureFrameFail2': `Ошибка при захвате текущего кадра.`,
         'search.selectFaceVideo': `Выделите лицо в области видеоплеера.`,
-        'search.menuItemTitle': `Перетащите рамку вокруг лица или нажмите Enter, чтобы просканировать весь кадр и выполнить поиск совпадений в StashDB`,
-        'search.currentFrame': `Visage: текущий кадр`,
+        'search.menuItemTitle': `Узнайте, кто в этом кадре. Обведите лицо рамкой или нажмите для всего кадра.`,
+        'search.currentFrame': `Visage: Распознать кадр`,
+        'search.identifyFromImage': `Visage: Распознать`,
+        'search.identifyMenuTitle': `Сравнить изображение исполнителя с вашими stash-box и связать stash ID`,
+        'search.noPerformerImage': `Изображение исполнителя на этой странице не найдено.`,
         'scene.noSprite': `Для этой сцены не найдено ни спрайт-листа, ни превью-видео. Создайте их в настройках сцены и попробуйте снова.`,
         'scene.noFaces': `В спрайт-листе или превью-видео этой сцены не найдено лиц или исполнителей.`,
-        'scene.healthBanner': `API распознавания лиц недоступен. Запустите бэкенд и попробуйте снова.`,
         'scene.failed': `Сканирование сцены не удалось: {error}`,
-        'scene.menuItemTitle': `Определите каждого исполнителя в сцене (требуется сгенерированный спрайт-лист или превью-видео)`,
-        'scene.wholeScene': `Visage: вся сцена`,
+        'scene.menuItemTitle': `Найдите всех в этой сцене. Нужен сгенерированный sprite sheet или видео превью.`,
+        'scene.wholeScene': `Visage: Распознать сцену`,
+        'scene.deepScan': `Visage: Глубокое сканирование`,
+        'scene.deepScanTitle': `Сканирует кадры видео в полном размере на вашем Visage Server. Медленнее сканирования сцены, находит больше исполнителей.`,
+        'scene.deepSprite': `Поиск лиц в спрайт-листе`,
+        'scene.deepFrames': `Сканирование кадров видео`,
+        'scene.deepNoFaces': `В кадрах видео этой сцены не найдено исполнителей.`,
+        'scene.deepNoFile': `У этой сцены нет видеофайла для сканирования.`,
+        'scene.deepNoResult': `Глубокое сканирование завершилось без результата. Попробуйте ещё раз.`,
+        'scene.deepUpsellTitle': `Глубокое сканирование с Visage Server`,
+        'scene.deepUpsellBody': `Глубокое сканирование читает кадры видео в полном размере из вашего собственного Stash. Оно работает только на Visage Server, вашем личном сервере, а не в общем Cloud. Ваши видео остаются на вашем компьютере. Доступно с поддержкой на Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server не принимает глубокое сканирование с {origin}. Добавьте "{origin}" в allowed_origins в visage.toml, затем перезапустите Visage Server.`,
+        'scene.deepBusy': `Visage Server уже выполняет глубокое сканирование. Попробуйте ещё раз, когда оно закончится.`,
+        'scene.deepUnavailable': `Глубокое сканирование отключено на этом Visage Server. Укажите url в visage.toml, установите ffmpeg, затем перезапустите Visage Server.`,
+        'batch.deepMenuItem': `Глубокое сканирование с Visage`,
+        'batch.deepTitle': `Глубокое сканирование сцен: {count}`,
+        'batch.upsellCta': `Получить Visage Server на Patreon`,
+        'batch.upsellHaveServer': `У меня есть сервер`,
+        'batch.upsellClose': `Не сейчас`,
         'banner.changeBackend': `Сменить бэкенд`,
         'banner.dismiss': `Отклонить`,
         'error.dismiss': `Отклонить`,
+        'error.retry': `Повторить`,
+        'error.undo': `Отменить`,
+        'error.undone': `Изменение отменено.`,
+        'error.undoFailed': `Не удалось отменить: {error}`,
+        'backend.busy': `Сервис распознавания лиц занят или запускается. Попробуйте снова через минуту.`,
+        'backend.serverError': `Сервис распознавания лиц не смог обработать этот запрос. Попробуйте снова.`,
+        'backend.unreachableCloud': `Облачный сервис распознавания лиц недоступен. Проверьте подключение и попробуйте снова.`,
+        'backend.notBackend': `Сервер по адресу {url} не является бэкендом Visage. Проверьте адрес в настройках Visage.`,
+        'backend.unreachableLocal': `Ваш сервер распознавания лиц по адресу {url} недоступен. Запустите его и попробуйте снова.`,
         'firstRun.title': `Настройте бэкенд Visage`,
         'firstRun.subtitle': `Visage отправляет изображения лиц в бэкенд для распознавания. Выберите, где его запустить.`,
         'firstRun.cloud': `Использовать облако Hugging Face`,
@@ -12878,6 +15187,53 @@
         'frame.close': `Закрыть выбор кадра`,
         'frame.seekFail': `Не удалось перемотать видеоплеер.`,
         'frame.selectAt': `Выбрать кадр лица на {time} с`,
+        'card.existing.scenes': `В сцене`,
+        'card.existing.images': `На изображении`,
+        'card.existing.performers': `Связан`,
+        'faceMatch.title.scenes': `Кто в этом кадре?`,
+        'faceMatch.title.images': `Кто на этом изображении?`,
+        'faceMatch.title.performers': `Сопоставить исполнителя`,
+        'faceMatch.showMore': `Показать ещё {count}`,
+        'faceMatch.showFewer': `Показать меньше`,
+        'faceMatch.allExisting.scenes': `Все найденные уже есть в этой сцене`,
+        'faceMatch.allExisting.images': `Все найденные уже есть на этом изображении`,
+        'faceMatch.allExisting.performers': `Этот исполнитель уже связан`,
+        'faceMatch.confirm.scenes': `Добавить в сцену ({count})`,
+        'faceMatch.confirm.images': `Добавить к изображению ({count})`,
+        'faceMatch.confirm.performers': `Связать ({count})`,
+        'faceMatch.adding.scenes': `Добавление…`,
+        'faceMatch.adding.performers': `Связывание…`,
+        'faceMatch.toast.added.scenes': `{name} добавлен(а) в эту сцену.`,
+        'faceMatch.toast.added.images': `{name} добавлен(а) к этому изображению.`,
+        'faceMatch.toast.addedMany.scenes': `Добавлено исполнителей в сцену: {count}.`,
+        'faceMatch.toast.addedMany.images': `Добавлено исполнителей к изображению: {count}.`,
+        'sprite.showMore': `Показать менее вероятные совпадения ({count})`,
+        'sprite.showFewer': `Скрыть менее вероятные совпадения`,
+        'search.overlayHintImage': `Обведите лицо рамкой. Нажмите или Enter для всего изображения. Esc для отмены.`,
+        'search.noFacesPerformer': `На изображении этого исполнителя не найдено лицо.`,
+        'search.selectAgain': `Выбрать снова`,
+        'search.identifyImage': `Visage: Распознать изображение`,
+        'search.imageMenuTitle': `Узнайте, кто на этом изображении. Обведите лицо рамкой или нажмите для всего изображения.`,
+        'faceMatch.adding.images': `Добавление…`,
+        'sprite.confirm': `Добавить в сцену ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `По адресу {url}/health ничего нет. Удалите путь после порта, например http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Всё равно сохранить`,
+        'backendSettings.sync.off': `Синхронизация со Stash отключена. Добавьте url в visage.toml в папке данных сервера, затем перезапустите Visage Server.`,
+        'backendSettings.sync.lastError': `Последняя синхронизация не удалась: {error}`,
+        'scene.deepReady': `Глубокое сканирование: готово.`,
+        'scene.deepOffNoStash': `Глубокое сканирование: отключено. В visage.toml нет url Stash.`,
+        'scene.deepOffNoFfmpeg': `Глубокое сканирование: отключено. ffmpeg не найден. Установите ffmpeg или запустите Visage Server с --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Глубокое сканирование: отключено. Найденный ffmpeg является статической сборкой, которая не работает со Stash по https. Установите системный ffmpeg.`,
+        'scene.deepUpdateServer': `Глубокое сканирование: обновите Visage Server до последней версии.`,
+        'scene.deepNeedsNewerServer': `Для глубокого сканирования нужен более новый Visage Server. Обновите Visage Server, затем перезагрузите эту страницу.`,
+        'scene.deepOriginWillRefuse': `Глубокое сканирование отклонит эту страницу ({origin}). Добавьте её в allowed_origins в visage.toml, затем перезапустите Visage Server.`,
+        'scene.deepOtherStash': `Visage Server читает данные из {stash_url}, а не из этого Stash ({origin}). Укажите этот Stash в url в visage.toml, затем перезапустите Visage Server.`,
+        'scene.serverScanFailed': `Visage Server не смог просканировать эту сцену: {error}`,
+        'backend.cspBlocked': `Stash блокирует запросы к {origin}. Добавьте "{origin}" в ui.csp.connect-src в plugins/visage/visage.yml, затем перезагрузите Stash. Повторяйте это после каждого обновления Visage.`,
+        'backend.mixedContent': `Stash открыт по https, поэтому браузер блокирует http-адрес {url}. Откройте доступ к Visage Server по https (например, через обратный прокси) или откройте Stash по http.`,
+        'backend.loopbackRemote': `localhost означает это устройство, а не ваш сервер. В настройках Visage укажите сетевой адрес сервера, например http://192.168.1.50:7860.`,
+        'batch.failedReason': `Не удалось просканировать ({count}): {reason}`,
     };
 
     const id = {
@@ -12892,17 +15248,13 @@
         'backendSettings.hintPrefix': `Ingin gambar tetap berada di jaringan Anda?`,
         'backendSettings.hintLink': `Jalankan server pribadi melalui Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Kebijakan keamanan browser (CSP) hanya mengizinkan`,
-        'backendSettings.csp2': `secara default. Untuk menjangkau backend lokal di alamat lain (mis. IP LAN Anda), tambahkan ke`,
-        'backendSettings.csp3': `di dalam`,
-        'backendSettings.csp4': `di dalam folder plugin Stash Anda, jika tidak, permintaan akan diblokir. Catatan: memperbarui Visage akan menginstal ulang`,
-        'backendSettings.csp5': `, jadi ini harus diterapkan ulang setelah setiap pembaruan.`,
         'backendSettings.testing': `Menguji koneksi…`,
         'backendSettings.testConnection': `Uji koneksi`,
         'backendSettings.testingShort': `Menguji…`,
         'backendSettings.cancel': `Batal`,
         'backendSettings.save': `Simpan`,
         'backendSettings.feedback.reachable': `Koneksi berhasil. Backend siap.`,
+        'backendSettings.feedback.restart': `Koneksi berhasil. Data baru telah diunduh. Mulai ulang Visage Server untuk menggunakannya.`,
         'backendSettings.feedback.degraded': `Backend terjangkau tetapi menurun (model atau indeks tidak dimuat).`,
         'backendSettings.feedback.unreachable': `Backend tidak terjangkau. Periksa URL dan pastikan backend berjalan.`,
         // ---- Stash Sync ----
@@ -12916,10 +15268,7 @@
         'backendSettings.sync.alreadyRunning': `Sinkronisasi sedang berlangsung`,
         'backendSettings.sync.error': `Sinkronisasi gagal`,
         'backendSettings.sync.connectionLost': `Koneksi terputus`,
-        'faceMatch.title': `BINGKAI SAAT INI`,
         'faceMatch.close': `Tutup`,
-        'faceMatch.facesSelected': `{faces} wajah ditemukan · {selected} dipilih`,
-        'faceMatch.inScene': `· {count} dalam scene`,
         'faceMatch.stashboxMissing': `Tidak ada stash-box yang dikonfigurasi.`,
         'faceMatch.stashboxMissingBody': ` Tambahkan penyedia stash-box di Pengaturan → Penyedia Metadata untuk mengaktifkan impor pemain.`,
         'faceMatch.stashboxWrongName': `Tidak ditemukan penyedia "StashDB".`,
@@ -12927,55 +15276,33 @@
         'faceMatch.learnMore': `Pelajari lebih lanjut.`,
         'faceMatch.scanning': `Memindai • pengenalan wajah…`,
         'faceMatch.faceAlt': `Wajah {index}`,
-        'faceMatch.minConf': `Kepercayaan min.`,
-        'faceMatch.minConfTitle': `Kepercayaan minimum: {percent}%`,
         'faceMatch.detected': `Terdeteksi`,
         'faceMatch.detectedFaceAlt': `Wajah terdeteksi`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Dukung di Patreon`,
         'faceMatch.ofSelected': `{selected} dari {total} dipilih`,
-        'faceMatch.allInScene': `{total} wajah ditemukan · semua dalam scene`,
-        'faceMatch.clickToSelect': `{total} wajah ditemukan · klik untuk memilih`,
+        'faceMatch.clickToSelect': `Klik kecocokan untuk memilihnya`,
         'faceMatch.kbSwitch': `Ganti wajah`,
         'faceMatch.kbSelect': `Pilih pemain`,
         'faceMatch.kbToggle': `Alihkan pemilihan`,
         'faceMatch.kbAddInstant': `Shift+klik untuk menambah langsung`,
-        'faceMatch.selectBest': `Pilih Kecocokan Terbaik`,
-        'faceMatch.adding': `Menambahkan...`,
-        'faceMatch.done': `Selesai ({count})`,
-        'faceMatch.toast.added': `Pemain ditambahkan ke {target}.`,
         'faceMatch.toast.addError': `Gagal menambah pemain: {error}`,
         'faceMatch.toast.noStashbox': `Tidak ada stash-box yang dikonfigurasi. Tambahkan penyedia stash-box di Pengaturan → Penyedia Metadata untuk mengaktifkan impor pemain. Lihat {url}`,
         'faceMatch.toast.noProvider': `Tidak ditemukan penyedia bernama "StashDB". Ganti nama penyedia Anda menjadi "StashDB" di Pengaturan → Penyedia Metadata untuk mengaktifkan impor pemain.`,
         'faceMatch.toast.configureProvider': `Konfigurasi penyedia stash-box di Pengaturan → Penyedia Metadata untuk mengaktifkan impor pemain.`,
-        'faceMatch.toast.addedMultiple': `{count} pemain{s} ditambahkan ke {target}.`,
-        'sprite.title': `PEMERAN SCENE`,
+        'faceMatch.toast.linked': `{count} stash ID{s} ditautkan ke pemain ini.`,
+        'sprite.title': `Siapa di adegan ini?`,
         'sprite.close': `Tutup`,
-        'sprite.foundConfirmed': `{found} ditemukan · {confirmed} dikonfirmasi`,
-        'sprite.confidence': `kepercayaan`,
-        'sprite.name': `nama`,
-        'sprite.hits': `hit`,
-        'sprite.minConf': `Kepercayaan min.`,
-        'sprite.minConfTitle': `Kepercayaan minimum: {percent}%`,
         'sprite.scanning': `Visage Memindai…`,
         'sprite.cancel': `Batal`,
         'sprite.empty': `Tidak ada pemain yang teridentifikasi dalam sprite ini.`,
         'sprite.detectedFaceAlt': `Wajah terdeteksi`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Dalam scene`,
         'sprite.hitsCount': `{count} hit{s}`,
         'sprite.totalTime': `{time} total`,
-        'sprite.alreadyInScene': `Sudah dalam scene`,
-        'sprite.clickToConfirm': `Klik untuk konfirmasi`,
-        'sprite.confirmed': `Dikonfirmasi`,
         'sprite.supportPatreon': `Dukung di Patreon`,
         'sprite.confirmedCount': `{confirmed} dari {total} dikonfirmasi`,
-        'sprite.shownHint': `{shown} ditampilkan ({total} total) · klik untuk konfirmasi · ←→ navigasi · Enter konfirmasi`,
         'sprite.confirmHint': `Klik untuk konfirmasi · ←→ navigasi · Enter konfirmasi`,
         'sprite.adding': `Menambahkan...`,
-        'sprite.done': `Selesai ({count})`,
         'gender.male': `Pria`,
         'gender.female': `Wanita`,
         'gender.transMale': `Pria transgender`,
@@ -12988,10 +15315,9 @@
         'card.select': `Pilih {name}`,
         'card.deselect': `Batalkan pilihan {name}`,
         'card.openOn': `Buka di {source}`,
-        'search.overlayHint': `Seret untuk memilih wajah — Enter untuk memindai seluruh bingkai — Esc untuk membatalkan`,
+        'search.overlayHint': `Seret di sekitar wajah. Klik atau tekan Enter untuk seluruh bingkai. Esc untuk batal.`,
         'search.noFaces': `Tidak ada wajah yang ditemukan pada pilihan tersebut. Coba potongan yang lebih rapat, atau tekan Enter untuk memindai seluruh bingkai.`,
         'search.captureMediaFail': `Tidak dapat menangkap media. Pastikan scene/gambar telah dimuat sepenuhnya.`,
-        'search.healthBanner': `API pengenalan wajah tidak dapat dijangkau. Mulai backend dan coba lagi.`,
         'search.failed': `Pencarian wajah gagal: {error}`,
         'search.fetchImageFail': `Tidak dapat mengambil gambar dari Stash.`,
         'search.captureFail': `Gagal menangkap gambar: {error}`,
@@ -12999,17 +15325,45 @@
         'search.captureFrameFail': `Tidak dapat menangkap bingkai saat ini.`,
         'search.captureFrameFail2': `Gagal menangkap bingkai saat ini.`,
         'search.selectFaceVideo': `Pilih wajah di dalam area pemutar video.`,
-        'search.menuItemTitle': `Seret kotak di sekitar wajah, atau tekan Enter untuk memindai seluruh bingkai, untuk mencari kecocokan di StashDB`,
-        'search.currentFrame': `Visage: Bingkai Saat Ini`,
+        'search.menuItemTitle': `Cari tahu siapa di bingkai ini. Seret kotak di sekitar wajah, atau klik untuk seluruh bingkai.`,
+        'search.currentFrame': `Visage: Kenali bingkai`,
+        'search.identifyFromImage': `Visage: Kenali`,
+        'search.identifyMenuTitle': `Cocokkan gambar performer ini dengan stash-box Anda dan tautkan stash ID`,
+        'search.noPerformerImage': `Gambar pemain tidak ditemukan di halaman ini.`,
         'scene.noSprite': `Tidak ada sprite sheet atau video pratinjau untuk scene ini. Buat di pengaturan Scene, lalu coba lagi.`,
         'scene.noFaces': `Tidak ada wajah atau pemain yang ditemukan di sprite sheet atau video pratinjau scene ini.`,
-        'scene.healthBanner': `API pengenalan wajah tidak dapat dijangkau. Mulai backend dan coba lagi.`,
         'scene.failed': `Pemindaian scene gagal: {error}`,
-        'scene.menuItemTitle': `Identifikasi setiap pemain dalam scene (membutuhkan sprite sheet atau video pratinjau yang dibuat)`,
-        'scene.wholeScene': `Visage: Seluruh Scene`,
+        'scene.menuItemTitle': `Temukan semua orang di adegan ini. Perlu sprite sheet atau video pratinjau yang sudah dibuat.`,
+        'scene.wholeScene': `Visage: Kenali adegan`,
+        'scene.deepScan': `Visage: Pindai mendalam`,
+        'scene.deepScanTitle': `Memindai frame video ukuran penuh di Visage Server Anda. Lebih lambat dari pemindaian scene, menemukan lebih banyak pemain.`,
+        'scene.deepSprite': `Mencari wajah di sprite sheet`,
+        'scene.deepFrames': `Memindai frame video`,
+        'scene.deepNoFaces': `Tidak ada pemain yang ditemukan di frame video scene ini.`,
+        'scene.deepNoFile': `Scene ini tidak memiliki file video untuk dipindai.`,
+        'scene.deepNoResult': `Pemindaian mendalam berakhir tanpa hasil. Coba lagi.`,
+        'scene.deepUpsellTitle': `Pindai mendalam dengan Visage Server`,
+        'scene.deepUpsellBody': `Pindai mendalam membaca frame video ukuran penuh dari Stash Anda sendiri. Fitur ini hanya berjalan di Visage Server, server pribadi Anda, bukan di Cloud bersama. Video Anda tetap di mesin Anda. Tersedia dengan dukungan Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server tidak menerima pemindaian mendalam dari {origin}. Tambahkan "{origin}" ke allowed_origins di visage.toml, lalu mulai ulang Visage Server.`,
+        'scene.deepBusy': `Visage Server sedang menjalankan pemindaian mendalam. Coba lagi setelah selesai.`,
+        'scene.deepUnavailable': `Pemindaian mendalam nonaktif di Visage Server ini. Atur url di visage.toml, pasang ffmpeg, lalu mulai ulang Visage Server.`,
+        'batch.deepMenuItem': `Pindai mendalam dengan Visage`,
+        'batch.deepTitle': `Memindai mendalam {count} scene`,
+        'batch.upsellCta': `Dapatkan Visage Server di Patreon`,
+        'batch.upsellHaveServer': `Saya punya server`,
+        'batch.upsellClose': `Nanti saja`,
         'banner.changeBackend': `Ganti backend`,
         'banner.dismiss': `Tutup`,
         'error.dismiss': `Tutup`,
+        'error.retry': `Coba lagi`,
+        'error.undo': `Urungkan`,
+        'error.undone': `Perubahan diurungkan.`,
+        'error.undoFailed': `Tidak dapat mengurungkan: {error}`,
+        'backend.busy': `Layanan pengenalan wajah sedang sibuk atau sedang dimulai. Coba lagi sebentar lagi.`,
+        'backend.serverError': `Layanan pengenalan wajah mengalami masalah dengan permintaan ini. Coba lagi.`,
+        'backend.unreachableCloud': `Tidak dapat menjangkau layanan pengenalan wajah cloud. Periksa koneksi Anda dan coba lagi.`,
+        'backend.notBackend': `Server di {url} bukan backend Visage. Periksa alamat di pengaturan Visage.`,
+        'backend.unreachableLocal': `Tidak dapat menjangkau server pengenalan wajah Anda di {url}. Jalankan server tersebut dan coba lagi.`,
         'firstRun.title': `Siapkan backend Visage Anda`,
         'firstRun.subtitle': `Visage mengirim gambar wajah ke backend untuk pengenalan. Pilih tempat menjalankannya.`,
         'firstRun.cloud': `Gunakan cloud Hugging Face`,
@@ -13025,6 +15379,53 @@
         'frame.close': `Tutup pemilih bingkai`,
         'frame.seekFail': `Gagal menavigasi pemutar video.`,
         'frame.selectAt': `Pilih bingkai wajah pada {time} detik`,
+        'card.existing.scenes': `Di adegan`,
+        'card.existing.images': `Di gambar`,
+        'card.existing.performers': `Tertaut`,
+        'faceMatch.title.scenes': `Siapa di bingkai ini?`,
+        'faceMatch.title.images': `Siapa di gambar ini?`,
+        'faceMatch.title.performers': `Cocokkan performer ini`,
+        'faceMatch.showMore': `Tampilkan {count} lagi`,
+        'faceMatch.showFewer': `Tampilkan lebih sedikit`,
+        'faceMatch.allExisting.scenes': `Semua yang ditemukan sudah ada di adegan ini`,
+        'faceMatch.allExisting.images': `Semua yang ditemukan sudah ada di gambar ini`,
+        'faceMatch.allExisting.performers': `Performer ini sudah tertaut`,
+        'faceMatch.confirm.scenes': `Tambah ke adegan ({count})`,
+        'faceMatch.confirm.images': `Tambah ke gambar ({count})`,
+        'faceMatch.confirm.performers': `Tautkan ({count})`,
+        'faceMatch.adding.scenes': `Menambahkan…`,
+        'faceMatch.adding.performers': `Menautkan…`,
+        'faceMatch.toast.added.scenes': `{name} ditambahkan ke adegan ini.`,
+        'faceMatch.toast.added.images': `{name} ditambahkan ke gambar ini.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performer ditambahkan ke adegan ini.`,
+        'faceMatch.toast.addedMany.images': `{count} performer ditambahkan ke gambar ini.`,
+        'sprite.showMore': `Tampilkan {count} kecocokan yang kurang mungkin`,
+        'sprite.showFewer': `Sembunyikan kecocokan yang kurang mungkin`,
+        'search.overlayHintImage': `Seret di sekitar wajah. Klik atau tekan Enter untuk seluruh gambar. Esc untuk batal.`,
+        'search.noFacesPerformer': `Tidak ada wajah di gambar performer ini.`,
+        'search.selectAgain': `Pilih lagi`,
+        'search.identifyImage': `Visage: Kenali gambar`,
+        'search.imageMenuTitle': `Cari tahu siapa di gambar ini. Seret kotak di sekitar wajah, atau klik untuk seluruh gambar.`,
+        'faceMatch.adding.images': `Menambahkan…`,
+        'sprite.confirm': `Tambah ke adegan ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Tidak ada apa pun di {url}/health. Hapus path setelah port, misalnya http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Tetap simpan`,
+        'backendSettings.sync.off': `Sinkronisasi Stash nonaktif. Tambahkan url ke visage.toml di folder data server, lalu mulai ulang Visage Server.`,
+        'backendSettings.sync.lastError': `Sinkronisasi terakhir gagal: {error}`,
+        'scene.deepReady': `Pemindaian mendalam: siap.`,
+        'scene.deepOffNoStash': `Pemindaian mendalam: nonaktif. Tidak ada url Stash di visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Pemindaian mendalam: nonaktif. ffmpeg tidak ditemukan. Pasang ffmpeg atau jalankan Visage Server dengan --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Pemindaian mendalam: nonaktif. ffmpeg yang ditemukan adalah build statis, yang gagal pada Stash https. Pasang ffmpeg dari sistem Anda.`,
+        'scene.deepUpdateServer': `Pemindaian mendalam: perbarui Visage Server ke versi terbaru.`,
+        'scene.deepNeedsNewerServer': `Pemindaian mendalam memerlukan Visage Server yang lebih baru. Perbarui Visage Server, lalu muat ulang halaman ini.`,
+        'scene.deepOriginWillRefuse': `Pemindaian mendalam akan menolak halaman ini ({origin}). Tambahkan ke allowed_origins di visage.toml, lalu mulai ulang Visage Server.`,
+        'scene.deepOtherStash': `Visage Server membaca dari {stash_url}, bukan dari Stash ini ({origin}). Arahkan url di visage.toml ke Stash ini, lalu mulai ulang Visage Server.`,
+        'scene.serverScanFailed': `Visage Server tidak dapat memindai adegan ini: {error}`,
+        'backend.cspBlocked': `Stash memblokir permintaan ke {origin}. Tambahkan "{origin}" di ui.csp.connect-src pada plugins/visage/visage.yml, lalu muat ulang Stash. Lakukan lagi setelah setiap pembaruan Visage.`,
+        'backend.mixedContent': `Stash dibuka lewat https, jadi browser memblokir alamat http {url}. Sajikan Visage Server lewat https (misalnya melalui reverse proxy Anda), atau buka Stash lewat http.`,
+        'backend.loopbackRemote': `localhost berarti perangkat ini, bukan server Anda. Di pengaturan Visage, gunakan alamat jaringan server, misalnya http://192.168.1.50:7860.`,
+        'batch.failedReason': `Gagal dipindai ({count}): {reason}`,
     };
 
     const cs = {
@@ -13039,17 +15440,13 @@
         'backendSettings.hintPrefix': `Chcete, aby vaše obrázky zůstaly ve vaší síti?`,
         'backendSettings.hintLink': `Spusťte soukromý server přes Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Bezpečnostní politika prohlížeče (CSP) ve výchozím nastavení povoluje pouze`,
-        'backendSettings.csp2': `. Chcete-li se dostat k místnímu backendu na jiné adrese (např. IP vaší LAN), přidejte ji do`,
-        'backendSettings.csp3': `seznamu v`,
-        'backendSettings.csp4': `souboru ve složce pluginů Stash, jinak budou požadavky zablokovány. Poznámka: aktualizace Visage přeinstaluje`,
-        'backendSettings.csp5': `, takže to musíte provést znovu po každé aktualizaci.`,
         'backendSettings.testing': `Testování připojení…`,
         'backendSettings.testConnection': `Otestovat připojení`,
         'backendSettings.testingShort': `Testování…`,
         'backendSettings.cancel': `Zrušit`,
         'backendSettings.save': `Uložit`,
         'backendSettings.feedback.reachable': `Připojení úspěšné. Backend je připraven.`,
+        'backendSettings.feedback.restart': `Připojení bylo úspěšné. Byla stažena nová data. Restartujte Visage Server, aby je začal používat.`,
         'backendSettings.feedback.degraded': `Backend dosažitelný, ale degradovaný (modely nebo index nejsou načteny).`,
         'backendSettings.feedback.unreachable': `Backend je nedosažitelný. Zkontrolujte URL a ujistěte se, že backend běží.`,
         // ---- Stash Sync ----
@@ -13063,10 +15460,7 @@
         'backendSettings.sync.alreadyRunning': `Synchronizace již probíhá`,
         'backendSettings.sync.error': `Synchronizace selhala`,
         'backendSettings.sync.connectionLost': `Připojení ztraceno`,
-        'faceMatch.title': `AKTUÁLNÍ SNÍMEK`,
         'faceMatch.close': `Zavřít`,
-        'faceMatch.facesSelected': `Nalezeno tváří: {faces} · vybráno: {selected}`,
-        'faceMatch.inScene': `· {count} ve scéně`,
         'faceMatch.stashboxMissing': `Není nakonfigurován stash-box.`,
         'faceMatch.stashboxMissingBody': ` Přidejte poskytovatele stash-box v Settings → Metadata Providers, abyste povolili import performerů.`,
         'faceMatch.stashboxWrongName': `Poskytovatel "StashDB" nebyl nalezen.`,
@@ -13074,55 +15468,33 @@
         'faceMatch.learnMore': `Zjistit více.`,
         'faceMatch.scanning': `Skenování • rozpoznávání tváří…`,
         'faceMatch.faceAlt': `Tvář {index}`,
-        'faceMatch.minConf': `Min. jist.`,
-        'faceMatch.minConfTitle': `Minimální jistota: {percent}%`,
         'faceMatch.detected': `Zjištěno`,
         'faceMatch.detectedFaceAlt': `Zjištěná tvář`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Podpořit na Patreon`,
         'faceMatch.ofSelected': `Vybráno {selected} z {total}`,
-        'faceMatch.allInScene': `Nalezeno tváří: {total} · všechny ve scéně`,
-        'faceMatch.clickToSelect': `Nalezeno tváří: {total} · klikněte pro výběr`,
+        'faceMatch.clickToSelect': `Kliknutím vyberte shodu`,
         'faceMatch.kbSwitch': `Přepínání tváří`,
         'faceMatch.kbSelect': `Výběr performerů`,
         'faceMatch.kbToggle': `Přepnout výběr`,
         'faceMatch.kbAddInstant': `Shift+klik pro okamžité přidání`,
-        'faceMatch.selectBest': `Vybrat nejlepší shody`,
-        'faceMatch.adding': `Přidávání...`,
-        'faceMatch.done': `Hotovo ({count})`,
-        'faceMatch.toast.added': `Performer byl přidán do {target}.`,
         'faceMatch.toast.addError': `Nepodařilo se přidat performera: {error}`,
         'faceMatch.toast.noStashbox': `Není nakonfigurován stash-box. Přidejte poskytovatele stash-box v Settings → Metadata Providers, abyste povolili import performerů. Viz {url}`,
         'faceMatch.toast.noProvider': `Poskytovatel "StashDB" nebyl nalezen. Přejmenujte poskytovatele na "StashDB" v Settings → Metadata Providers, abyste povolili import performerů.`,
         'faceMatch.toast.configureProvider': `Nakonfigurujte poskytovatele stash-box v Settings → Metadata Providers, abyste povolili import performerů.`,
-        'faceMatch.toast.addedMultiple': `Přidáno performerů: {count} do {target}.`,
-        'sprite.title': `PERFORMERI SCÉNY`,
+        'faceMatch.toast.linked': `K tomuto performerovi bylo přiřazeno {count} stash ID.`,
+        'sprite.title': `Kdo je v této scéně?`,
         'sprite.close': `Zavřít`,
-        'sprite.foundConfirmed': `Nalezeno: {found} · potvrzeno: {confirmed}`,
-        'sprite.confidence': `jistota`,
-        'sprite.name': `jméno`,
-        'sprite.hits': `shody`,
-        'sprite.minConf': `Min. jist.`,
-        'sprite.minConfTitle': `Minimální jistota: {percent}%`,
         'sprite.scanning': `Skenování Visage…`,
         'sprite.cancel': `Zrušit`,
         'sprite.empty': `V tomto sprite nebyli identifikováni žádní performeři.`,
         'sprite.detectedFaceAlt': `Zjištěná tvář`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Ve scéně`,
         'sprite.hitsCount': `Shod: {count}`,
         'sprite.totalTime': `Celkem {time}`,
-        'sprite.alreadyInScene': `Již ve scéně`,
-        'sprite.clickToConfirm': `Klikněte pro potvrzení`,
-        'sprite.confirmed': `Potvrzeno`,
         'sprite.supportPatreon': `Podpořit na Patreon`,
         'sprite.confirmedCount': `Potvrzeno {confirmed} z {total}`,
-        'sprite.shownHint': `Zobrazeno: {shown} (celkem {total}) · klikněte pro potvrzení · ←→ navigace · Enter potvrzení`,
         'sprite.confirmHint': `Klikněte pro potvrzení · ←→ navigace · Enter potvrzení`,
         'sprite.adding': `Přidávání...`,
-        'sprite.done': `Hotovo ({count})`,
         'gender.male': `Muž`,
         'gender.female': `Žena`,
         'gender.transMale': `Transgender muž`,
@@ -13135,10 +15507,9 @@
         'card.select': `Vybrat {name}`,
         'card.deselect': `Zrušit výběr {name}`,
         'card.openOn': `Otevřít na {source}`,
-        'search.overlayHint': `Přetáhněte pro výběr tváře — Enter pro skenování celého snímku — Esc pro zrušení`,
+        'search.overlayHint': `Táhněte kolem obličeje. Klikněte nebo stiskněte Enter pro celý snímek. Esc zruší.`,
         'search.noFaces': `Ve vybrané oblasti nebyly nalezeny žádné tváře. Zkuste užší ořez nebo stiskněte Enter pro skenování celého snímku.`,
         'search.captureMediaFail': `Nepodařilo se zachytit média. Ujistěte se, že scéna/obrázek je plně načten.`,
-        'search.healthBanner': `API pro rozpoznávání tváří je nedosažitelné. Spusťte backend a zkuste to znovu.`,
         'search.failed': `Hledání tváře se nezdařilo: {error}`,
         'search.fetchImageFail': `Nepodařilo se načíst obrázek ze Stash.`,
         'search.captureFail': `Nepodařilo se zachytit obrázek: {error}`,
@@ -13146,17 +15517,45 @@
         'search.captureFrameFail': `Nepodařilo se zachytit aktuální snímek.`,
         'search.captureFrameFail2': `Chyba při zachycení aktuálního snímku.`,
         'search.selectFaceVideo': `Vyberte tvář v oblasti přehrávače videa.`,
-        'search.menuItemTitle': `Přetáhněte rámeček kolem tváře nebo stiskněte Enter pro skenování celého snímku, abyste vyhledali shody v StashDB`,
-        'search.currentFrame': `Visage: aktuální snímek`,
+        'search.menuItemTitle': `Zjistěte, kdo je v tomto snímku. Táhněte rámeček kolem obličeje, nebo klikněte pro celý snímek.`,
+        'search.currentFrame': `Visage: Rozpoznat snímek`,
+        'search.identifyFromImage': `Visage: Rozpoznat`,
+        'search.identifyMenuTitle': `Porovnat obrázek tohoto účinkujícího s vašimi stash-boxy a propojit stash ID`,
+        'search.noPerformerImage': `Na této stránce nebyl nalezen žádný snímek performera.`,
         'scene.noSprite': `Pro tuto scénu nebyl nalezen žádný sprite list ani náhledové video. Vygenerujte je v nastavení scény a zkuste to znovu.`,
         'scene.noFaces': `Ve sprite listu nebo náhledovém videu této scény nebyly nalezeny žádné tváře ani performeři.`,
-        'scene.healthBanner': `API pro rozpoznávání tváří je nedosažitelné. Spusťte backend a zkuste to znovu.`,
         'scene.failed': `Skenování scény se nezdařilo: {error}`,
-        'scene.menuItemTitle': `Identifikujte každého performera ve scéně (vyžaduje vygenerovaný sprite list nebo náhledové video)`,
-        'scene.wholeScene': `Visage: celá scéna`,
+        'scene.menuItemTitle': `Najděte všechny v této scéně. Vyžaduje vygenerovaný sprite sheet nebo náhledové video.`,
+        'scene.wholeScene': `Visage: Rozpoznat scénu`,
+        'scene.deepScan': `Visage: Hloubkové skenování`,
+        'scene.deepScanTitle': `Skenuje snímky videa v plné velikosti na vašem Visage Serveru. Pomalejší než skenování scény, najde více performerů.`,
+        'scene.deepSprite': `Hledání tváří ve sprite listu`,
+        'scene.deepFrames': `Skenování snímků videa`,
+        'scene.deepNoFaces': `Ve snímcích videa této scény nebyli nalezeni žádní performeři.`,
+        'scene.deepNoFile': `Tato scéna nemá žádný video soubor ke skenování.`,
+        'scene.deepNoResult': `Hloubkové skenování skončilo bez výsledku. Zkuste to znovu.`,
+        'scene.deepUpsellTitle': `Hloubkové skenování s Visage Serverem`,
+        'scene.deepUpsellBody': `Hloubkové skenování čte snímky videa v plné velikosti z vašeho vlastního Stash. Běží jen na Visage Serveru, vašem soukromém serveru, ne ve sdíleném Cloudu. Vaše videa zůstanou na vašem počítači. Součást podpory na Patreonu.`,
+        'scene.deepRefusedOrigin': `Visage Server nepřijímá hloubkové skenování z {origin}. Přidejte "{origin}" do allowed_origins ve visage.toml a pak Visage Server restartujte.`,
+        'scene.deepBusy': `Visage Server už provádí hloubkové skenování. Zkuste to znovu, až skončí.`,
+        'scene.deepUnavailable': `Hloubkové skenování je na tomto Visage Serveru vypnuté. Nastavte url ve visage.toml, nainstalujte ffmpeg a pak Visage Server restartujte.`,
+        'batch.deepMenuItem': `Hloubkové skenování s Visage`,
+        'batch.deepTitle': `Hloubkové skenování scén: {count}`,
+        'batch.upsellCta': `Získejte Visage Server na Patreonu`,
+        'batch.upsellHaveServer': `Mám server`,
+        'batch.upsellClose': `Teď ne`,
         'banner.changeBackend': `Změnit backend`,
         'banner.dismiss': `Zavřít`,
         'error.dismiss': `Zavřít`,
+        'error.retry': `Zkusit znovu`,
+        'error.undo': `Zpět`,
+        'error.undone': `Změna vrácena.`,
+        'error.undoFailed': `Nelze vrátit zpět: {error}`,
+        'backend.busy': `Služba rozpoznávání tváří je zaneprázdněná nebo se spouští. Zkuste to za chvíli znovu.`,
+        'backend.serverError': `Služba rozpoznávání tváří měla s tímto požadavkem problém. Zkuste to znovu.`,
+        'backend.unreachableCloud': `Cloudová služba rozpoznávání tváří je nedosažitelná. Zkontrolujte připojení a zkuste to znovu.`,
+        'backend.notBackend': `Server na {url} není backend Visage. Zkontrolujte adresu v nastavení Visage.`,
+        'backend.unreachableLocal': `Váš server pro rozpoznávání tváří na {url} je nedosažitelný. Spusťte ho a zkuste to znovu.`,
         'firstRun.title': `Nastavte backend Visage`,
         'firstRun.subtitle': `Visage odesílá obrázky tváří do backendu pro rozpoznání. Vyberte, kde jej spustit.`,
         'firstRun.cloud': `Použít cloud Hugging Face`,
@@ -13172,6 +15571,53 @@
         'frame.close': `Zavřít výběr snímku`,
         'frame.seekFail': `Nepodařilo se přetočit přehrávač videa.`,
         'frame.selectAt': `Vybrat snímek tváře v {time} s`,
+        'card.existing.scenes': `Ve scéně`,
+        'card.existing.images': `Na obrázku`,
+        'card.existing.performers': `Propojeno`,
+        'faceMatch.title.scenes': `Kdo je v tomto snímku?`,
+        'faceMatch.title.images': `Kdo je na tomto obrázku?`,
+        'faceMatch.title.performers': `Přiřadit tohoto účinkujícího`,
+        'faceMatch.showMore': `Zobrazit dalších {count}`,
+        'faceMatch.showFewer': `Zobrazit méně`,
+        'faceMatch.allExisting.scenes': `Všichni nalezení už jsou v této scéně`,
+        'faceMatch.allExisting.images': `Všichni nalezení už jsou na tomto obrázku`,
+        'faceMatch.allExisting.performers': `Tento účinkující už je propojen`,
+        'faceMatch.confirm.scenes': `Přidat do scény ({count})`,
+        'faceMatch.confirm.images': `Přidat k obrázku ({count})`,
+        'faceMatch.confirm.performers': `Propojit ({count})`,
+        'faceMatch.adding.scenes': `Přidávání…`,
+        'faceMatch.adding.performers': `Propojování…`,
+        'faceMatch.toast.added.scenes': `{name} přidán(a) do této scény.`,
+        'faceMatch.toast.added.images': `{name} přidán(a) k tomuto obrázku.`,
+        'faceMatch.toast.addedMany.scenes': `Do této scény přidáno účinkujících: {count}.`,
+        'faceMatch.toast.addedMany.images': `K tomuto obrázku přidáno účinkujících: {count}.`,
+        'sprite.showMore': `Zobrazit méně pravděpodobné shody ({count})`,
+        'sprite.showFewer': `Skrýt méně pravděpodobné shody`,
+        'search.overlayHintImage': `Táhněte kolem obličeje. Klikněte nebo stiskněte Enter pro celý obrázek. Esc zruší.`,
+        'search.noFacesPerformer': `Na obrázku tohoto účinkujícího nebyl nalezen žádný obličej.`,
+        'search.selectAgain': `Vybrat znovu`,
+        'search.identifyImage': `Visage: Rozpoznat obrázek`,
+        'search.imageMenuTitle': `Zjistěte, kdo je na tomto obrázku. Táhněte rámeček kolem obličeje, nebo klikněte pro celý obrázek.`,
+        'faceMatch.adding.images': `Přidávání…`,
+        'sprite.confirm': `Přidat do scény ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Na {url}/health nic není. Odstraňte cestu za portem, například http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Přesto uložit`,
+        'backendSettings.sync.off': `Synchronizace se Stash je vypnutá. Přidejte url do visage.toml v datové složce serveru a pak Visage Server restartujte.`,
+        'backendSettings.sync.lastError': `Poslední synchronizace selhala: {error}`,
+        'scene.deepReady': `Hloubkové skenování: připraveno.`,
+        'scene.deepOffNoStash': `Hloubkové skenování: vypnuto. Ve visage.toml chybí url Stashe.`,
+        'scene.deepOffNoFfmpeg': `Hloubkové skenování: vypnuto. ffmpeg nenalezen. Nainstalujte ffmpeg nebo spusťte Visage Server s --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Hloubkové skenování: vypnuto. Nalezený ffmpeg je statické sestavení, které selhává se Stashem přes https. Nainstalujte systémový ffmpeg.`,
+        'scene.deepUpdateServer': `Hloubkové skenování: aktualizujte Visage Server na nejnovější verzi.`,
+        'scene.deepNeedsNewerServer': `Hloubkové skenování potřebuje novější Visage Server. Aktualizujte Visage Server a pak tuto stránku znovu načtěte.`,
+        'scene.deepOriginWillRefuse': `Hloubkové skenování odmítne tuto stránku ({origin}). Přidejte ji do allowed_origins ve visage.toml a pak Visage Server restartujte.`,
+        'scene.deepOtherStash': `Visage Server čte z {stash_url}, ne z tohoto Stashe ({origin}). Nastavte url ve visage.toml na tento Stash a pak Visage Server restartujte.`,
+        'scene.serverScanFailed': `Visage Server nemohl tuto scénu naskenovat: {error}`,
+        'backend.cspBlocked': `Stash blokuje požadavky na {origin}. Přidejte "{origin}" do ui.csp.connect-src v plugins/visage/visage.yml a pak Stash znovu načtěte. Opakujte to po každé aktualizaci Visage.`,
+        'backend.mixedContent': `Stash je otevřený přes https, proto prohlížeč blokuje http adresu {url}. Zpřístupněte Visage Server přes https (například přes reverzní proxy) nebo otevřete Stash přes http.`,
+        'backend.loopbackRemote': `localhost znamená toto zařízení, ne váš server. V nastavení Visage použijte síťovou adresu serveru, například http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nelze naskenovat ({count}): {reason}`,
     };
 
     const hr = {
@@ -13186,17 +15632,13 @@
         'backendSettings.hintPrefix': `Želite li da vaše slike ostanu u vašoj mreži?`,
         'backendSettings.hintLink': `Pokrenite privatni poslužitelj putem Patreona`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Sigurnosna politika preglednika (CSP) prema zadanim postavkama dopušta samo`,
-        'backendSettings.csp2': `. Da biste dohvatili lokalni pozadinski poslužitelj na drugoj adresi (npr. IP vaše lokalne mreže), dodajte ga u`,
-        'backendSettings.csp3': `popis u`,
-        'backendSettings.csp4': `datoteci u mapi dodataka Stash, inače će zahtjevi biti blokirani. Napomena: ažuriranje Visagea ponovno instalira`,
-        'backendSettings.csp5': `, pa to morate ponoviti nakon svakog ažuriranja.`,
         'backendSettings.testing': `Testiranje veze…`,
         'backendSettings.testConnection': `Testiraj vezu`,
         'backendSettings.testingShort': `Testiranje…`,
         'backendSettings.cancel': `Odustani`,
         'backendSettings.save': `Spremi`,
         'backendSettings.feedback.reachable': `Veza uspješna. Pozadinski poslužitelj je spreman.`,
+        'backendSettings.feedback.restart': `Veza je uspješna. Preuzeti su novi podaci. Ponovno pokrenite Visage Server da biste ih koristili.`,
         'backendSettings.feedback.degraded': `Pozadinski poslužitelj je dostupan, ali smanjenih performansi (modeli ili indeks nisu učitani).`,
         'backendSettings.feedback.unreachable': `Pozadinski poslužitelj je nedostupan. Provjerite URL i uvjerite se da poslužitelj radi.`,
         // ---- Stash Sync ----
@@ -13210,10 +15652,7 @@
         'backendSettings.sync.alreadyRunning': `Sinkronizacija je već u tijeku`,
         'backendSettings.sync.error': `Sinkronizacija nije uspjela`,
         'backendSettings.sync.connectionLost': `Veza je izgubljena`,
-        'faceMatch.title': `TRENUTNI OKVIR`,
         'faceMatch.close': `Zatvori`,
-        'faceMatch.facesSelected': `Pronađena lica: {faces} · odabrano: {selected}`,
-        'faceMatch.inScene': `· {count} u sceni`,
         'faceMatch.stashboxMissing': `Stash-box nije konfiguriran.`,
         'faceMatch.stashboxMissingBody': ` Dodajte pružatelja stash-box u Settings → Metadata Providers da biste omogućili uvoz izvođača.`,
         'faceMatch.stashboxWrongName': `Pružatelj "StashDB" nije pronađen.`,
@@ -13221,55 +15660,33 @@
         'faceMatch.learnMore': `Saznajte više.`,
         'faceMatch.scanning': `Skeniranje • prepoznavanje lica…`,
         'faceMatch.faceAlt': `Lice {index}`,
-        'faceMatch.minConf': `Min. povj.`,
-        'faceMatch.minConfTitle': `Minimalna pouzdanost: {percent}%`,
         'faceMatch.detected': `Otkriveno`,
         'faceMatch.detectedFaceAlt': `Otkriveno lice`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Podržite na Patreonu`,
         'faceMatch.ofSelected': `Odabrano {selected} od {total}`,
-        'faceMatch.allInScene': `Pronađena lica: {total} · sva u sceni`,
-        'faceMatch.clickToSelect': `Pronađena lica: {total} · kliknite za odabir`,
+        'faceMatch.clickToSelect': `Kliknite podudaranje da biste ga odabrali`,
         'faceMatch.kbSwitch': `Promjena lica`,
         'faceMatch.kbSelect': `Odabir izvođača`,
         'faceMatch.kbToggle': `Uključi/isključi odabir`,
         'faceMatch.kbAddInstant': `Shift+klik za trenutno dodavanje`,
-        'faceMatch.selectBest': `Odaberi najbolja podudaranja`,
-        'faceMatch.adding': `Dodavanje...`,
-        'faceMatch.done': `Gotovo ({count})`,
-        'faceMatch.toast.added': `Izvođač je dodan u {target}.`,
         'faceMatch.toast.addError': `Neuspješno dodavanje izvođača: {error}`,
         'faceMatch.toast.noStashbox': `Stash-box nije konfiguriran. Dodajte pružatelja stash-box u Settings → Metadata Providers da biste omogućili uvoz izvođača. Pogledajte {url}`,
         'faceMatch.toast.noProvider': `Pružatelj "StashDB" nije pronađen. Preimenujte pružatelja u "StashDB" u Settings → Metadata Providers da biste omogućili uvoz izvođača.`,
         'faceMatch.toast.configureProvider': `Konfigurirajte pružatelja stash-box u Settings → Metadata Providers da biste omogućili uvoz izvođača.`,
-        'faceMatch.toast.addedMultiple': `Dodano izvođača: {count} u {target}.`,
-        'sprite.title': `IZVOĐAČI SCENE`,
+        'faceMatch.toast.linked': `Povezano {count} stash ID{s} s ovim izvođačem.`,
+        'sprite.title': `Tko je u ovoj sceni?`,
         'sprite.close': `Zatvori`,
-        'sprite.foundConfirmed': `Pronađeno: {found} · potvrđeno: {confirmed}`,
-        'sprite.confidence': `pouzdanost`,
-        'sprite.name': `ime`,
-        'sprite.hits': `podudaranja`,
-        'sprite.minConf': `Min. povj.`,
-        'sprite.minConfTitle': `Minimalna pouzdanost: {percent}%`,
         'sprite.scanning': `Visage skeniranje…`,
         'sprite.cancel': `Odustani`,
         'sprite.empty': `U ovom spriteu nisu identificirani izvođači.`,
         'sprite.detectedFaceAlt': `Otkriveno lice`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `U sceni`,
         'sprite.hitsCount': `Podudaranja: {count}`,
         'sprite.totalTime': `Ukupno {time}`,
-        'sprite.alreadyInScene': `Već u sceni`,
-        'sprite.clickToConfirm': `Kliknite za potvrdu`,
-        'sprite.confirmed': `Potvrđeno`,
         'sprite.supportPatreon': `Podržite na Patreonu`,
         'sprite.confirmedCount': `Potvrđeno {confirmed} od {total}`,
-        'sprite.shownHint': `Prikazano: {shown} (ukupno {total}) · kliknite za potvrdu · ←→ navigacija · Enter potvrda`,
         'sprite.confirmHint': `Kliknite za potvrdu · ←→ navigacija · Enter potvrda`,
         'sprite.adding': `Dodavanje...`,
-        'sprite.done': `Gotovo ({count})`,
         'gender.male': `Muško`,
         'gender.female': `Žensko`,
         'gender.transMale': `Transrodno muško`,
@@ -13282,10 +15699,9 @@
         'card.select': `Odaberi {name}`,
         'card.deselect': `Poništi odabir {name}`,
         'card.openOn': `Otvori na {source}`,
-        'search.overlayHint': `Povucite za odabir lica — Enter za skeniranje cijelog okvira — Esc za odustajanje`,
+        'search.overlayHint': `Povucite oko lica. Kliknite ili pritisnite Enter za cijeli kadar. Esc za odustajanje.`,
         'search.noFaces': `U odabranom području nisu pronađena lica. Pokušajte s užim kadrom ili pritisnite Enter za skeniranje cijelog okvira.`,
         'search.captureMediaFail': `Neuspješno snimanje medija. Provjerite je li scena/slika u potpunosti učitana.`,
-        'search.healthBanner': `API za prepoznavanje lica nije dostupan. Pokrenite pozadinski poslužitelj i pokušajte ponovno.`,
         'search.failed': `Pretraga lica nije uspjela: {error}`,
         'search.fetchImageFail': `Neuspješno dohvaćanje slike iz Stasha.`,
         'search.captureFail': `Neuspješno snimanje slike: {error}`,
@@ -13293,17 +15709,45 @@
         'search.captureFrameFail': `Neuspješno snimanje trenutnog okvira.`,
         'search.captureFrameFail2': `Greška pri snimanju trenutnog okvira.`,
         'search.selectFaceVideo': `Odaberite lice unutar područja video playera.`,
-        'search.menuItemTitle': `Povucite okvir oko lica ili pritisnite Enter za skeniranje cijelog okvira, da biste pretražili podudaranja u StashDB`,
-        'search.currentFrame': `Visage: trenutni okvir`,
+        'search.menuItemTitle': `Saznajte tko je u ovom kadru. Povucite okvir oko lica ili kliknite za cijeli kadar.`,
+        'search.currentFrame': `Visage: Prepoznaj kadar`,
+        'search.identifyFromImage': `Visage: Prepoznaj`,
+        'search.identifyMenuTitle': `Usporedi sliku ovog izvođača sa svojim stash-boxovima i poveži stash ID`,
+        'search.noPerformerImage': `Na ovoj stranici nije pronađena slika izvođača.`,
         'scene.noSprite': `Za ovu scenu nije pronađen sprite sheet ni video pregled. Generirajte ih u postavkama scene i pokušajte ponovno.`,
         'scene.noFaces': `U sprite sheetu ili videu pregleda ove scene nisu pronađena lica ni izvođači.`,
-        'scene.healthBanner': `API za prepoznavanje lica nije dostupan. Pokrenite pozadinski poslužitelj i pokušajte ponovno.`,
         'scene.failed': `Skeniranje scene nije uspjelo: {error}`,
-        'scene.menuItemTitle': `Identificirajte svakog izvođača u sceni (zahtijeva generirani sprite sheet ili video pregled)`,
-        'scene.wholeScene': `Visage: cijela scena`,
+        'scene.menuItemTitle': `Pronađite sve u ovoj sceni. Potreban je generirani sprite sheet ili video pregleda.`,
+        'scene.wholeScene': `Visage: Prepoznaj scenu`,
+        'scene.deepScan': `Visage: Dubinsko skeniranje`,
+        'scene.deepScanTitle': `Skenira video kadrove pune veličine na vašem Visage Serveru. Sporije od skeniranja scene, pronalazi više izvođača.`,
+        'scene.deepSprite': `Traženje lica u sprite sheetu`,
+        'scene.deepFrames': `Skeniranje video kadrova`,
+        'scene.deepNoFaces': `U video kadrovima ove scene nisu pronađeni izvođači.`,
+        'scene.deepNoFile': `Ova scena nema video datoteku za skeniranje.`,
+        'scene.deepNoResult': `Dubinsko skeniranje završilo je bez rezultata. Pokušajte ponovno.`,
+        'scene.deepUpsellTitle': `Dubinsko skeniranje s Visage Serverom`,
+        'scene.deepUpsellBody': `Dubinsko skeniranje čita video kadrove pune veličine iz vašeg vlastitog Stasha. Radi samo na Visage Serveru, vašem privatnom poslužitelju, ne u dijeljenom Cloudu. Vaši videozapisi ostaju na vašem računalu. Dolazi uz podršku na Patreonu.`,
+        'scene.deepRefusedOrigin': `Visage Server ne prihvaća dubinsko skeniranje s {origin}. Dodajte "{origin}" u allowed_origins u visage.toml, zatim ponovno pokrenite Visage Server.`,
+        'scene.deepBusy': `Visage Server već izvodi dubinsko skeniranje. Pokušajte ponovno kad završi.`,
+        'scene.deepUnavailable': `Dubinsko skeniranje isključeno je na ovom Visage Serveru. Postavite url u visage.toml, instalirajte ffmpeg, zatim ponovno pokrenite Visage Server.`,
+        'batch.deepMenuItem': `Dubinsko skeniranje s Visage`,
+        'batch.deepTitle': `Dubinsko skeniranje scena: {count}`,
+        'batch.upsellCta': `Nabavite Visage Server na Patreonu`,
+        'batch.upsellHaveServer': `Imam poslužitelj`,
+        'batch.upsellClose': `Ne sada`,
         'banner.changeBackend': `Promijeni pozadinski poslužitelj`,
         'banner.dismiss': `Odbaci`,
         'error.dismiss': `Odbaci`,
+        'error.retry': `Pokušaj ponovno`,
+        'error.undo': `Poništi`,
+        'error.undone': `Promjena je poništena.`,
+        'error.undoFailed': `Poništavanje nije uspjelo: {error}`,
+        'backend.busy': `Usluga prepoznavanja lica je zauzeta ili se pokreće. Pokušajte ponovno za trenutak.`,
+        'backend.serverError': `Usluga prepoznavanja lica imala je problem s ovim zahtjevom. Pokušajte ponovno.`,
+        'backend.unreachableCloud': `Usluga prepoznavanja lica u oblaku nije dostupna. Provjerite vezu i pokušajte ponovno.`,
+        'backend.notBackend': `Poslužitelj na {url} nije Visage pozadinski poslužitelj. Provjerite adresu u postavkama Visagea.`,
+        'backend.unreachableLocal': `Vaš poslužitelj za prepoznavanje lica na {url} nije dostupan. Pokrenite ga i pokušajte ponovno.`,
         'firstRun.title': `Postavite svoj Visage pozadinski poslužitelj`,
         'firstRun.subtitle': `Visage šalje slike lica pozadinskom poslužitelju na prepoznavanje. Odaberite gdje ga pokrenuti.`,
         'firstRun.cloud': `Koristi oblak Hugging Face`,
@@ -13319,6 +15763,53 @@
         'frame.close': `Zatvori odabir okvira`,
         'frame.seekFail': `Neuspješno pomicanje video playera.`,
         'frame.selectAt': `Odaberite okvir lica na {time} s`,
+        'card.existing.scenes': `U sceni`,
+        'card.existing.images': `Na slici`,
+        'card.existing.performers': `Povezano`,
+        'faceMatch.title.scenes': `Tko je u ovom kadru?`,
+        'faceMatch.title.images': `Tko je na ovoj slici?`,
+        'faceMatch.title.performers': `Upari ovog izvođača`,
+        'faceMatch.showMore': `Prikaži još {count}`,
+        'faceMatch.showFewer': `Prikaži manje`,
+        'faceMatch.allExisting.scenes': `Svi pronađeni već su u ovoj sceni`,
+        'faceMatch.allExisting.images': `Svi pronađeni već su na ovoj slici`,
+        'faceMatch.allExisting.performers': `Ovaj izvođač već je povezan`,
+        'faceMatch.confirm.scenes': `Dodaj u scenu ({count})`,
+        'faceMatch.confirm.images': `Dodaj na sliku ({count})`,
+        'faceMatch.confirm.performers': `Poveži ({count})`,
+        'faceMatch.adding.scenes': `Dodavanje…`,
+        'faceMatch.adding.performers': `Povezivanje…`,
+        'faceMatch.toast.added.scenes': `{name} dodan(a) u ovu scenu.`,
+        'faceMatch.toast.added.images': `{name} dodan(a) na ovu sliku.`,
+        'faceMatch.toast.addedMany.scenes': `Dodano izvođača u scenu: {count}.`,
+        'faceMatch.toast.addedMany.images': `Dodano izvođača na sliku: {count}.`,
+        'sprite.showMore': `Prikaži manje vjerojatna podudaranja ({count})`,
+        'sprite.showFewer': `Sakrij manje vjerojatna podudaranja`,
+        'search.overlayHintImage': `Povucite oko lica. Kliknite ili pritisnite Enter za cijelu sliku. Esc za odustajanje.`,
+        'search.noFacesPerformer': `Na slici ovog izvođača nije pronađeno lice.`,
+        'search.selectAgain': `Odaberi ponovno`,
+        'search.identifyImage': `Visage: Prepoznaj sliku`,
+        'search.imageMenuTitle': `Saznajte tko je na ovoj slici. Povucite okvir oko lica ili kliknite za cijelu sliku.`,
+        'faceMatch.adding.images': `Dodavanje…`,
+        'sprite.confirm': `Dodaj u scenu ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Na {url}/health nema ničega. Uklonite putanju iza porta, na primjer http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Ipak spremi`,
+        'backendSettings.sync.off': `Stash sinkronizacija je isključena. Dodajte url u visage.toml u mapi podataka poslužitelja, zatim ponovno pokrenite Visage Server.`,
+        'backendSettings.sync.lastError': `Zadnja sinkronizacija nije uspjela: {error}`,
+        'scene.deepReady': `Dubinsko skeniranje: spremno.`,
+        'scene.deepOffNoStash': `Dubinsko skeniranje: isključeno. U visage.toml nema Stash url-a.`,
+        'scene.deepOffNoFfmpeg': `Dubinsko skeniranje: isključeno. ffmpeg nije pronađen. Instalirajte ffmpeg ili pokrenite Visage Server s --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Dubinsko skeniranje: isključeno. Pronađeni ffmpeg je statička izgradnja koja ne radi sa Stashom preko https-a. Instalirajte ffmpeg svog sustava.`,
+        'scene.deepUpdateServer': `Dubinsko skeniranje: ažurirajte Visage Server na najnoviju verziju.`,
+        'scene.deepNeedsNewerServer': `Dubinsko skeniranje treba noviji Visage Server. Ažurirajte Visage Server, zatim ponovno učitajte ovu stranicu.`,
+        'scene.deepOriginWillRefuse': `Dubinsko skeniranje odbit će ovu stranicu ({origin}). Dodajte je u allowed_origins u visage.toml, zatim ponovno pokrenite Visage Server.`,
+        'scene.deepOtherStash': `Visage Server čita iz {stash_url}, a ne iz ovog Stasha ({origin}). Usmjerite url u visage.toml na ovaj Stash, zatim ponovno pokrenite Visage Server.`,
+        'scene.serverScanFailed': `Visage Server nije mogao skenirati ovu scenu: {error}`,
+        'backend.cspBlocked': `Stash blokira zahtjeve prema {origin}. Dodajte "{origin}" pod ui.csp.connect-src u plugins/visage/visage.yml, zatim ponovno učitajte Stash. Ponovite to nakon svakog ažuriranja Visagea.`,
+        'backend.mixedContent': `Stash je otvoren preko https-a, pa preglednik blokira http adresu {url}. Poslužite Visage Server preko https-a (na primjer kroz svoj reverse proxy) ili otvorite Stash preko http-a.`,
+        'backend.loopbackRemote': `localhost znači ovaj uređaj, a ne vaš poslužitelj. U postavkama Visagea upotrijebite mrežnu adresu poslužitelja, na primjer http://192.168.1.50:7860.`,
+        'batch.failedReason': `Skeniranje nije uspjelo ({count}): {reason}`,
     };
 
     const th = {
@@ -13333,17 +15824,13 @@
         'backendSettings.hintPrefix': `ต้องการเก็บรูปภาพไว้ในเครือข่ายของคุณหรือไม่`,
         'backendSettings.hintLink': `เรียกใช้เซิร์ฟเวอร์ส่วนตัวผ่าน Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `นโยบายความปลอดภัยของเบราว์เซอร์ (CSP) อนุญาตเฉพาะ`,
-        'backendSettings.csp2': `ตามค่าเริ่มต้น หากต้องการเข้าถึงแบ็กเอนด์ภายในเครื่องที่อยู่ที่อยู่อื่น (เช่น IP แลนของคุณ) ให้เพิ่มลงใน`,
-        'backendSettings.csp3': `ใน`,
-        'backendSettings.csp4': `ภายในโฟลเดอร์ปลั๊กอิน Stash ของคุณ มิฉะนั้นคำขอจะถูกบล็อก หมายเหตุ: การอัปเดต Visage จะติดตั้ง`,
-        'backendSettings.csp5': `ใหม่ ดังนั้นต้องนำกลับมาใช้ใหม่หลังจากการอัปเดตทุกครั้ง`,
         'backendSettings.testing': `กำลังทดสอบการเชื่อมต่อ…`,
         'backendSettings.testConnection': `ทดสอบการเชื่อมต่อ`,
         'backendSettings.testingShort': `กำลังทดสอบ…`,
         'backendSettings.cancel': `ยกเลิก`,
         'backendSettings.save': `บันทึก`,
         'backendSettings.feedback.reachable': `เชื่อมต่อสำเร็จ แบ็กเอนด์พร้อมใช้งานแล้ว`,
+        'backendSettings.feedback.restart': `เชื่อมต่อสำเร็จ ดาวน์โหลดข้อมูลใหม่แล้ว รีสตาร์ต Visage Server เพื่อใช้งาน`,
         'backendSettings.feedback.degraded': `เข้าถึงแบ็กเอนด์ได้แต่ประสิทธิภาพลดลง (โมเดลหรือดัชนียังไม่โหลด)`,
         'backendSettings.feedback.unreachable': `ไม่สามารถเข้าถึงแบ็กเอนด์ได้ ตรวจสอบ URL และยืนยันว่าแบ็กเอนด์กำลังทำงาน`,
         // ---- Stash Sync ----
@@ -13357,10 +15844,7 @@
         'backendSettings.sync.alreadyRunning': `กำลังซิงค์อยู่แล้ว`,
         'backendSettings.sync.error': `การซิงค์ล้มเหลว`,
         'backendSettings.sync.connectionLost': `การเชื่อมต่อขาดหาย`,
-        'faceMatch.title': `เฟรมปัจจุบัน`,
         'faceMatch.close': `ปิด`,
-        'faceMatch.facesSelected': `พบใบหน้า {faces} ใบ · เลือกแล้ว {selected}`,
-        'faceMatch.inScene': `· {count} ในฉาก`,
         'faceMatch.stashboxMissing': `ยังไม่ได้กำหนดค่า stash-box`,
         'faceMatch.stashboxMissingBody': ` เพิ่มผู้ให้บริการ stash-box ในการตั้งค่า → ผู้ให้บริการเมตาดาต้าเพื่อเปิดใช้งานการนำเข้านักแสดง`,
         'faceMatch.stashboxWrongName': `ไม่พบผู้ให้บริการ "StashDB"`,
@@ -13368,55 +15852,33 @@
         'faceMatch.learnMore': `เรียนรู้เพิ่มเติม`,
         'faceMatch.scanning': `กำลังสแกน · การจดจำใบหน้า…`,
         'faceMatch.faceAlt': `ใบหน้า {index}`,
-        'faceMatch.minConf': `ความมั่นใจต่ำสุด`,
-        'faceMatch.minConfTitle': `ความมั่นใจต่ำสุด: {percent}%`,
         'faceMatch.detected': `ตรวจพบแล้ว`,
         'faceMatch.detectedFaceAlt': `ใบหน้าที่ตรวจพบ`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `สนับสนุนบน Patreon`,
         'faceMatch.ofSelected': `เลือก {selected} จาก {total}`,
-        'faceMatch.allInScene': `พบใบหน้า {total} ใบ · ทั้งหมดในฉาก`,
-        'faceMatch.clickToSelect': `พบใบหน้า {total} ใบ · คลิกเพื่อเลือก`,
+        'faceMatch.clickToSelect': `คลิกผลที่ตรงกันเพื่อเลือก`,
         'faceMatch.kbSwitch': `สลับใบหน้า`,
         'faceMatch.kbSelect': `เลือกนักแสดง`,
         'faceMatch.kbToggle': `สลับการเลือก`,
         'faceMatch.kbAddInstant': `Shift+คลิกเพื่อเพิ่มทันที`,
-        'faceMatch.selectBest': `เลือกผลลัพธ์ที่ดีที่สุด`,
-        'faceMatch.adding': `กำลังเพิ่ม...`,
-        'faceMatch.done': `เสร็จสิ้น ({count})`,
-        'faceMatch.toast.added': `เพิ่มนักแสดงลงใน {target} แล้ว`,
         'faceMatch.toast.addError': `เพิ่มนักแสดงไม่สำเร็จ: {error}`,
         'faceMatch.toast.noStashbox': `ยังไม่ได้กำหนดค่า stash-box เพิ่มผู้ให้บริการ stash-box ในการตั้งค่า → ผู้ให้บริการเมตาดาต้าเพื่อเปิดใช้งานการนำเข้านักแสดง ดู {url}`,
         'faceMatch.toast.noProvider': `ไม่พบผู้ให้บริการชื่อ "StashDB" เปลี่ยนชื่อผู้ให้บริการของคุณเป็น "StashDB" ในการตั้งค่า → ผู้ให้บริการเมตาดาต้าเพื่อเปิดใช้งานการนำเข้านักแสดง`,
         'faceMatch.toast.configureProvider': `กำหนดค่าผู้ให้บริการ stash-box ในการตั้งค่า → ผู้ให้บริการเมตาดาต้าเพื่อเปิดใช้งานการนำเข้านักแสดง`,
-        'faceMatch.toast.addedMultiple': `เพิ่มนักแสดง {count} คน{s}ลงใน {target} แล้ว`,
-        'sprite.title': `นักแสดงในฉาก`,
+        'faceMatch.toast.linked': `เชื่อมโยง stash ID {count} รายการ{s}กับนักแสดงคนนี้แล้ว`,
+        'sprite.title': `ใครอยู่ในฉากนี้?`,
         'sprite.close': `ปิด`,
-        'sprite.foundConfirmed': `พบ {found} · ยืนยันแล้ว {confirmed}`,
-        'sprite.confidence': `ความมั่นใจ`,
-        'sprite.name': `ชื่อ`,
-        'sprite.hits': `การเข้าชม`,
-        'sprite.minConf': `ความมั่นใจต่ำสุด`,
-        'sprite.minConfTitle': `ความมั่นใจต่ำสุด: {percent}%`,
         'sprite.scanning': `Visage กำลังสแกน…`,
         'sprite.cancel': `ยกเลิก`,
         'sprite.empty': `ไม่พบนักแสดงที่ระบุในสไปรต์นี้`,
         'sprite.detectedFaceAlt': `ใบหน้าที่ตรวจพบ`,
-        'sprite.spriteLabel': `สไปรต์`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `ในฉาก`,
         'sprite.hitsCount': `เข้าชม {count} ครั้ง{s}`,
         'sprite.totalTime': `รวม {time}`,
-        'sprite.alreadyInScene': `อยู่ในฉากแล้ว`,
-        'sprite.clickToConfirm': `คลิกเพื่อยืนยัน`,
-        'sprite.confirmed': `ยืนยันแล้ว`,
         'sprite.supportPatreon': `สนับสนุนบน Patreon`,
         'sprite.confirmedCount': `ยืนยัน {confirmed} จาก {total}`,
-        'sprite.shownHint': `แสดง {shown} (รวม {total}) · คลิกเพื่อยืนยัน · ←→ นำทาง · Enter ยืนยัน`,
         'sprite.confirmHint': `คลิกเพื่อยืนยัน · ←→ นำทาง · Enter ยืนยัน`,
         'sprite.adding': `กำลังเพิ่ม...`,
-        'sprite.done': `เสร็จสิ้น ({count})`,
         'gender.male': `ชาย`,
         'gender.female': `หญิง`,
         'gender.transMale': `ชายข้ามเพศ`,
@@ -13429,10 +15891,9 @@
         'card.select': `เลือก {name}`,
         'card.deselect': `ยกเลิกการเลือก {name}`,
         'card.openOn': `เปิดบน {source}`,
-        'search.overlayHint': `ลากเพื่อเลือกใบหน้า — Enter เพื่อสแกนทั้งเฟรม — Esc เพื่อยกเลิก`,
+        'search.overlayHint': `ลากรอบใบหน้า คลิกหรือกด Enter เพื่อใช้ทั้งเฟรม กด Esc เพื่อยกเลิก`,
         'search.noFaces': `ไม่พบใบหน้าในการเลือกนั้น ลองครอบให้แคบลง หรือกด Enter เพื่อสแกนทั้งเฟรม`,
         'search.captureMediaFail': `ไม่สามารถจับภาพสื่อได้ โปรดตรวจสอบว่าฉาก/รูปภาพโหลดเสร็จสมบูรณ์`,
-        'search.healthBanner': `ไม่สามารถเข้าถึง API การจดจำใบหน้า เริ่มแบ็กเอนด์แล้วลองอีกครั้ง`,
         'search.failed': `การค้นหาใบหน้าล้มเหลว: {error}`,
         'search.fetchImageFail': `ไม่สามารถดึงรูปภาพจาก Stash ได้`,
         'search.captureFail': `การจับภาพล้มเหลว: {error}`,
@@ -13440,17 +15901,45 @@
         'search.captureFrameFail': `ไม่สามารถจับภาพเฟรมปัจจุบันได้`,
         'search.captureFrameFail2': `การจับภาพเฟรมปัจจุบันล้มเหลว`,
         'search.selectFaceVideo': `เลือกใบหน้าภายในพื้นที่เครื่องเล่นวิดีโอ`,
-        'search.menuItemTitle': `ลากกล่องรอบใบหน้า หรือกด Enter เพื่อสแกนทั้งเฟรม เพื่อค้นหาการจับคู่บน StashDB`,
-        'search.currentFrame': `Visage: เฟรมปัจจุบัน`,
+        'search.menuItemTitle': `ดูว่าใครอยู่ในเฟรมนี้ ลากกรอบรอบใบหน้า หรือคลิกเพื่อใช้ทั้งเฟรม`,
+        'search.currentFrame': `Visage: ระบุเฟรม`,
+        'search.identifyFromImage': `Visage: ระบุ`,
+        'search.identifyMenuTitle': `เทียบภาพของนักแสดงคนนี้กับ stash-box ของคุณและเชื่อมโยง stash ID`,
+        'search.noPerformerImage': `ไม่พบรูปภาพนักแสดงในหน้านี้`,
         'scene.noSprite': `ไม่พบสไปรต์ชีตหรือวิดีโอตัวอย่างสำหรับฉากนี้ สร้างในการตั้งค่าฉาก แล้วลองอีกครั้ง`,
         'scene.noFaces': `ไม่พบใบหน้าหรือนักแสดงในสไปรต์ชีตหรือวิดีโอตัวอย่างของฉากนี้`,
-        'scene.healthBanner': `ไม่สามารถเข้าถึง API การจดจำใบหน้า เริ่มแบ็กเอนด์แล้วลองอีกครั้ง`,
         'scene.failed': `การสแกนฉากล้มเหลว: {error}`,
-        'scene.menuItemTitle': `ระบุนักแสดงทุกคนในฉาก (ต้องมีสไปรต์ชีตหรือวิดีโอตัวอย่างที่สร้างแล้ว)`,
-        'scene.wholeScene': `Visage: ทั้งฉาก`,
+        'scene.menuItemTitle': `ค้นหาทุกคนในฉากนี้ ต้องมี sprite sheet หรือวิดีโอตัวอย่างที่สร้างไว้`,
+        'scene.wholeScene': `Visage: ระบุฉาก`,
+        'scene.deepScan': `Visage: สแกนเชิงลึก`,
+        'scene.deepScanTitle': `สแกนเฟรมวิดีโอขนาดเต็มบน Visage Server ของคุณ ช้ากว่าการสแกนฉาก แต่พบนักแสดงมากกว่า`,
+        'scene.deepSprite': `กำลังค้นหาใบหน้าในสไปรต์ชีต`,
+        'scene.deepFrames': `กำลังสแกนเฟรมวิดีโอ`,
+        'scene.deepNoFaces': `ไม่พบนักแสดงในเฟรมวิดีโอของฉากนี้`,
+        'scene.deepNoFile': `ฉากนี้ไม่มีไฟล์วิดีโอให้สแกน`,
+        'scene.deepNoResult': `การสแกนเชิงลึกจบลงโดยไม่มีผลลัพธ์ ลองอีกครั้ง`,
+        'scene.deepUpsellTitle': `สแกนเชิงลึกด้วย Visage Server`,
+        'scene.deepUpsellBody': `การสแกนเชิงลึกอ่านเฟรมวิดีโอขนาดเต็มจาก Stash ของคุณเอง ทำงานเฉพาะบน Visage Server ซึ่งเป็นเซิร์ฟเวอร์ส่วนตัวของคุณ ไม่ใช่บน Cloud ที่ใช้ร่วมกัน วิดีโอของคุณอยู่บนเครื่องของคุณ มาพร้อมกับการสนับสนุนบน Patreon`,
+        'scene.deepRefusedOrigin': `Visage Server ไม่รับการสแกนเชิงลึกจาก {origin} เพิ่ม "{origin}" ใน allowed_origins ในไฟล์ visage.toml แล้วรีสตาร์ต Visage Server`,
+        'scene.deepBusy': `Visage Server กำลังสแกนเชิงลึกอยู่แล้ว ลองอีกครั้งเมื่อสแกนเสร็จ`,
+        'scene.deepUnavailable': `การสแกนเชิงลึกปิดอยู่บน Visage Server นี้ ตั้งค่า url ในไฟล์ visage.toml ติดตั้ง ffmpeg แล้วรีสตาร์ต Visage Server`,
+        'batch.deepMenuItem': `สแกนเชิงลึกด้วย Visage`,
+        'batch.deepTitle': `กำลังสแกนเชิงลึก {count} ฉาก`,
+        'batch.upsellCta': `รับ Visage Server บน Patreon`,
+        'batch.upsellHaveServer': `ฉันมีเซิร์ฟเวอร์แล้ว`,
+        'batch.upsellClose': `ไว้ทีหลัง`,
         'banner.changeBackend': `เปลี่ยนแบ็กเอนด์`,
         'banner.dismiss': `ปิด`,
         'error.dismiss': `ปิด`,
+        'error.retry': `ลองอีกครั้ง`,
+        'error.undo': `เลิกทำ`,
+        'error.undone': `เลิกทำการเปลี่ยนแปลงแล้ว`,
+        'error.undoFailed': `ไม่สามารถเลิกทำได้: {error}`,
+        'backend.busy': `บริการจดจำใบหน้าไม่ว่างหรือกำลังเริ่มทำงาน ลองอีกครั้งในอีกสักครู่`,
+        'backend.serverError': `บริการจดจำใบหน้ามีปัญหากับคำขอนี้ ลองอีกครั้ง`,
+        'backend.unreachableCloud': `ไม่สามารถเข้าถึงบริการจดจำใบหน้าบนคลาวด์ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง`,
+        'backend.notBackend': `เซิร์ฟเวอร์ที่ {url} ไม่ใช่แบ็กเอนด์ของ Visage ตรวจสอบที่อยู่ในการตั้งค่า Visage`,
+        'backend.unreachableLocal': `ไม่สามารถเข้าถึงเซิร์ฟเวอร์จดจำใบหน้าของคุณที่ {url} เริ่มเซิร์ฟเวอร์แล้วลองอีกครั้ง`,
         'firstRun.title': `ตั้งค่าแบ็กเอนด์ Visage ของคุณ`,
         'firstRun.subtitle': `Visage ส่งภาพใบหน้าไปยังแบ็กเอนด์เพื่อการจดจำ เลือกสถานที่ที่จะเรียกใช้`,
         'firstRun.cloud': `ใช้คลาวด์ Hugging Face`,
@@ -13466,6 +15955,53 @@
         'frame.close': `ปิดตัวเลือกเฟรม`,
         'frame.seekFail': `ไม่สามารถเลื่อนไปยังตำแหน่งในเครื่องเล่นวิดีโอได้`,
         'frame.selectAt': `เลือกเฟรมใบหน้าที่ {time} วินาที`,
+        'card.existing.scenes': `อยู่ในฉาก`,
+        'card.existing.images': `อยู่ในภาพ`,
+        'card.existing.performers': `เชื่อมโยงแล้ว`,
+        'faceMatch.title.scenes': `ใครอยู่ในเฟรมนี้?`,
+        'faceMatch.title.images': `ใครอยู่ในภาพนี้?`,
+        'faceMatch.title.performers': `จับคู่นักแสดงคนนี้`,
+        'faceMatch.showMore': `แสดงเพิ่มอีก {count}`,
+        'faceMatch.showFewer': `แสดงน้อยลง`,
+        'faceMatch.allExisting.scenes': `ทุกคนที่พบอยู่ในฉากนี้แล้ว`,
+        'faceMatch.allExisting.images': `ทุกคนที่พบอยู่ในภาพนี้แล้ว`,
+        'faceMatch.allExisting.performers': `นักแสดงคนนี้เชื่อมโยงแล้ว`,
+        'faceMatch.confirm.scenes': `เพิ่มในฉาก ({count})`,
+        'faceMatch.confirm.images': `เพิ่มในภาพ ({count})`,
+        'faceMatch.confirm.performers': `เชื่อมโยง ({count})`,
+        'faceMatch.adding.scenes': `กำลังเพิ่ม…`,
+        'faceMatch.adding.performers': `กำลังเชื่อมโยง…`,
+        'faceMatch.toast.added.scenes': `เพิ่ม {name} ในฉากนี้แล้ว`,
+        'faceMatch.toast.added.images': `เพิ่ม {name} ในภาพนี้แล้ว`,
+        'faceMatch.toast.addedMany.scenes': `เพิ่มนักแสดง {count} คนในฉากนี้แล้ว`,
+        'faceMatch.toast.addedMany.images': `เพิ่มนักแสดง {count} คนในภาพนี้แล้ว`,
+        'sprite.showMore': `แสดงผลที่มีโอกาสน้อยกว่า {count} รายการ`,
+        'sprite.showFewer': `ซ่อนผลที่มีโอกาสน้อยกว่า`,
+        'search.overlayHintImage': `ลากรอบใบหน้า คลิกหรือกด Enter เพื่อใช้ทั้งภาพ กด Esc เพื่อยกเลิก`,
+        'search.noFacesPerformer': `ไม่พบใบหน้าในภาพของนักแสดงคนนี้`,
+        'search.selectAgain': `เลือกใหม่`,
+        'search.identifyImage': `Visage: ระบุภาพ`,
+        'search.imageMenuTitle': `ดูว่าใครอยู่ในภาพนี้ ลากกรอบรอบใบหน้า หรือคลิกเพื่อใช้ทั้งภาพ`,
+        'faceMatch.adding.images': `กำลังเพิ่ม…`,
+        'sprite.confirm': `เพิ่มในฉาก ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `ไม่มีอะไรที่ {url}/health ลบพาธหลังพอร์ตออก เช่น http://192.168.1.50:7860`,
+        'backendSettings.saveAnyway': `บันทึกต่อไป`,
+        'backendSettings.sync.off': `การซิงค์ Stash ปิดอยู่ เพิ่ม url ในไฟล์ visage.toml ในโฟลเดอร์ข้อมูลของเซิร์ฟเวอร์ แล้วรีสตาร์ต Visage Server`,
+        'backendSettings.sync.lastError': `การซิงค์ล่าสุดล้มเหลว: {error}`,
+        'scene.deepReady': `การสแกนเชิงลึก: พร้อม`,
+        'scene.deepOffNoStash': `การสแกนเชิงลึก: ปิด ไม่มี url ของ Stash ในไฟล์ visage.toml`,
+        'scene.deepOffNoFfmpeg': `การสแกนเชิงลึก: ปิด ไม่พบ ffmpeg ติดตั้ง ffmpeg หรือเริ่ม Visage Server ด้วย --ffmpeg <path>`,
+        'scene.deepOffStaticFfmpeg': `การสแกนเชิงลึก: ปิด ffmpeg ที่พบเป็นบิลด์แบบสแตติก ซึ่งใช้ไม่ได้กับ Stash ผ่าน https ติดตั้ง ffmpeg ของระบบคุณ`,
+        'scene.deepUpdateServer': `การสแกนเชิงลึก: อัปเดต Visage Server เป็นเวอร์ชันล่าสุด`,
+        'scene.deepNeedsNewerServer': `การสแกนเชิงลึกต้องใช้ Visage Server ที่ใหม่กว่า อัปเดต Visage Server แล้วโหลดหน้านี้ใหม่`,
+        'scene.deepOriginWillRefuse': `การสแกนเชิงลึกจะปฏิเสธหน้านี้ ({origin}) เพิ่มหน้านี้ใน allowed_origins ในไฟล์ visage.toml แล้วรีสตาร์ต Visage Server`,
+        'scene.deepOtherStash': `Visage Server อ่านจาก {stash_url} ไม่ใช่ Stash นี้ ({origin}) ตั้ง url ในไฟล์ visage.toml ให้ชี้มาที่ Stash นี้ แล้วรีสตาร์ต Visage Server`,
+        'scene.serverScanFailed': `Visage Server สแกนฉากนี้ไม่ได้: {error}`,
+        'backend.cspBlocked': `Stash บล็อกคำขอไปยัง {origin} เพิ่ม "{origin}" ใต้ ui.csp.connect-src ในไฟล์ plugins/visage/visage.yml แล้วโหลด Stash ใหม่ ทำซ้ำหลังอัปเดต Visage ทุกครั้ง`,
+        'backend.mixedContent': `Stash เปิดผ่าน https เบราว์เซอร์จึงบล็อกที่อยู่ http {url} ให้บริการ Visage Server ผ่าน https (เช่น ผ่าน reverse proxy ของคุณ) หรือเปิด Stash ผ่าน http`,
+        'backend.loopbackRemote': `localhost หมายถึงอุปกรณ์นี้ ไม่ใช่เซิร์ฟเวอร์ของคุณ ในการตั้งค่า Visage ให้ใช้ที่อยู่เครือข่ายของเซิร์ฟเวอร์ เช่น http://192.168.1.50:7860`,
+        'batch.failedReason': `สแกนไม่ได้ ({count}): {reason}`,
     };
 
     // Brazilian Portuguese. Missing keys fall back to English automatically.
@@ -13482,17 +16018,13 @@
         'backendSettings.hintPrefix': `Quer que suas imagens permaneçam na sua rede?`,
         'backendSettings.hintLink': `Execute um servidor privado via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `A política de segurança do navegador (CSP) só permite`,
-        'backendSettings.csp2': `por padrão. Para acessar um backend local em outro endereço (por exemplo, seu IP LAN), adicione-o à`,
-        'backendSettings.csp3': `lista no arquivo`,
-        'backendSettings.csp4': `dentro da sua pasta de plugins do Stash; caso contrário, as solicitações serão bloqueadas. Observação: atualizar o Visage reinstala`,
-        'backendSettings.csp5': `, então isso deve ser reaplicado após cada atualização.`,
         'backendSettings.testing': `Testando a conexão…`,
         'backendSettings.testConnection': `Testar conexão`,
         'backendSettings.testingShort': `Testando…`,
         'backendSettings.cancel': `Cancelar`,
         'backendSettings.save': `Salvar`,
         'backendSettings.feedback.reachable': `Conexão bem-sucedida. O backend está pronto.`,
+        'backendSettings.feedback.restart': `Conexão bem-sucedida. Novos dados foram baixados. Reinicie o Visage Server para usá-los.`,
         'backendSettings.feedback.degraded': `Backend acessível, mas degradado (modelos ou índice não carregados).`,
         'backendSettings.feedback.unreachable': `Backend inacessível. Verifique a URL e se o backend está em execução.`,
         // ---- Stash Sync ----
@@ -13507,10 +16039,7 @@
         'backendSettings.sync.error': `Falha na sincronização`,
         'backendSettings.sync.connectionLost': `Conexão perdida`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `QUADRO ATUAL`,
         'faceMatch.close': `Fechar`,
-        'faceMatch.facesSelected': `{faces} rostos encontrados · {selected} selecionados`,
-        'faceMatch.inScene': `· {count} na cena`,
         'faceMatch.stashboxMissing': `Nenhum stash-box configurado.`,
         'faceMatch.stashboxMissingBody': ` Adicione um provedor de stash-box em Configurações → Provedores de metadados para ativar a importação de artistas.`,
         'faceMatch.stashboxWrongName': `Nenhum provedor chamado "StashDB" encontrado.`,
@@ -13518,56 +16047,34 @@
         'faceMatch.learnMore': `Saiba mais.`,
         'faceMatch.scanning': `Escaneando • reconhecimento facial…`,
         'faceMatch.faceAlt': `Rosto {index}`,
-        'faceMatch.minConf': `Conf. mín.`,
-        'faceMatch.minConfTitle': `Confiança mínima: {percent}%`,
         'faceMatch.detected': `Detectado`,
         'faceMatch.detectedFaceAlt': `Rosto detectado`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Apoiar no Patreon`,
         'faceMatch.ofSelected': `{selected} de {total} selecionados`,
-        'faceMatch.allInScene': `{total} rostos encontrados · todos na cena`,
-        'faceMatch.clickToSelect': `{total} rostos encontrados · clique para selecionar`,
+        'faceMatch.clickToSelect': `Clique em uma correspondência para selecioná-la`,
         'faceMatch.kbSwitch': `Alternar rostos`,
         'faceMatch.kbSelect': `Selecionar artistas`,
         'faceMatch.kbToggle': `Alternar seleção`,
         'faceMatch.kbAddInstant': `Shift+clique para adicionar instantaneamente`,
-        'faceMatch.selectBest': `Selecionar melhores correspondências`,
-        'faceMatch.adding': `Adicionando...`,
-        'faceMatch.done': `Concluir ({count})`,
-        'faceMatch.toast.added': `Artista adicionado ao {target}.`,
         'faceMatch.toast.addError': `Falha ao adicionar o artista: {error}`,
         'faceMatch.toast.noStashbox': `Nenhum stash-box configurado. Adicione um provedor de stash-box em Configurações → Provedores de metadados para ativar a importação de artistas. Veja {url}`,
         'faceMatch.toast.noProvider': `Nenhum provedor chamado "StashDB" encontrado. Renomeie seu provedor para "StashDB" em Configurações → Provedores de metadados para ativar a importação de artistas.`,
         'faceMatch.toast.configureProvider': `Configure um provedor de stash-box em Configurações → Provedores de metadados para ativar a importação de artistas.`,
-        'faceMatch.toast.addedMultiple': `{count} artista{s} adicionado{s} ao {target}.`,
+        'faceMatch.toast.linked': `{count} stash ID{s} vinculado{s} a este artista.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `ARTISTAS DA CENA`,
+        'sprite.title': `Quem está nesta cena?`,
         'sprite.close': `Fechar`,
-        'sprite.foundConfirmed': `{found} encontrados · {confirmed} confirmados`,
-        'sprite.confidence': `confiança`,
-        'sprite.name': `nome`,
-        'sprite.hits': `acertos`,
-        'sprite.minConf': `Conf. mín.`,
-        'sprite.minConfTitle': `Confiança mínima: {percent}%`,
         'sprite.scanning': `Visage escaneando…`,
         'sprite.cancel': `Cancelar`,
         'sprite.empty': `Nenhum artista identificado neste sprite.`,
         'sprite.detectedFaceAlt': `Rosto detectado`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Na cena`,
         'sprite.hitsCount': `{count} acerto{s}`,
         'sprite.totalTime': `{time} no total`,
-        'sprite.alreadyInScene': `Já na cena`,
-        'sprite.clickToConfirm': `Clique para confirmar`,
-        'sprite.confirmed': `Confirmado`,
         'sprite.supportPatreon': `Apoiar no Patreon`,
         'sprite.confirmedCount': `{confirmed} de {total} confirmados`,
-        'sprite.shownHint': `{shown} exibidos ({total} no total) · clique para confirmar · ←→ navegar · Enter confirmar`,
         'sprite.confirmHint': `Clique para confirmar · ←→ navegar · Enter confirmar`,
         'sprite.adding': `Adicionando...`,
-        'sprite.done': `Concluir ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Masculino`,
         'gender.female': `Feminino`,
@@ -13582,10 +16089,9 @@
         'card.deselect': `Desselecionar {name}`,
         'card.openOn': `Abrir em {source}`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Arraste para selecionar um rosto — Enter para escanear a imagem inteira — Esc para cancelar`,
+        'search.overlayHint': `Arraste em volta de um rosto. Clique ou pressione Enter para o quadro inteiro. Esc para cancelar.`,
         'search.noFaces': `Nenhum rosto encontrado nessa seleção. Tente um recorte mais fechado ou pressione Enter para escanear a imagem inteira.`,
         'search.captureMediaFail': `Não foi possível capturar a mídia. Certifique-se de que a cena/imagem está totalmente carregada.`,
-        'search.healthBanner': `A API de reconhecimento facial não está acessível. Inicie o backend e tente novamente.`,
         'search.failed': `A busca facial falhou: {error}`,
         'search.fetchImageFail': `Não foi possível buscar a imagem no Stash.`,
         'search.captureFail': `Falha ao capturar a imagem: {error}`,
@@ -13593,20 +16099,48 @@
         'search.captureFrameFail': `Não foi possível capturar o quadro atual.`,
         'search.captureFrameFail2': `Falha ao capturar o quadro atual.`,
         'search.selectFaceVideo': `Selecione um rosto dentro da área do player de vídeo.`,
-        'search.menuItemTitle': `Arraste uma caixa ao redor de um rosto ou pressione Enter para escanear a imagem inteira, para buscar correspondências no StashDB`,
-        'search.currentFrame': `Visage: Quadro atual`,
+        'search.menuItemTitle': `Descubra quem está neste quadro. Arraste uma caixa em volta de um rosto, ou clique para o quadro inteiro.`,
+        'search.currentFrame': `Visage: identificar quadro`,
+        'search.identifyFromImage': `Visage: identificar`,
+        'search.identifyMenuTitle': `Compare a imagem deste performer com seus stash-boxes e vincule o stash ID`,
+        'search.noPerformerImage': `Nenhuma imagem de artista encontrada nesta página.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `Nenhuma folha de sprites ou vídeo de prévia encontrado para esta cena. Gere-os nas configurações da cena e tente novamente.`,
         'scene.noFaces': `Nenhum rosto ou artista encontrado na folha de sprites ou no vídeo de prévia desta cena.`,
-        'scene.healthBanner': `A API de reconhecimento facial não está acessível. Inicie o backend e tente novamente.`,
         'scene.failed': `A varredura da cena falhou: {error}`,
-        'scene.menuItemTitle': `Identificar cada artista na cena (requer uma folha de sprites ou um vídeo de prévia gerados)`,
-        'scene.wholeScene': `Visage: Cena inteira`,
+        'scene.menuItemTitle': `Encontre todos nesta cena. Precisa de um sprite sheet ou vídeo de prévia gerado.`,
+        'scene.wholeScene': `Visage: identificar cena`,
+        'scene.deepScan': `Visage: varredura profunda`,
+        'scene.deepScanTitle': `Varre quadros do vídeo em tamanho real no seu Visage Server. Mais lenta que a varredura da cena, encontra mais artistas.`,
+        'scene.deepSprite': `Procurando rostos na folha de sprites`,
+        'scene.deepFrames': `Varrendo quadros do vídeo`,
+        'scene.deepNoFaces': `Nenhum artista encontrado nos quadros do vídeo desta cena.`,
+        'scene.deepNoFile': `Esta cena não tem um arquivo de vídeo para varrer.`,
+        'scene.deepNoResult': `A varredura profunda terminou sem resultado. Tente novamente.`,
+        'scene.deepUpsellTitle': `Varredura profunda com Visage Server`,
+        'scene.deepUpsellBody': `A varredura profunda lê quadros do vídeo em tamanho real do seu próprio Stash. Ela roda só no Visage Server, o seu servidor privado, não na Cloud compartilhada. Seus vídeos ficam na sua máquina. Incluído com o apoio no Patreon.`,
+        'scene.deepRefusedOrigin': `O Visage Server não aceita uma varredura profunda de {origin}. Adicione "{origin}" a allowed_origins no visage.toml e reinicie o Visage Server.`,
+        'scene.deepBusy': `O Visage Server já está fazendo uma varredura profunda. Tente novamente quando ela terminar.`,
+        'scene.deepUnavailable': `A varredura profunda está desativada neste Visage Server. Defina url no visage.toml, instale o ffmpeg e reinicie o Visage Server.`,
+        'batch.deepMenuItem': `Varredura profunda com Visage`,
+        'batch.deepTitle': `Varredura profunda de cenas: {count}`,
+        'batch.upsellCta': `Obtenha o Visage Server no Patreon`,
+        'batch.upsellHaveServer': `Tenho um servidor`,
+        'batch.upsellClose': `Agora não`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Alterar backend`,
         'banner.dismiss': `Dispensar`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Dispensar`,
+        'error.retry': `Tentar novamente`,
+        'error.undo': `Desfazer`,
+        'error.undone': `Alteração desfeita.`,
+        'error.undoFailed': `Não foi possível desfazer: {error}`,
+        'backend.busy': `O serviço de reconhecimento facial está ocupado ou iniciando. Tente novamente em instantes.`,
+        'backend.serverError': `O serviço de reconhecimento facial teve um problema com esta solicitação. Tente novamente.`,
+        'backend.unreachableCloud': `Não foi possível acessar o serviço de reconhecimento facial na nuvem. Verifique sua conexão e tente novamente.`,
+        'backend.notBackend': `O servidor em {url} não é um backend do Visage. Verifique o endereço nas configurações do Visage.`,
+        'backend.unreachableLocal': `Não foi possível acessar seu servidor de reconhecimento facial em {url}. Inicie-o e tente novamente.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Configure seu backend do Visage`,
         'firstRun.subtitle': `O Visage envia imagens de rostos a um backend para reconhecimento. Escolha onde executá-lo.`,
@@ -13626,6 +16160,53 @@
         'frame.close': `Fechar seletor de quadro`,
         'frame.seekFail': `Falha ao buscar no player de vídeo.`,
         'frame.selectAt': `Selecionar rosto em {time}s`,
+        'card.existing.scenes': `Na cena`,
+        'card.existing.images': `Na imagem`,
+        'card.existing.performers': `Vinculado`,
+        'faceMatch.title.scenes': `Quem está neste quadro?`,
+        'faceMatch.title.images': `Quem está nesta imagem?`,
+        'faceMatch.title.performers': `Identificar este performer`,
+        'faceMatch.showMore': `Mostrar mais {count}`,
+        'faceMatch.showFewer': `Mostrar menos`,
+        'faceMatch.allExisting.scenes': `Todos os encontrados já estão nesta cena`,
+        'faceMatch.allExisting.images': `Todos os encontrados já estão nesta imagem`,
+        'faceMatch.allExisting.performers': `Este performer já está vinculado`,
+        'faceMatch.confirm.scenes': `Adicionar à cena ({count})`,
+        'faceMatch.confirm.images': `Adicionar à imagem ({count})`,
+        'faceMatch.confirm.performers': `Vincular ({count})`,
+        'faceMatch.adding.scenes': `Adicionando…`,
+        'faceMatch.adding.performers': `Vinculando…`,
+        'faceMatch.toast.added.scenes': `{name} adicionado a esta cena.`,
+        'faceMatch.toast.added.images': `{name} adicionado a esta imagem.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performers adicionados a esta cena.`,
+        'faceMatch.toast.addedMany.images': `{count} performers adicionados a esta imagem.`,
+        'sprite.showMore': `Mostrar {count} correspondências menos prováveis`,
+        'sprite.showFewer': `Ocultar correspondências menos prováveis`,
+        'search.overlayHintImage': `Arraste em volta de um rosto. Clique ou pressione Enter para a imagem inteira. Esc para cancelar.`,
+        'search.noFacesPerformer': `Nenhum rosto encontrado na imagem deste performer.`,
+        'search.selectAgain': `Selecionar novamente`,
+        'search.identifyImage': `Visage: identificar imagem`,
+        'search.imageMenuTitle': `Descubra quem está nesta imagem. Arraste uma caixa em volta de um rosto, ou clique para a imagem inteira.`,
+        'faceMatch.adding.images': `Adicionando…`,
+        'sprite.confirm': `Adicionar à cena ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Nada em {url}/health. Remova qualquer caminho depois da porta, por exemplo http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Salvar mesmo assim`,
+        'backendSettings.sync.off': `A sincronização com o Stash está desativada. Adicione url ao visage.toml na pasta de dados do servidor e reinicie o Visage Server.`,
+        'backendSettings.sync.lastError': `A última sincronização falhou: {error}`,
+        'scene.deepReady': `Varredura profunda: pronta.`,
+        'scene.deepOffNoStash': `Varredura profunda: desativada. Nenhuma url do Stash no visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Varredura profunda: desativada. ffmpeg não encontrado. Instale o ffmpeg ou inicie o Visage Server com --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Varredura profunda: desativada. O ffmpeg encontrado é uma build estática, que falha com Stash em https. Instale o ffmpeg do seu sistema.`,
+        'scene.deepUpdateServer': `Varredura profunda: atualize o Visage Server para a versão mais recente.`,
+        'scene.deepNeedsNewerServer': `A varredura profunda precisa de um Visage Server mais novo. Atualize o Visage Server e recarregue esta página.`,
+        'scene.deepOriginWillRefuse': `A varredura profunda vai recusar esta página ({origin}). Adicione-a a allowed_origins no visage.toml e reinicie o Visage Server.`,
+        'scene.deepOtherStash': `O Visage Server lê de {stash_url}, não deste Stash ({origin}). Aponte url no visage.toml para este Stash e reinicie o Visage Server.`,
+        'scene.serverScanFailed': `O Visage Server não conseguiu fazer a varredura desta cena: {error}`,
+        'backend.cspBlocked': `O Stash bloqueia requisições para {origin}. Adicione "{origin}" em ui.csp.connect-src no plugins/visage/visage.yml e recarregue o Stash. Faça isso de novo após cada atualização do Visage.`,
+        'backend.mixedContent': `O Stash está aberto via https, então o navegador bloqueia o endereço http {url}. Sirva o Visage Server via https (por exemplo pelo seu proxy reverso) ou abra o Stash via http.`,
+        'backend.loopbackRemote': `localhost significa este dispositivo, não o seu servidor. Nas configurações do Visage, use o endereço de rede do servidor, por exemplo http://192.168.1.50:7860.`,
+        'batch.failedReason': `Sem varredura ({count}): {reason}`,
     };
 
     // Danish.
@@ -13641,17 +16222,13 @@
         'backendSettings.hintPrefix': `Vil du have dine billeder til at blive på dit netværk?`,
         'backendSettings.hintLink': `Kør en privat server via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Browserens sikkerhedspolitik (CSP) tillader kun",
-        'backendSettings.csp2': `som standard. For at nå en lokal backend på en anden adresse (f.eks. din LAN-IP) skal du tilføje den til`,
-        'backendSettings.csp3': `listen i`,
-        'backendSettings.csp4': `filen i din Stash plugins-mappe, ellers blokeres anmodningerne. Bemærk: opdatering af Visage geninstallerer`,
-        'backendSettings.csp5': `, så dette skal gøres igen efter hver opdatering.`,
         'backendSettings.testing': `Tester forbindelse…`,
         'backendSettings.testConnection': `Test forbindelse`,
         'backendSettings.testingShort': `Tester…`,
         'backendSettings.cancel': `Annullér`,
         'backendSettings.save': `Gem`,
         'backendSettings.feedback.reachable': `Forbindelsen lykkedes. Backend er klar.`,
+        'backendSettings.feedback.restart': `Forbindelse oprettet. Nye data er downloadet. Genstart Visage Server for at bruge dem.`,
         'backendSettings.feedback.degraded': `Backend er tilgængelig, men forringet (modeller eller indeks er ikke indlæst).`,
         'backendSettings.feedback.unreachable': `Backend er utilgængelig. Tjek URL'en, og at backend kører.`,
         // ---- Stash Sync ----
@@ -13665,10 +16242,7 @@
         'backendSettings.sync.alreadyRunning': `Synkronisering allerede i gang`,
         'backendSettings.sync.error': `Synkronisering mislykkedes`,
         'backendSettings.sync.connectionLost': `Forbindelsen mistet`,
-        'faceMatch.title': `AKTUELLE RAMME`,
         'faceMatch.close': `Luk`,
-        'faceMatch.facesSelected': `{faces} ansigter fundet · {selected} valgt`,
-        'faceMatch.inScene': `· {count} i scene`,
         'faceMatch.stashboxMissing': `Ingen stash-box konfigureret.`,
         'faceMatch.stashboxMissingBody': ` Tilføj en stash-box-udbyder under Indstillinger → Metadata-udbydere for at aktivere performer-import.`,
         'faceMatch.stashboxWrongName': `Ingen "StashDB"-udbyder fundet.`,
@@ -13676,55 +16250,33 @@
         'faceMatch.learnMore': `Lær mere.`,
         'faceMatch.scanning': `Scanner • ansigtsgenkendelse…`,
         'faceMatch.faceAlt': `Ansigt {index}`,
-        'faceMatch.minConf': `Min. konf.`,
-        'faceMatch.minConfTitle': `Minimums-sikkerhed: {percent}%`,
         'faceMatch.detected': `Registreret`,
         'faceMatch.detectedFaceAlt': `Registreret ansigt`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Støt på Patreon`,
         'faceMatch.ofSelected': `{selected} af {total} valgt`,
-        'faceMatch.allInScene': `{total} ansigter fundet · alle i scene`,
-        'faceMatch.clickToSelect': `{total} ansigter fundet · klik for at vælge`,
+        'faceMatch.clickToSelect': `Klik på et match for at vælge det`,
         'faceMatch.kbSwitch': `Skift ansigter`,
         'faceMatch.kbSelect': `Vælg performere`,
         'faceMatch.kbToggle': `Skift markering`,
         'faceMatch.kbAddInstant': `Shift+klik for at tilføje med det samme`,
-        'faceMatch.selectBest': `Vælg bedste matches`,
-        'faceMatch.adding': `Tilføjer...`,
-        'faceMatch.done': `Færdig ({count})`,
-        'faceMatch.toast.added': `Tilføjede performer til {target}.`,
         'faceMatch.toast.addError': `Kunne ikke tilføje performer: {error}`,
         'faceMatch.toast.noStashbox': `Ingen stash-box konfigureret. Tilføj en stash-box-udbyder under Indstillinger → Metadata-udbydere for at aktivere performer-import. Se {url}`,
         'faceMatch.toast.noProvider': `Ingen udbyder kaldet "StashDB" fundet. Omdøb din udbyder til "StashDB" under Indstillinger → Metadata-udbydere for at aktivere performer-import.`,
         'faceMatch.toast.configureProvider': `Konfigurér en stash-box-udbyder under Indstillinger → Metadata-udbydere for at aktivere performer-import.`,
-        'faceMatch.toast.addedMultiple': `Tilføjede {count} performere til {target}.`,
-        'sprite.title': `SCENE-PERFORMERE`,
+        'faceMatch.toast.linked': `Linkede {count} stash-ID{s} til denne performer.`,
+        'sprite.title': `Hvem er i denne scene?`,
         'sprite.close': `Luk`,
-        'sprite.foundConfirmed': `{found} fundet · {confirmed} bekræftet`,
-        'sprite.confidence': `sikkerhed`,
-        'sprite.name': `navn`,
-        'sprite.hits': `hit`,
-        'sprite.minConf': `Min. konf.`,
-        'sprite.minConfTitle': `Minimums-sikkerhed: {percent}%`,
         'sprite.scanning': `Visage scanner…`,
         'sprite.cancel': `Annullér`,
         'sprite.empty': `Ingen performere identificeret i denne sprite.`,
         'sprite.detectedFaceAlt': `Registreret ansigt`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `I scene`,
         'sprite.hitsCount': `{count} hit`,
         'sprite.totalTime': `{time} i alt`,
-        'sprite.alreadyInScene': `Allerede i scene`,
-        'sprite.clickToConfirm': `Klik for at bekræfte`,
-        'sprite.confirmed': `Bekræftet`,
         'sprite.supportPatreon': `Støt på Patreon`,
         'sprite.confirmedCount': `{confirmed} af {total} bekræftet`,
-        'sprite.shownHint': `{shown} vist ({total} i alt) · klik for at bekræfte · ←→ navigér · Enter bekræft`,
         'sprite.confirmHint': `Klik for at bekræfte · ←→ navigér · Enter bekræft`,
         'sprite.adding': `Tilføjer...`,
-        'sprite.done': `Færdig ({count})`,
         'gender.male': `Mand`,
         'gender.female': `Kvinde`,
         'gender.transMale': `Transkønnet mand`,
@@ -13737,10 +16289,9 @@
         'card.select': `Vælg {name}`,
         'card.deselect': `Fravælg {name}`,
         'card.openOn': `Åbn på {source}`,
-        'search.overlayHint': `Træk for at vælge et ansigt — Enter for at scanne hele rammen — Esc for at annullere`,
+        'search.overlayHint': `Træk omkring et ansigt. Klik eller tryk Enter for hele billedet. Esc annullerer.`,
         'search.noFaces': `Ingen ansigter fundet i dette udsnit. Prøv en tættere beskæring, eller tryk på Enter for at scanne hele rammen.`,
         'search.captureMediaFail': `Kunne ikke optage mediet. Sørg for, at scenen/billedet er fuldt indlæst.`,
-        'search.healthBanner': `Ansigtsgenkendelses-API'en er ikke tilgængelig. Start backend og prøv igen.`,
         'search.failed': `Ansigtssøgning mislykkedes: {error}`,
         'search.fetchImageFail': `Kunne ikke hente billede fra Stash.`,
         'search.captureFail': `Kunne ikke optage billede: {error}`,
@@ -13748,17 +16299,45 @@
         'search.captureFrameFail': `Kunne ikke optage den aktuelle ramme.`,
         'search.captureFrameFail2': `Optagelse af den aktuelle ramme mislykkedes.`,
         'search.selectFaceVideo': `Vælg et ansigt inden for videoafspillerområdet.`,
-        'search.menuItemTitle': `Træk en boks om et ansigt, eller tryk på Enter for at scanne hele rammen, for at søge StashDB efter matches`,
-        'search.currentFrame': `Visage: Aktuelle ramme`,
+        'search.menuItemTitle': `Find ud af, hvem der er i dette billede. Træk en ramme om et ansigt, eller klik for hele billedet.`,
+        'search.currentFrame': `Visage: Identificer billede`,
+        'search.identifyFromImage': `Visage: Identificer`,
+        'search.identifyMenuTitle': `Sammenlign denne performers billede med dine stash-bokse og link stash-ID’et`,
+        'search.noPerformerImage': `Intet performer-billede fundet på denne side.`,
         'scene.noSprite': `Ingen sprite-ark eller forhåndsvisningsvideo fundet for denne scene. Generér dem i Scene-indstillingerne, og prøv igen.`,
         'scene.noFaces': `Ingen ansigter eller performere fundet i denne scenes sprite-ark eller forhåndsvisningsvideo.`,
-        'scene.healthBanner': `Ansigtsgenkendelses-API'en er ikke tilgængelig. Start backend og prøv igen.`,
         'scene.failed': `Scene-scanning mislykkedes: {error}`,
-        'scene.menuItemTitle': `Identificér hver performer i scenen (kræver et genereret sprite-ark eller en forhåndsvisningsvideo)`,
-        'scene.wholeScene': `Visage: Hele scenen`,
+        'scene.menuItemTitle': `Find alle i denne scene. Kræver et genereret sprite sheet eller en preview-video.`,
+        'scene.wholeScene': `Visage: Identificer scene`,
+        'scene.deepScan': `Visage: Dybdescanning`,
+        'scene.deepScanTitle': `Scanner videobilleder i fuld størrelse på din Visage Server. Langsommere end scene-scanningen, finder flere performere.`,
+        'scene.deepSprite': `Finder ansigter i sprite-arket`,
+        'scene.deepFrames': `Scanner videobilleder`,
+        'scene.deepNoFaces': `Ingen performere fundet i videobillederne i denne scene.`,
+        'scene.deepNoFile': `Denne scene har ingen videofil at scanne.`,
+        'scene.deepNoResult': `Dybdescanningen sluttede uden resultat. Prøv igen.`,
+        'scene.deepUpsellTitle': `Dybdescanning med Visage Server`,
+        'scene.deepUpsellBody': `Dybdescanning læser videobilleder i fuld størrelse fra din egen Stash. Den kører kun på Visage Server, din private server, ikke i den delte Cloud-tjeneste. Dine videoer bliver på din maskine. Følger med Patreon-støtte.`,
+        'scene.deepRefusedOrigin': `Visage Server accepterer ikke en dybdescanning fra {origin}. Tilføj "{origin}" til allowed_origins i visage.toml, og genstart derefter Visage Server.`,
+        'scene.deepBusy': `Visage Server kører allerede en dybdescanning. Prøv igen, når den er færdig.`,
+        'scene.deepUnavailable': `Dybdescanning er slået fra på denne Visage Server. Angiv url i visage.toml, installer ffmpeg, og genstart derefter Visage Server.`,
+        'batch.deepMenuItem': `Dybdescanning med Visage`,
+        'batch.deepTitle': `Dybdescanner scener: {count}`,
+        'batch.upsellCta': `Få Visage Server på Patreon`,
+        'batch.upsellHaveServer': `Jeg har en server`,
+        'batch.upsellClose': `Ikke nu`,
         'banner.changeBackend': `Skift backend`,
         'banner.dismiss': `Afvis`,
         'error.dismiss': `Afvis`,
+        'error.retry': `Prøv igen`,
+        'error.undo': `Fortryd`,
+        'error.undone': `Ændringen er fortrudt.`,
+        'error.undoFailed': `Kunne ikke fortryde: {error}`,
+        'backend.busy': `Ansigtsgenkendelsestjenesten er optaget eller starter op. Prøv igen om et øjeblik.`,
+        'backend.serverError': `Ansigtsgenkendelsestjenesten havde et problem med denne anmodning. Prøv igen.`,
+        'backend.unreachableCloud': `Kan ikke nå cloud-tjenesten til ansigtsgenkendelse. Tjek din forbindelse og prøv igen.`,
+        'backend.notBackend': `Serveren på {url} er ikke en Visage-backend. Tjek adressen i Visage-indstillingerne.`,
+        'backend.unreachableLocal': `Kan ikke nå din ansigtsgenkendelsesserver på {url}. Start den og prøv igen.`,
         'firstRun.title': `Konfigurér din Visage-backend`,
         'firstRun.subtitle': `Visage sender ansigtsbilleder til en backend til genkendelse. Vælg, hvor den skal køre.`,
         'firstRun.cloud': `Brug Hugging Face cloud`,
@@ -13774,6 +16353,53 @@
         'frame.close': `Luk ramme-vælgeren`,
         'frame.seekFail': `Kunne ikke søge i videoafspilleren.`,
         'frame.selectAt': `Vælg ansigtsramme ved {time}s`,
+        'card.existing.scenes': `I scenen`,
+        'card.existing.images': `På billedet`,
+        'card.existing.performers': `Linket`,
+        'faceMatch.title.scenes': `Hvem er i dette billede?`,
+        'faceMatch.title.images': `Hvem er på dette foto?`,
+        'faceMatch.title.performers': `Match denne performer`,
+        'faceMatch.showMore': `Vis {count} mere`,
+        'faceMatch.showFewer': `Vis færre`,
+        'faceMatch.allExisting.scenes': `Alle fundne er allerede i denne scene`,
+        'faceMatch.allExisting.images': `Alle fundne er allerede på dette foto`,
+        'faceMatch.allExisting.performers': `Denne performer er allerede linket`,
+        'faceMatch.confirm.scenes': `Tilføj til scene ({count})`,
+        'faceMatch.confirm.images': `Tilføj til foto ({count})`,
+        'faceMatch.confirm.performers': `Link ({count})`,
+        'faceMatch.adding.scenes': `Tilføjer…`,
+        'faceMatch.adding.performers': `Linker…`,
+        'faceMatch.toast.added.scenes': `{name} er tilføjet til denne scene.`,
+        'faceMatch.toast.added.images': `{name} er tilføjet til dette foto.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performere tilføjet til denne scene.`,
+        'faceMatch.toast.addedMany.images': `{count} performere tilføjet til dette foto.`,
+        'sprite.showMore': `Vis {count} mindre sandsynlige match`,
+        'sprite.showFewer': `Skjul mindre sandsynlige match`,
+        'search.overlayHintImage': `Træk omkring et ansigt. Klik eller tryk Enter for hele fotoet. Esc annullerer.`,
+        'search.noFacesPerformer': `Intet ansigt fundet i denne performers billede.`,
+        'search.selectAgain': `Vælg igen`,
+        'search.identifyImage': `Visage: Identificer foto`,
+        'search.imageMenuTitle': `Find ud af, hvem der er på dette foto. Træk en ramme om et ansigt, eller klik for hele fotoet.`,
+        'faceMatch.adding.images': `Tilføjer…`,
+        'sprite.confirm': `Tilføj til scene ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Intet på {url}/health. Fjern en eventuel sti efter porten, for eksempel http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Gem alligevel`,
+        'backendSettings.sync.off': `Stash-synkronisering er slået fra. Tilføj url til visage.toml i serverens datamappe, og genstart derefter Visage Server.`,
+        'backendSettings.sync.lastError': `Seneste synkronisering mislykkedes: {error}`,
+        'scene.deepReady': `Dybdescanning: klar.`,
+        'scene.deepOffNoStash': `Dybdescanning: slået fra. Ingen Stash-url i visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Dybdescanning: slået fra. ffmpeg blev ikke fundet. Installer ffmpeg, eller start Visage Server med --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Dybdescanning: slået fra. Den fundne ffmpeg er en statisk build, som fejler med Stash over https. Installer dit systems ffmpeg.`,
+        'scene.deepUpdateServer': `Dybdescanning: opdater Visage Server til den nyeste version.`,
+        'scene.deepNeedsNewerServer': `Dybdescanning kræver en nyere Visage Server. Opdater Visage Server, og genindlæs derefter denne side.`,
+        'scene.deepOriginWillRefuse': `Dybdescanning vil afvise denne side ({origin}). Tilføj den til allowed_origins i visage.toml, og genstart derefter Visage Server.`,
+        'scene.deepOtherStash': `Visage Server læser fra {stash_url}, ikke fra denne Stash ({origin}). Peg url i visage.toml på denne Stash, og genstart derefter Visage Server.`,
+        'scene.serverScanFailed': `Visage Server kunne ikke scanne denne scene: {error}`,
+        'backend.cspBlocked': `Stash blokerer forespørgsler til {origin}. Tilføj "{origin}" under ui.csp.connect-src i plugins/visage/visage.yml, og genindlæs derefter Stash. Gør det igen efter hver Visage-opdatering.`,
+        'backend.mixedContent': `Stash er åbnet over https, så browseren blokerer http-adressen {url}. Lad Visage Server køre over https (for eksempel via din reverse proxy), eller åbn Stash over http.`,
+        'backend.loopbackRemote': `localhost betyder denne enhed, ikke din server. Brug serverens netværksadresse i Visage-indstillingerne, for eksempel http://192.168.1.50:7860.`,
+        'batch.failedReason': `Kunne ikke scannes ({count}): {reason}`,
     };
 
     // Hungarian.
@@ -13789,17 +16415,13 @@
         'backendSettings.hintPrefix': `Szeretnéd, hogy a képeid a hálózatodon maradjanak?`,
         'backendSettings.hintLink': `Privát szerver futtatása a Patreon segítségével`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "A böngésző biztonsági szabályzata (CSP) alapértelmezés szerint csak a következőt engedélyezi:",
-        'backendSettings.csp2': `Ha egy másik címen található helyi backendet szeretnél elérni (pl. a LAN-IP-d), add hozzá a`,
-        'backendSettings.csp3': `listához a`,
-        'backendSettings.csp4': `fájlban a Stash plugin-mappádban, különben a kérések blokkolva lesznek. Megjegyzés: a Visage frissítése újratelepíti a`,
-        'backendSettings.csp5': `fájlt, ezért ezt minden frissítés után újra el kell végezni.`,
         'backendSettings.testing': `Kapcsolat tesztelése…`,
         'backendSettings.testConnection': `Kapcsolat tesztelése`,
         'backendSettings.testingShort': `Tesztelés…`,
         'backendSettings.cancel': `Mégse`,
         'backendSettings.save': `Mentés`,
         'backendSettings.feedback.reachable': `A kapcsolat sikeres. A backend készen áll.`,
+        'backendSettings.feedback.restart': `Sikeres kapcsolat. Új adatok töltődtek le. Indítsa újra a Visage Servert a használatukhoz.`,
         'backendSettings.feedback.degraded': `A backend elérhető, de korlátozott (a modellek vagy az index nincs betöltve).`,
         'backendSettings.feedback.unreachable': `A backend nem érhető el. Ellenőrizd az URL-t, és hogy a backend fut-e.`,
         // ---- Stash Sync ----
@@ -13813,10 +16435,7 @@
         'backendSettings.sync.alreadyRunning': `A szinkronizálás már folyamatban van`,
         'backendSettings.sync.error': `Szinkronizálás sikertelen`,
         'backendSettings.sync.connectionLost': `Kapcsolat megszakadt`,
-        'faceMatch.title': `AKTUÁLIS KERET`,
         'faceMatch.close': `Bezárás`,
-        'faceMatch.facesSelected': `{faces} arc található · {selected} kiválasztva`,
-        'faceMatch.inScene': `· {count} a jelenetben`,
         'faceMatch.stashboxMissing': `Nincs stash-box konfigurálva.`,
         'faceMatch.stashboxMissingBody': ` Az előadó-importálás engedélyezéséhez adj hozzá egy stash-box szolgáltatót a Beállítások → Metaadatszolgáltatók alatt.`,
         'faceMatch.stashboxWrongName': `Nem található "StashDB" szolgáltató.`,
@@ -13824,55 +16443,33 @@
         'faceMatch.learnMore': `További információk.`,
         'faceMatch.scanning': `Vizsgálat • arcfelismerés…`,
         'faceMatch.faceAlt': `{index}. arc`,
-        'faceMatch.minConf': `Min. konf.`,
-        'faceMatch.minConfTitle': `Minimális megbízhatóság: {percent}%`,
         'faceMatch.detected': `Észlelve`,
         'faceMatch.detectedFaceAlt': `Észlelt arc`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Támogatás a Patreonon`,
         'faceMatch.ofSelected': `{total} közül {selected} kiválasztva`,
-        'faceMatch.allInScene': `{total} arc található · mind a jelenetben`,
-        'faceMatch.clickToSelect': `{total} arc található · kattints a kiválasztáshoz`,
+        'faceMatch.clickToSelect': `Kattints egy találatra a kiválasztáshoz`,
         'faceMatch.kbSwitch': `Arcváltás`,
         'faceMatch.kbSelect': `Előadók kiválasztása`,
         'faceMatch.kbToggle': `Kijelölés váltása`,
         'faceMatch.kbAddInstant': `Shift+kattintás az azonnali hozzáadáshoz`,
-        'faceMatch.selectBest': `Legjobb egyezések kiválasztása`,
-        'faceMatch.adding': `Hozzáadás...`,
-        'faceMatch.done': `Kész ({count})`,
-        'faceMatch.toast.added': `Előadó hozzáadva ehhez: {target}.`,
         'faceMatch.toast.addError': `Az előadó hozzáadása sikertelen: {error}`,
         'faceMatch.toast.noStashbox': `Nincs stash-box konfigurálva. Az előadó-importálás engedélyezéséhez adj hozzá egy stash-box szolgáltatót a Beállítások → Metaadatszolgáltatók alatt. Lásd: {url}`,
         'faceMatch.toast.noProvider': `Nem található "StashDB" nevű szolgáltató. Az előadó-importálás engedélyezéséhez nevezd át a szolgáltatót "StashDB"-re a Beállítások → Metaadatszolgáltatók alatt.`,
         'faceMatch.toast.configureProvider': `Az előadó-importálás engedélyezéséhez konfigurálj egy stash-box szolgáltatót a Beállítások → Metaadatszolgáltatók alatt.`,
-        'faceMatch.toast.addedMultiple': `{count} előadó hozzáadva ehhez: {target}.`,
-        'sprite.title': `JELENET ELŐADÓI`,
+        'faceMatch.toast.linked': `{count} stash ID{s} hozzárendelve ehhez az előadóhoz.`,
+        'sprite.title': `Ki van ebben a jelenetben?`,
         'sprite.close': `Bezárás`,
-        'sprite.foundConfirmed': `{found} található · {confirmed} megerősítve`,
-        'sprite.confidence': `megbízhatóság`,
-        'sprite.name': `név`,
-        'sprite.hits': `találat`,
-        'sprite.minConf': `Min. konf.`,
-        'sprite.minConfTitle': `Minimális megbízhatóság: {percent}%`,
         'sprite.scanning': `Visage vizsgál…`,
         'sprite.cancel': `Mégse`,
         'sprite.empty': `Ebben a sprite-ban nem azonosítható előadó.`,
         'sprite.detectedFaceAlt': `Észlelt arc`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `A jelenetben`,
         'sprite.hitsCount': `{count} találat`,
         'sprite.totalTime': `{time} összesen`,
-        'sprite.alreadyInScene': `Már a jelenetben van`,
-        'sprite.clickToConfirm': `Kattints a megerősítéshez`,
-        'sprite.confirmed': `Megerősítve`,
         'sprite.supportPatreon': `Támogatás a Patreonon`,
         'sprite.confirmedCount': `{total} közül {confirmed} megerősítve`,
-        'sprite.shownHint': `{shown} megjelenítve ({total} összesen) · kattints a megerősítéshez · ←→ navigálás · Enter megerősít`,
         'sprite.confirmHint': `Kattints a megerősítéshez · ←→ navigálás · Enter megerősít`,
         'sprite.adding': `Hozzáadás...`,
-        'sprite.done': `Kész ({count})`,
         'gender.male': `Férfi`,
         'gender.female': `Nő`,
         'gender.transMale': `Transznemű férfi`,
@@ -13885,10 +16482,9 @@
         'card.select': `{name} kiválasztása`,
         'card.deselect': `{name} kijelölésének törlése`,
         'card.openOn': `Megnyitás ezen: {source}`,
-        'search.overlayHint': `Húzd az arc kijelöléséhez — Enter az egész keret vizsgálatához — Esc a megszakításhoz`,
+        'search.overlayHint': `Húzz keretet egy arc köré. Kattints vagy nyomj Entert a teljes képkockához. Esc a megszakításhoz.`,
         'search.noFaces': `Ebben a kijelölésben nincs arc. Próbálj szorosabb vágást, vagy nyomj Entert az egész keret vizsgálatához.`,
         'search.captureMediaFail': `A média rögzítése nem sikerült. Győződj meg róla, hogy a jelenet/kép teljesen betöltött.`,
-        'search.healthBanner': `Az arcfelismerő API nem érhető el. Indítsd el a backendet, és próbáld újra.`,
         'search.failed': `Arckeresés sikertelen: {error}`,
         'search.fetchImageFail': `A kép lekérése a Stashból nem sikerült.`,
         'search.captureFail': `A kép rögzítése nem sikerült: {error}`,
@@ -13896,17 +16492,45 @@
         'search.captureFrameFail': `Az aktuális keret rögzítése nem sikerült.`,
         'search.captureFrameFail2': `Az aktuális keret rögzítése nem sikerült.`,
         'search.selectFaceVideo': `Válassz egy arcot a videolejátszó területén belül.`,
-        'search.menuItemTitle': `Húzz egy keretet egy arc köré, vagy nyomj Entert az egész keret vizsgálatához, hogy egyezéseket keress a StashDB-ben`,
-        'search.currentFrame': `Visage: Aktuális keret`,
+        'search.menuItemTitle': `Derítsd ki, ki van ezen a képkockán. Húzz keretet egy arc köré, vagy kattints a teljes képkockához.`,
+        'search.currentFrame': `Visage: Képkocka azonosítása`,
+        'search.identifyFromImage': `Visage: Azonosítás`,
+        'search.identifyMenuTitle': `A szereplő képének összevetése a stash-boxaiddal és a stash ID összekapcsolása`,
+        'search.noPerformerImage': `Nem található előadó-kép ezen az oldalon.`,
         'scene.noSprite': `Ehhez a jelenethez nem található sprite-lap vagy előnézeti videó. Hozd létre őket a Scene beállításokban, majd próbáld újra.`,
         'scene.noFaces': `A jelenet sprite-lapjában vagy előnézeti videójában nem található arc vagy előadó.`,
-        'scene.healthBanner': `Az arcfelismerő API nem érhető el. Indítsd el a backendet, és próbáld újra.`,
         'scene.failed': `Jelenetvizsgálat sikertelen: {error}`,
-        'scene.menuItemTitle': `Azonosítsd a jelenet minden előadóját (létrehozott sprite-lap vagy előnézeti videó szükséges)`,
-        'scene.wholeScene': `Visage: Teljes jelenet`,
+        'scene.menuItemTitle': `Találd meg a jelenet összes szereplőjét. Ehhez generált sprite sheet vagy előnézeti videó kell.`,
+        'scene.wholeScene': `Visage: Jelenet azonosítása`,
+        'scene.deepScan': `Visage: Mélyvizsgálat`,
+        'scene.deepScanTitle': `Teljes méretű videóképkockákat vizsgál a Visage Serveren. Lassabb a jelenetvizsgálatnál, több előadót talál.`,
+        'scene.deepSprite': `Arcok keresése a sprite-lapon`,
+        'scene.deepFrames': `Videóképkockák vizsgálata`,
+        'scene.deepNoFaces': `A jelenet videóképkockáin nem található előadó.`,
+        'scene.deepNoFile': `Ennek a jelenetnek nincs vizsgálható videófájlja.`,
+        'scene.deepNoResult': `A mélyvizsgálat eredmény nélkül ért véget. Próbáld újra.`,
+        'scene.deepUpsellTitle': `Mélyvizsgálat Visage Serverrel`,
+        'scene.deepUpsellBody': `A mélyvizsgálat teljes méretű videóképkockákat olvas a saját Stash-edből. Csak a Visage Serveren, a privát szervereden fut, nem a megosztott Cloudban. A videóid a gépeden maradnak. Patreon-támogatással jár.`,
+        'scene.deepRefusedOrigin': `A Visage Server nem fogad mélyvizsgálatot innen: {origin}. Add hozzá a "{origin}" értéket az allowed_origins listához a visage.toml fájlban, majd indítsd újra a Visage Servert.`,
+        'scene.deepBusy': `A Visage Server már futtat egy mélyvizsgálatot. Próbáld újra, ha végzett.`,
+        'scene.deepUnavailable': `A mélyvizsgálat ki van kapcsolva ezen a Visage Serveren. Állítsd be az url értéket a visage.toml fájlban, telepítsd az ffmpeg programot, majd indítsd újra a Visage Servert.`,
+        'batch.deepMenuItem': `Visage: mélyvizsgálat`,
+        'batch.deepTitle': `{count} jelenet mélyvizsgálata`,
+        'batch.upsellCta': `Szerezd meg a Visage Servert a Patreonon`,
+        'batch.upsellHaveServer': `Van szerverem`,
+        'batch.upsellClose': `Most nem`,
         'banner.changeBackend': `Backend módosítása`,
         'banner.dismiss': `Elutasítás`,
         'error.dismiss': `Elutasítás`,
+        'error.retry': `Próbáld újra`,
+        'error.undo': `Visszavonás`,
+        'error.undone': `A módosítás visszavonva.`,
+        'error.undoFailed': `A visszavonás nem sikerült: {error}`,
+        'backend.busy': `Az arcfelismerő szolgáltatás foglalt vagy éppen indul. Próbáld újra egy kicsit később.`,
+        'backend.serverError': `Az arcfelismerő szolgáltatásnak problémája volt ezzel a kéréssel. Próbáld újra.`,
+        'backend.unreachableCloud': `A felhőalapú arcfelismerő szolgáltatás nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.`,
+        'backend.notBackend': `A(z) {url} címen lévő szerver nem Visage backend. Ellenőrizd a címet a Visage beállításaiban.`,
+        'backend.unreachableLocal': `Az arcfelismerő szervered nem érhető el ezen a címen: {url}. Indítsd el, és próbáld újra.`,
         'firstRun.title': `A Visage backend beállítása`,
         'firstRun.subtitle': `A Visage arc-képeket küld egy backendnek felismerés céljából. Válaszd ki, hol futtatod.`,
         'firstRun.cloud': `Hugging Face cloud használata`,
@@ -13922,6 +16546,53 @@
         'frame.close': `Keretválasztó bezárása`,
         'frame.seekFail': `A videolejátszóban való keresés nem sikerült.`,
         'frame.selectAt': `Arckeret kiválasztása itt: {time}s`,
+        'card.existing.scenes': `A jelenetben`,
+        'card.existing.images': `A képen`,
+        'card.existing.performers': `Összekapcsolva`,
+        'faceMatch.title.scenes': `Ki van ezen a képkockán?`,
+        'faceMatch.title.images': `Ki van ezen a képen?`,
+        'faceMatch.title.performers': `Szereplő azonosítása`,
+        'faceMatch.showMore': `{count} további megjelenítése`,
+        'faceMatch.showFewer': `Kevesebb`,
+        'faceMatch.allExisting.scenes': `Minden talált személy már a jelenetben van`,
+        'faceMatch.allExisting.images': `Minden talált személy már a képen van`,
+        'faceMatch.allExisting.performers': `Ez a szereplő már össze van kapcsolva`,
+        'faceMatch.confirm.scenes': `Hozzáadás a jelenethez ({count})`,
+        'faceMatch.confirm.images': `Hozzáadás a képhez ({count})`,
+        'faceMatch.confirm.performers': `Összekapcsolás ({count})`,
+        'faceMatch.adding.scenes': `Hozzáadás…`,
+        'faceMatch.adding.performers': `Összekapcsolás…`,
+        'faceMatch.toast.added.scenes': `{name} hozzáadva a jelenethez.`,
+        'faceMatch.toast.added.images': `{name} hozzáadva a képhez.`,
+        'faceMatch.toast.addedMany.scenes': `{count} szereplő hozzáadva a jelenethez.`,
+        'faceMatch.toast.addedMany.images': `{count} szereplő hozzáadva a képhez.`,
+        'sprite.showMore': `{count} kevésbé valószínű találat megjelenítése`,
+        'sprite.showFewer': `Kevésbé valószínű találatok elrejtése`,
+        'search.overlayHintImage': `Húzz keretet egy arc köré. Kattints vagy nyomj Entert a teljes képhez. Esc a megszakításhoz.`,
+        'search.noFacesPerformer': `Nem található arc ennek a szereplőnek a képén.`,
+        'search.selectAgain': `Újra kijelölés`,
+        'search.identifyImage': `Visage: Kép azonosítása`,
+        'search.imageMenuTitle': `Derítsd ki, ki van ezen a képen. Húzz keretet egy arc köré, vagy kattints a teljes képhez.`,
+        'faceMatch.adding.images': `Hozzáadás…`,
+        'sprite.confirm': `Hozzáadás a jelenethez ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `A(z) {url}/health címen nincs semmi. Töröld a port utáni útvonalat, például http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Mentés mindenképp`,
+        'backendSettings.sync.off': `A Stash szinkronizálás ki van kapcsolva. Add hozzá az url értéket a szerver adatmappájában lévő visage.toml fájlhoz, majd indítsd újra a Visage Servert.`,
+        'backendSettings.sync.lastError': `Az utolsó szinkronizálás sikertelen: {error}`,
+        'scene.deepReady': `Mélyvizsgálat: kész.`,
+        'scene.deepOffNoStash': `Mélyvizsgálat: ki. Nincs Stash url a visage.toml fájlban.`,
+        'scene.deepOffNoFfmpeg': `Mélyvizsgálat: ki. Az ffmpeg nem található. Telepítsd az ffmpeg programot, vagy indítsd a Visage Servert a --ffmpeg <path> kapcsolóval.`,
+        'scene.deepOffStaticFfmpeg': `Mélyvizsgálat: ki. A talált ffmpeg statikus build, amely https Stash esetén hibázik. Telepítsd a rendszered ffmpeg csomagját.`,
+        'scene.deepUpdateServer': `Mélyvizsgálat: frissítsd a Visage Servert a legújabb verzióra.`,
+        'scene.deepNeedsNewerServer': `A mélyvizsgálathoz újabb Visage Server kell. Frissítsd a Visage Servert, majd töltsd újra ezt az oldalt.`,
+        'scene.deepOriginWillRefuse': `A mélyvizsgálat el fogja utasítani ezt az oldalt ({origin}). Add hozzá az allowed_origins listához a visage.toml fájlban, majd indítsd újra a Visage Servert.`,
+        'scene.deepOtherStash': `A Visage Server innen olvas: {stash_url}, nem ebből a Stashből ({origin}). Állítsd az url értéket a visage.toml fájlban erre a Stashre, majd indítsd újra a Visage Servert.`,
+        'scene.serverScanFailed': `A Visage Server nem tudta átvizsgálni ezt a jelenetet: {error}`,
+        'backend.cspBlocked': `A Stash blokkolja a kéréseket ide: {origin}. Add hozzá a "{origin}" értéket a plugins/visage/visage.yml fájl ui.csp.connect-src részéhez, majd töltsd újra a Stasht. Ismételd meg minden Visage frissítés után.`,
+        'backend.mixedContent': `A Stash https-en keresztül van megnyitva, ezért a böngésző blokkolja a(z) {url} http címet. Tedd elérhetővé a Visage Servert https-en (például a reverse proxyn keresztül), vagy nyisd meg a Stasht http-n.`,
+        'backend.loopbackRemote': `A localhost ezt az eszközt jelenti, nem a szerveredet. A Visage beállításaiban a szerver hálózati címét add meg, például http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nem vizsgálható ({count}): {reason}`,
     };
 
     const uk = {
@@ -13936,17 +16607,13 @@
         'backendSettings.hintPrefix': `Хочете, щоб зображення залишалися у вашій мережі?`,
         'backendSettings.hintLink': `Запустіть приватний сервер через Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Політика безпеки браузера (CSP) за замовчуванням дозволяє лише`,
-        'backendSettings.csp2': `. Щоб отримати доступ до локального бекенду за іншою адресою (наприклад, IP вашої локальної мережі), додайте його до`,
-        'backendSettings.csp3': `списку у`,
-        'backendSettings.csp4': `файлі у папці плагінів Stash, інакше запити будуть заблоковані. Примітка: оновлення Visage перевстановлює`,
-        'backendSettings.csp5': `, тому це потрібно повторювати після кожного оновлення.`,
         'backendSettings.testing': `Перевірка підключення…`,
         'backendSettings.testConnection': `Перевірити підключення`,
         'backendSettings.testingShort': `Перевірка…`,
         'backendSettings.cancel': `Скасувати`,
         'backendSettings.save': `Зберегти`,
         'backendSettings.feedback.reachable': `Підключення успішне. Бекенд готовий.`,
+        'backendSettings.feedback.restart': `Підключення успішне. Завантажено нові дані. Перезапустіть Visage Server, щоб їх використовувати.`,
         'backendSettings.feedback.degraded': `Бекенд доступний, але працює з обмеженнями (моделі або індекс не завантажені).`,
         'backendSettings.feedback.unreachable': `Бекенд недоступний. Перевірте URL і переконайтеся, що бекенд запущено.`,
         // ---- Stash Sync ----
@@ -13960,10 +16627,7 @@
         'backendSettings.sync.alreadyRunning': `Синхронізація вже виконується`,
         'backendSettings.sync.error': `Помилка синхронізації`,
         'backendSettings.sync.connectionLost': `З'єднання втрачено`,
-        'faceMatch.title': `ПОТОЧНИЙ КАДР`,
         'faceMatch.close': `Закрити`,
-        'faceMatch.facesSelected': `Знайдено облич: {faces} · вибрано: {selected}`,
-        'faceMatch.inScene': `· {count} у сцені`,
         'faceMatch.stashboxMissing': `Stash-box не налаштовано.`,
         'faceMatch.stashboxMissingBody': ` Додайте провайдера stash-box у Settings → Metadata Providers, щоб увімкнути імпорт виконавців.`,
         'faceMatch.stashboxWrongName': `Провайдера "StashDB" не знайдено.`,
@@ -13971,55 +16635,33 @@
         'faceMatch.learnMore': `Дізнатися більше.`,
         'faceMatch.scanning': `Сканування • розпізнавання облич…`,
         'faceMatch.faceAlt': `Обличчя {index}`,
-        'faceMatch.minConf': `Мін. дост.`,
-        'faceMatch.minConfTitle': `Мінімальна достовірність: {percent}%`,
         'faceMatch.detected': `Виявлено`,
         'faceMatch.detectedFaceAlt': `Виявлене обличчя`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Підтримати на Patreon`,
         'faceMatch.ofSelected': `Вибрано {selected} з {total}`,
-        'faceMatch.allInScene': `Знайдено облич: {total} · усі у сцені`,
-        'faceMatch.clickToSelect': `Знайдено облич: {total} · натисніть, щоб вибрати`,
+        'faceMatch.clickToSelect': `Натисніть на збіг, щоб вибрати його`,
         'faceMatch.kbSwitch': `Перемикання облич`,
         'faceMatch.kbSelect': `Вибір виконавців`,
         'faceMatch.kbToggle': `Перемкнути вибір`,
         'faceMatch.kbAddInstant': `Shift+клік, щоб додати одразу`,
-        'faceMatch.selectBest': `Вибрати найкращі збіги`,
-        'faceMatch.adding': `Додавання...`,
-        'faceMatch.done': `Готово ({count})`,
-        'faceMatch.toast.added': `Виконавця додано до {target}.`,
         'faceMatch.toast.addError': `Не вдалося додати виконавця: {error}`,
         'faceMatch.toast.noStashbox': `Stash-box не налаштовано. Додайте провайдера stash-box у Settings → Metadata Providers, щоб увімкнути імпорт виконавців. Див. {url}`,
         'faceMatch.toast.noProvider': `Провайдера "StashDB" не знайдено. Перейменуйте провайдера на "StashDB" у Settings → Metadata Providers, щоб увімкнути імпорт виконавців.`,
         'faceMatch.toast.configureProvider': `Налаштуйте провайдера stash-box у Settings → Metadata Providers, щоб увімкнути імпорт виконавців.`,
-        'faceMatch.toast.addedMultiple': `Додано виконавців: {count} у {target}.`,
-        'sprite.title': `ВИКОНАВЦІ СЦЕНИ`,
+        'faceMatch.toast.linked': `Прив'язано {count} stash ID до цього виконавця.`,
+        'sprite.title': `Хто в цій сцені?`,
         'sprite.close': `Закрити`,
-        'sprite.foundConfirmed': `Знайдено: {found} · підтверджено: {confirmed}`,
-        'sprite.confidence': `достовірність`,
-        'sprite.name': `ім'я`,
-        'sprite.hits': `збіги`,
-        'sprite.minConf': `Мін. дост.`,
-        'sprite.minConfTitle': `Мінімальна достовірність: {percent}%`,
         'sprite.scanning': `Сканування Visage…`,
         'sprite.cancel': `Скасувати`,
         'sprite.empty': `У цьому спрайті виконавців не виявлено.`,
         'sprite.detectedFaceAlt': `Виявлене обличчя`,
-        'sprite.spriteLabel': `СПРАЙТ`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `У сцені`,
         'sprite.hitsCount': `Збігів: {count}`,
         'sprite.totalTime': `Усього {time}`,
-        'sprite.alreadyInScene': `Уже у сцені`,
-        'sprite.clickToConfirm': `Натисніть для підтвердження`,
-        'sprite.confirmed': `Підтверджено`,
         'sprite.supportPatreon': `Підтримати на Patreon`,
         'sprite.confirmedCount': `Підтверджено {confirmed} з {total}`,
-        'sprite.shownHint': `Показано: {shown} (усього {total}) · натисніть для підтвердження · ←→ навігація · Enter підтвердження`,
         'sprite.confirmHint': `Натисніть для підтвердження · ←→ навігація · Enter підтвердження`,
         'sprite.adding': `Додавання...`,
-        'sprite.done': `Готово ({count})`,
         'gender.male': `Чоловік`,
         'gender.female': `Жінка`,
         'gender.transMale': `Трансгендерний чоловік`,
@@ -14032,10 +16674,9 @@
         'card.select': `Вибрати {name}`,
         'card.deselect': `Зняти вибір з {name}`,
         'card.openOn': `Відкрити на {source}`,
-        'search.overlayHint': `Перетягніть, щоб виділити обличчя — Enter, щоб просканувати весь кадр — Esc, щоб скасувати`,
+        'search.overlayHint': `Обведіть обличчя рамкою. Натисніть або Enter для всього кадру. Esc для скасування.`,
         'search.noFaces': `У вибраній області облич не знайдено. Спробуйте щільніший кадр або натисніть Enter, щоб просканувати весь кадр.`,
         'search.captureMediaFail': `Не вдалося захопити медіа. Переконайтеся, що сцена/зображення повністю завантажені.`,
-        'search.healthBanner': `API розпізнавання облич недоступний. Запустіть бекенд і спробуйте знову.`,
         'search.failed': `Пошук облич не вдався: {error}`,
         'search.fetchImageFail': `Не вдалося отримати зображення з Stash.`,
         'search.captureFail': `Не вдалося захопити зображення: {error}`,
@@ -14043,17 +16684,45 @@
         'search.captureFrameFail': `Не вдалося захопити поточний кадр.`,
         'search.captureFrameFail2': `Помилка під час захоплення поточного кадру.`,
         'search.selectFaceVideo': `Виділіть обличчя в області відеоплеєра.`,
-        'search.menuItemTitle': `Перетягніть рамку навколо обличчя або натисніть Enter, щоб просканувати весь кадр і виконати пошук збігів у StashDB`,
-        'search.currentFrame': `Visage: поточний кадр`,
+        'search.menuItemTitle': `Дізнайтеся, хто в цьому кадрі. Обведіть обличчя рамкою або натисніть для всього кадру.`,
+        'search.currentFrame': `Visage: Розпізнати кадр`,
+        'search.identifyFromImage': `Visage: Розпізнати`,
+        'search.identifyMenuTitle': `Порівняти зображення виконавця з вашими stash-box і пов’язати stash ID`,
+        'search.noPerformerImage': `Зображення виконавця на цій сторінці не знайдено.`,
         'scene.noSprite': `Для цієї сцени не знайдено ані спрайт-листа, ані прев'ю-відео. Створіть їх у налаштуваннях сцени та спробуйте знову.`,
         'scene.noFaces': `У спрайт-листі або прев'ю-відео цієї сцени не знайдено облич або виконавців.`,
-        'scene.healthBanner': `API розпізнавання облич недоступний. Запустіть бекенд і спробуйте знову.`,
         'scene.failed': `Сканування сцени не вдалося: {error}`,
-        'scene.menuItemTitle': `Визначте кожного виконавця у сцені (потрібен згенерований спрайт-лист або прев'ю-відео)`,
-        'scene.wholeScene': `Visage: вся сцена`,
+        'scene.menuItemTitle': `Знайдіть усіх у цій сцені. Потрібен згенерований sprite sheet або відео попереднього перегляду.`,
+        'scene.wholeScene': `Visage: Розпізнати сцену`,
+        'scene.deepScan': `Visage: Глибоке сканування`,
+        'scene.deepScanTitle': `Сканує кадри відео в повному розмірі на вашому Visage Server. Повільніше за сканування сцени, знаходить більше виконавців.`,
+        'scene.deepSprite': `Пошук облич у спрайт-листі`,
+        'scene.deepFrames': `Сканування кадрів відео`,
+        'scene.deepNoFaces': `У кадрах відео цієї сцени не знайдено виконавців.`,
+        'scene.deepNoFile': `Ця сцена не має відеофайлу для сканування.`,
+        'scene.deepNoResult': `Глибоке сканування завершилося без результату. Спробуйте ще раз.`,
+        'scene.deepUpsellTitle': `Глибоке сканування з Visage Server`,
+        'scene.deepUpsellBody': `Глибоке сканування читає кадри відео в повному розмірі з вашого власного Stash. Воно працює лише на Visage Server, вашому приватному сервері, а не в спільному Cloud. Ваші відео залишаються на вашому комп’ютері. Доступно з підтримкою на Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server не приймає глибоке сканування з {origin}. Додайте "{origin}" до allowed_origins у visage.toml, потім перезапустіть Visage Server.`,
+        'scene.deepBusy': `Visage Server уже виконує глибоке сканування. Спробуйте ще раз, коли воно завершиться.`,
+        'scene.deepUnavailable': `Глибоке сканування вимкнено на цьому Visage Server. Вкажіть url у visage.toml, встановіть ffmpeg, потім перезапустіть Visage Server.`,
+        'batch.deepMenuItem': `Глибоке сканування з Visage`,
+        'batch.deepTitle': `Глибоке сканування сцен: {count}`,
+        'batch.upsellCta': `Отримати Visage Server на Patreon`,
+        'batch.upsellHaveServer': `У мене є сервер`,
+        'batch.upsellClose': `Не зараз`,
         'banner.changeBackend': `Змінити бекенд`,
         'banner.dismiss': `Відхилити`,
         'error.dismiss': `Відхилити`,
+        'error.retry': `Спробувати знову`,
+        'error.undo': `Скасувати`,
+        'error.undone': `Зміну скасовано.`,
+        'error.undoFailed': `Не вдалося скасувати: {error}`,
+        'backend.busy': `Сервіс розпізнавання облич зайнятий або запускається. Спробуйте знову за мить.`,
+        'backend.serverError': `Сервіс розпізнавання облич не зміг обробити цей запит. Спробуйте знову.`,
+        'backend.unreachableCloud': `Хмарний сервіс розпізнавання облич недоступний. Перевірте з’єднання і спробуйте знову.`,
+        'backend.notBackend': `Сервер за адресою {url} не є бекендом Visage. Перевірте адресу в налаштуваннях Visage.`,
+        'backend.unreachableLocal': `Ваш сервер розпізнавання облич за адресою {url} недоступний. Запустіть його і спробуйте знову.`,
         'firstRun.title': `Налаштуйте бекенд Visage`,
         'firstRun.subtitle': `Visage надсилає зображення облич до бекенду для розпізнавання. Виберіть, де його запустити.`,
         'firstRun.cloud': `Використовувати хмару Hugging Face`,
@@ -14069,6 +16738,53 @@
         'frame.close': `Закрити вибір кадру`,
         'frame.seekFail': `Не вдалося перемотати відеоплеєр.`,
         'frame.selectAt': `Вибрати кадр обличчя на {time} с`,
+        'card.existing.scenes': `У сцені`,
+        'card.existing.images': `На зображенні`,
+        'card.existing.performers': `Пов’язано`,
+        'faceMatch.title.scenes': `Хто в цьому кадрі?`,
+        'faceMatch.title.images': `Хто на цьому зображенні?`,
+        'faceMatch.title.performers': `Зіставити виконавця`,
+        'faceMatch.showMore': `Показати ще {count}`,
+        'faceMatch.showFewer': `Показати менше`,
+        'faceMatch.allExisting.scenes': `Усі знайдені вже є в цій сцені`,
+        'faceMatch.allExisting.images': `Усі знайдені вже є на цьому зображенні`,
+        'faceMatch.allExisting.performers': `Цей виконавець уже пов’язаний`,
+        'faceMatch.confirm.scenes': `Додати до сцени ({count})`,
+        'faceMatch.confirm.images': `Додати до зображення ({count})`,
+        'faceMatch.confirm.performers': `Пов’язати ({count})`,
+        'faceMatch.adding.scenes': `Додавання…`,
+        'faceMatch.adding.performers': `Пов’язування…`,
+        'faceMatch.toast.added.scenes': `{name} додано до цієї сцени.`,
+        'faceMatch.toast.added.images': `{name} додано до цього зображення.`,
+        'faceMatch.toast.addedMany.scenes': `Додано виконавців до сцени: {count}.`,
+        'faceMatch.toast.addedMany.images': `Додано виконавців до зображення: {count}.`,
+        'sprite.showMore': `Показати менш імовірні збіги ({count})`,
+        'sprite.showFewer': `Сховати менш імовірні збіги`,
+        'search.overlayHintImage': `Обведіть обличчя рамкою. Натисніть або Enter для всього зображення. Esc для скасування.`,
+        'search.noFacesPerformer': `На зображенні цього виконавця не знайдено обличчя.`,
+        'search.selectAgain': `Вибрати знову`,
+        'search.identifyImage': `Visage: Розпізнати зображення`,
+        'search.imageMenuTitle': `Дізнайтеся, хто на цьому зображенні. Обведіть обличчя рамкою або натисніть для всього зображення.`,
+        'faceMatch.adding.images': `Додавання…`,
+        'sprite.confirm': `Додати до сцени ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `За адресою {url}/health нічого немає. Видаліть шлях після порту, наприклад http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Усе одно зберегти`,
+        'backendSettings.sync.off': `Синхронізацію зі Stash вимкнено. Додайте url до visage.toml у теці даних сервера, потім перезапустіть Visage Server.`,
+        'backendSettings.sync.lastError': `Остання синхронізація не вдалася: {error}`,
+        'scene.deepReady': `Глибоке сканування: готово.`,
+        'scene.deepOffNoStash': `Глибоке сканування: вимкнено. У visage.toml немає url Stash.`,
+        'scene.deepOffNoFfmpeg': `Глибоке сканування: вимкнено. ffmpeg не знайдено. Встановіть ffmpeg або запустіть Visage Server з --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Глибоке сканування: вимкнено. Знайдений ffmpeg є статичною збіркою, яка не працює зі Stash через https. Встановіть системний ffmpeg.`,
+        'scene.deepUpdateServer': `Глибоке сканування: оновіть Visage Server до найновішої версії.`,
+        'scene.deepNeedsNewerServer': `Для глибокого сканування потрібен новіший Visage Server. Оновіть Visage Server, потім перезавантажте цю сторінку.`,
+        'scene.deepOriginWillRefuse': `Глибоке сканування відхилить цю сторінку ({origin}). Додайте її до allowed_origins у visage.toml, потім перезапустіть Visage Server.`,
+        'scene.deepOtherStash': `Visage Server читає дані з {stash_url}, а не з цього Stash ({origin}). Вкажіть цей Stash в url у visage.toml, потім перезапустіть Visage Server.`,
+        'scene.serverScanFailed': `Visage Server не зміг просканувати цю сцену: {error}`,
+        'backend.cspBlocked': `Stash блокує запити до {origin}. Додайте "{origin}" до ui.csp.connect-src у plugins/visage/visage.yml, потім перезавантажте Stash. Повторюйте це після кожного оновлення Visage.`,
+        'backend.mixedContent': `Stash відкрито через https, тому браузер блокує http-адресу {url}. Надайте доступ до Visage Server через https (наприклад, через зворотний проксі) або відкрийте Stash через http.`,
+        'backend.loopbackRemote': `localhost означає цей пристрій, а не ваш сервер. У налаштуваннях Visage вкажіть мережеву адресу сервера, наприклад http://192.168.1.50:7860.`,
+        'batch.failedReason': `Не вдалося просканувати ({count}): {reason}`,
     };
 
     // German. Missing keys fall back to English automatically.
@@ -14085,17 +16801,13 @@
         'backendSettings.hintPrefix': `Möchtest du, dass deine Bilder in deinem Netzwerk bleiben?`,
         'backendSettings.hintLink': `Einen privaten Server über Patreon betreiben`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Die Sicherheitsrichtlinie (CSP) des Browsers erlaubt nur`,
-        'backendSettings.csp2': `standardmäßig. Um ein lokales Backend unter einer anderen Adresse (z. B. deiner LAN-IP) zu erreichen, füge es zur`,
-        'backendSettings.csp3': `Liste in der`,
-        'backendSettings.csp4': `Datei in deinem Stash-Plugins-Ordner hinzu, sonst werden Anfragen blockiert. Hinweis: Ein Update von Visage installiert`,
-        'backendSettings.csp5': `neu, daher muss dies nach jedem Update erneut angewendet werden.`,
         'backendSettings.testing': `Verbindung wird getestet…`,
         'backendSettings.testConnection': `Verbindung testen`,
         'backendSettings.testingShort': `Testen…`,
         'backendSettings.cancel': `Abbrechen`,
         'backendSettings.save': `Speichern`,
         'backendSettings.feedback.reachable': `Verbindung erfolgreich. Das Backend ist bereit.`,
+        'backendSettings.feedback.restart': `Verbindung erfolgreich. Neue Daten wurden heruntergeladen. Starte Visage Server neu, um sie zu nutzen.`,
         'backendSettings.feedback.degraded': `Backend erreichbar, aber eingeschränkt (Modelle oder Index nicht geladen).`,
         'backendSettings.feedback.unreachable': `Backend nicht erreichbar. Prüfe die URL und ob das Backend läuft.`,
         // ---- Stash Sync ----
@@ -14110,10 +16822,7 @@
         'backendSettings.sync.error': `Synchronisierung fehlgeschlagen`,
         'backendSettings.sync.connectionLost': `Verbindung verloren`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `AKTUELLES BILD`,
         'faceMatch.close': `Schließen`,
-        'faceMatch.facesSelected': `{faces} Gesichter gefunden · {selected} ausgewählt`,
-        'faceMatch.inScene': `· {count} in der Szene`,
         'faceMatch.stashboxMissing': `Kein Stash-box konfiguriert.`,
         'faceMatch.stashboxMissingBody': ` Füge in Einstellungen → Metadaten-Anbieter einen Stash-box-Anbieter hinzu, um den Performer-Import zu aktivieren.`,
         'faceMatch.stashboxWrongName': `Kein Anbieter namens "StashDB" gefunden.`,
@@ -14121,56 +16830,34 @@
         'faceMatch.learnMore': `Mehr erfahren.`,
         'faceMatch.scanning': `Scannen • Gesichtserkennung…`,
         'faceMatch.faceAlt': `Gesicht {index}`,
-        'faceMatch.minConf': `Min. Konf.`,
-        'faceMatch.minConfTitle': `Minimale Konfidenz: {percent}%`,
         'faceMatch.detected': `Erkannt`,
         'faceMatch.detectedFaceAlt': `Erkanntes Gesicht`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Auf Patreon unterstützen`,
         'faceMatch.ofSelected': `{selected} von {total} ausgewählt`,
-        'faceMatch.allInScene': `{total} Gesichter gefunden · alle in der Szene`,
-        'faceMatch.clickToSelect': `{total} Gesichter gefunden · zum Auswählen klicken`,
+        'faceMatch.clickToSelect': `Klicke auf einen Treffer, um ihn auszuwählen`,
         'faceMatch.kbSwitch': `Gesichter wechseln`,
         'faceMatch.kbSelect': `Performer auswählen`,
         'faceMatch.kbToggle': `Auswahl umschalten`,
         'faceMatch.kbAddInstant': `Umschalt+Klick zum sofortigen Hinzufügen`,
-        'faceMatch.selectBest': `Beste Treffer auswählen`,
-        'faceMatch.adding': `Hinzufügen...`,
-        'faceMatch.done': `Fertig ({count})`,
-        'faceMatch.toast.added': `Performer zum {target} hinzugefügt.`,
         'faceMatch.toast.addError': `Performer konnte nicht hinzugefügt werden: {error}`,
         'faceMatch.toast.noStashbox': `Kein Stash-box konfiguriert. Füge in Einstellungen → Metadaten-Anbieter einen Stash-box-Anbieter hinzu, um den Performer-Import zu aktivieren. Siehe {url}`,
         'faceMatch.toast.noProvider': `Kein Anbieter namens "StashDB" gefunden. Benenne deinen Anbieter in Einstellungen → Metadaten-Anbieter in "StashDB" um, um den Performer-Import zu aktivieren.`,
         'faceMatch.toast.configureProvider': `Konfiguriere in Einstellungen → Metadaten-Anbieter einen Stash-box-Anbieter, um den Performer-Import zu aktivieren.`,
-        'faceMatch.toast.addedMultiple': `{count} Performer{s} zum {target} hinzugefügt.`,
+        'faceMatch.toast.linked': `{count} stash-ID{s} mit diesem Performer verknüpft.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `SZENEN-PERFORMER`,
+        'sprite.title': `Wer ist in dieser Szene?`,
         'sprite.close': `Schließen`,
-        'sprite.foundConfirmed': `{found} gefunden · {confirmed} bestätigt`,
-        'sprite.confidence': `Konfidenz`,
-        'sprite.name': `Name`,
-        'sprite.hits': `Treffer`,
-        'sprite.minConf': `Min. Konf.`,
-        'sprite.minConfTitle': `Minimale Konfidenz: {percent}%`,
         'sprite.scanning': `Visage wird gescannt…`,
         'sprite.cancel': `Abbrechen`,
         'sprite.empty': `In diesem Sprite wurden keine Performer identifiziert.`,
         'sprite.detectedFaceAlt': `Erkanntes Gesicht`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `In der Szene`,
         'sprite.hitsCount': `{count} Treffer{s}`,
         'sprite.totalTime': `{time} gesamt`,
-        'sprite.alreadyInScene': `Bereits in der Szene`,
-        'sprite.clickToConfirm': `Zum Bestätigen klicken`,
-        'sprite.confirmed': `Bestätigt`,
         'sprite.supportPatreon': `Auf Patreon unterstützen`,
         'sprite.confirmedCount': `{confirmed} von {total} bestätigt`,
-        'sprite.shownHint': `{shown} angezeigt ({total} gesamt) · zum Bestätigen klicken · ←→ navigieren · Enter bestätigen`,
         'sprite.confirmHint': `Zum Bestätigen klicken · ←→ navigieren · Enter bestätigen`,
         'sprite.adding': `Hinzufügen...`,
-        'sprite.done': `Fertig ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Männlich`,
         'gender.female': `Weiblich`,
@@ -14185,10 +16872,9 @@
         'card.deselect': `{name} abwählen`,
         'card.openOn': `Auf {source} öffnen`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Ziehen, um ein Gesicht auszuwählen — Enter, um das ganze Bild zu scannen — Esc zum Abbrechen`,
+        'search.overlayHint': `Ziehe einen Rahmen um ein Gesicht. Klicke oder drücke Enter für das ganze Bild. Esc bricht ab.`,
         'search.noFaces': `In dieser Auswahl wurden keine Gesichter gefunden. Versuche einen engeren Zuschnitt oder drücke Enter, um das ganze Bild zu scannen.`,
         'search.captureMediaFail': `Medien konnten nicht erfasst werden. Stelle sicher, dass Szene/Bild vollständig geladen ist.`,
-        'search.healthBanner': `Die Gesichtserkennungs-API ist nicht erreichbar. Starte das Backend und versuche es erneut.`,
         'search.failed': `Gesichtssuche fehlgeschlagen: {error}`,
         'search.fetchImageFail': `Bild konnte nicht von Stash abgerufen werden.`,
         'search.captureFail': `Bildaufnahme fehlgeschlagen: {error}`,
@@ -14196,20 +16882,48 @@
         'search.captureFrameFail': `Aktuelles Bild konnte nicht erfasst werden.`,
         'search.captureFrameFail2': `Aktuelles Bild konnte nicht erfasst werden.`,
         'search.selectFaceVideo': `Wähle ein Gesicht im Videoplayer-Bereich aus.`,
-        'search.menuItemTitle': `Ziehe ein Feld um ein Gesicht oder drücke Enter, um das ganze Bild zu scannen, um in StashDB nach Übereinstimmungen zu suchen`,
-        'search.currentFrame': `Visage: Aktuelles Bild`,
+        'search.menuItemTitle': `Finde heraus, wer in diesem Bild ist. Ziehe einen Rahmen um ein Gesicht oder klicke für das ganze Bild.`,
+        'search.currentFrame': `Visage: Bild identifizieren`,
+        'search.identifyFromImage': `Visage: Identifizieren`,
+        'search.identifyMenuTitle': `Gleiche das Bild dieses Performers mit deinen Stash-Boxen ab und verknüpfe die Stash-ID`,
+        'search.noPerformerImage': `Kein Performer-Bild auf dieser Seite gefunden.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `Für diese Szene wurde kein Sprite-Sheet oder Vorschaubild gefunden. Erzeuge sie in den Szene-Einstellungen und versuche es erneut.`,
         'scene.noFaces': `Im Sprite-Sheet oder Vorschaubild dieser Szene wurden keine Gesichter oder Performer gefunden.`,
-        'scene.healthBanner': `Die Gesichtserkennungs-API ist nicht erreichbar. Starte das Backend und versuche es erneut.`,
         'scene.failed': `Szenen-Scan fehlgeschlagen: {error}`,
-        'scene.menuItemTitle': `Jeden Performer in der Szene identifizieren (benötigt ein erzeugtes Sprite-Sheet oder Vorschaubild)`,
-        'scene.wholeScene': `Visage: Gesamte Szene`,
+        'scene.menuItemTitle': `Finde alle Personen in dieser Szene. Benötigt ein erzeugtes Sprite-Sheet oder Vorschauvideo.`,
+        'scene.wholeScene': `Visage: Szene identifizieren`,
+        'scene.deepScan': `Visage: Tiefenscan`,
+        'scene.deepScanTitle': `Scannt Videobilder in voller Größe auf deinem Visage Server. Langsamer als der Szenen-Scan, findet mehr Performer.`,
+        'scene.deepSprite': `Gesichter im Sprite-Sheet werden gesucht`,
+        'scene.deepFrames': `Videobilder werden gescannt`,
+        'scene.deepNoFaces': `In den Videobildern dieser Szene wurden keine Performer gefunden.`,
+        'scene.deepNoFile': `Diese Szene hat keine Videodatei zum Scannen.`,
+        'scene.deepNoResult': `Der Tiefenscan endete ohne Ergebnis. Versuche es erneut.`,
+        'scene.deepUpsellTitle': `Tiefenscan mit Visage Server`,
+        'scene.deepUpsellBody': `Der Tiefenscan liest Videobilder in voller Größe aus deinem eigenen Stash. Er läuft nur auf Visage Server, deinem privaten Server, nicht in der gemeinsam genutzten Cloud. Deine Videos bleiben auf deinem Rechner. Gibt es mit Patreon-Unterstützung.`,
+        'scene.deepRefusedOrigin': `Visage Server nimmt keinen Tiefenscan von {origin} an. Füge "{origin}" zu allowed_origins in visage.toml hinzu und starte Visage Server dann neu.`,
+        'scene.deepBusy': `Visage Server führt bereits einen Tiefenscan aus. Versuche es erneut, wenn er fertig ist.`,
+        'scene.deepUnavailable': `Der Tiefenscan ist auf diesem Visage Server aus. Setze url in visage.toml, installiere ffmpeg und starte Visage Server dann neu.`,
+        'batch.deepMenuItem': `Tiefenscan mit Visage`,
+        'batch.deepTitle': `Tiefenscan der Szenen: {count}`,
+        'batch.upsellCta': `Visage Server auf Patreon holen`,
+        'batch.upsellHaveServer': `Ich habe einen Server`,
+        'batch.upsellClose': `Nicht jetzt`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Backend ändern`,
         'banner.dismiss': `Ausblenden`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Ausblenden`,
+        'error.retry': `Erneut versuchen`,
+        'error.undo': `Rückgängig`,
+        'error.undone': `Änderung rückgängig gemacht.`,
+        'error.undoFailed': `Rückgängig machen fehlgeschlagen: {error}`,
+        'backend.busy': `Der Gesichtserkennungsdienst ist ausgelastet oder startet gerade. Versuche es gleich noch einmal.`,
+        'backend.serverError': `Der Gesichtserkennungsdienst hatte ein Problem mit dieser Anfrage. Versuche es erneut.`,
+        'backend.unreachableCloud': `Der Cloud-Gesichtserkennungsdienst ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.`,
+        'backend.notBackend': `Der Server unter {url} ist kein Visage-Backend. Prüfe die Adresse in den Visage-Einstellungen.`,
+        'backend.unreachableLocal': `Dein Gesichtserkennungsserver unter {url} ist nicht erreichbar. Starte ihn und versuche es erneut.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Richte dein Visage-Backend ein`,
         'firstRun.subtitle': `Visage sendet Gesichtsbilder zur Erkennung an ein Backend. Wähle, wo es ausgeführt werden soll.`,
@@ -14229,6 +16943,53 @@
         'frame.close': `Bildauswahl schließen`,
         'frame.seekFail': `Der Videoplayer konnte nicht gesucht werden.`,
         'frame.selectAt': `Gesichtsbild bei {time}s auswählen`,
+        'card.existing.scenes': `In der Szene`,
+        'card.existing.images': `Im Bild`,
+        'card.existing.performers': `Verknüpft`,
+        'faceMatch.title.scenes': `Wer ist in diesem Bild?`,
+        'faceMatch.title.images': `Wer ist auf diesem Foto?`,
+        'faceMatch.title.performers': `Diesen Performer zuordnen`,
+        'faceMatch.showMore': `{count} weitere anzeigen`,
+        'faceMatch.showFewer': `Weniger anzeigen`,
+        'faceMatch.allExisting.scenes': `Alle Gefundenen sind schon in dieser Szene`,
+        'faceMatch.allExisting.images': `Alle Gefundenen sind schon auf diesem Foto`,
+        'faceMatch.allExisting.performers': `Dieser Performer ist schon verknüpft`,
+        'faceMatch.confirm.scenes': `Zur Szene hinzufügen ({count})`,
+        'faceMatch.confirm.images': `Zum Foto hinzufügen ({count})`,
+        'faceMatch.confirm.performers': `Verknüpfen ({count})`,
+        'faceMatch.adding.scenes': `Wird hinzugefügt…`,
+        'faceMatch.adding.performers': `Wird verknüpft…`,
+        'faceMatch.toast.added.scenes': `{name} zur Szene hinzugefügt.`,
+        'faceMatch.toast.added.images': `{name} zum Foto hinzugefügt.`,
+        'faceMatch.toast.addedMany.scenes': `{count} Performer zur Szene hinzugefügt.`,
+        'faceMatch.toast.addedMany.images': `{count} Performer zum Foto hinzugefügt.`,
+        'sprite.showMore': `{count} unwahrscheinlichere Treffer anzeigen`,
+        'sprite.showFewer': `Unwahrscheinlichere Treffer ausblenden`,
+        'search.overlayHintImage': `Ziehe einen Rahmen um ein Gesicht. Klicke oder drücke Enter für das ganze Foto. Esc bricht ab.`,
+        'search.noFacesPerformer': `Im Bild dieses Performers wurde kein Gesicht gefunden.`,
+        'search.selectAgain': `Erneut auswählen`,
+        'search.identifyImage': `Visage: Foto identifizieren`,
+        'search.imageMenuTitle': `Finde heraus, wer auf diesem Foto ist. Ziehe einen Rahmen um ein Gesicht oder klicke für das ganze Foto.`,
+        'faceMatch.adding.images': `Wird hinzugefügt…`,
+        'sprite.confirm': `Zur Szene hinzufügen ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Unter {url}/health ist nichts. Entferne alles hinter dem Port, zum Beispiel http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Trotzdem speichern`,
+        'backendSettings.sync.off': `Stash Sync ist aus. Füge url zu visage.toml im Datenordner des Servers hinzu und starte Visage Server dann neu.`,
+        'backendSettings.sync.lastError': `Letzte Synchronisierung fehlgeschlagen: {error}`,
+        'scene.deepReady': `Tiefenscan: bereit.`,
+        'scene.deepOffNoStash': `Tiefenscan: aus. Keine Stash-url in visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Tiefenscan: aus. ffmpeg nicht gefunden. Installiere ffmpeg oder starte Visage Server mit --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Tiefenscan: aus. Das gefundene ffmpeg ist ein statischer Build, der mit https-Stash scheitert. Installiere das ffmpeg deines Systems.`,
+        'scene.deepUpdateServer': `Tiefenscan: Aktualisiere Visage Server auf die neueste Version.`,
+        'scene.deepNeedsNewerServer': `Der Tiefenscan braucht einen neueren Visage Server. Aktualisiere Visage Server und lade diese Seite dann neu.`,
+        'scene.deepOriginWillRefuse': `Der Tiefenscan wird diese Seite ({origin}) ablehnen. Füge sie zu allowed_origins in visage.toml hinzu und starte Visage Server dann neu.`,
+        'scene.deepOtherStash': `Visage Server liest aus {stash_url}, nicht aus diesem Stash ({origin}). Richte url in visage.toml auf diesen Stash und starte Visage Server dann neu.`,
+        'scene.serverScanFailed': `Visage Server konnte diese Szene nicht scannen: {error}`,
+        'backend.cspBlocked': `Stash blockiert Anfragen an {origin}. Füge "{origin}" unter ui.csp.connect-src in plugins/visage/visage.yml hinzu und lade Stash dann neu. Wiederhole das nach jedem Visage-Update.`,
+        'backend.mixedContent': `Stash ist über https geöffnet, daher blockiert der Browser die http-Adresse {url}. Stelle Visage Server über https bereit (zum Beispiel über deinen Reverse Proxy) oder öffne Stash über http.`,
+        'backend.loopbackRemote': `localhost bedeutet dieses Gerät, nicht deinen Server. Nutze in den Visage-Einstellungen die Netzwerkadresse des Servers, zum Beispiel http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nicht scanbar ({count}): {reason}`,
     };
 
     // Finnish.
@@ -14244,17 +17005,13 @@
         'backendSettings.hintPrefix': `Haluatko, että kuvasi pysyvät verkossasi?`,
         'backendSettings.hintLink': `Aja yksityinen palvelin Patreonin kautta`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Selaimen suojauskäytäntö (CSP) sallii oletuksena vain",
-        'backendSettings.csp2': `Jos haluat käyttää paikallista backendia toisessa osoitteessa (esim. LAN-IP-osoitteessasi), lisää se`,
-        'backendSettings.csp3': `luetteloon`,
-        'backendSettings.csp4': `-tiedostossa Stash-liitännäiskansiossasi, muuten pyynnöt estetään. Huomio: Visagen päivitys asentaa`,
-        'backendSettings.csp5': `:n uudelleen, joten tämä on tehtävä uudelleen jokaisen päivityksen jälkeen.`,
         'backendSettings.testing': `Testataan yhteyttä…`,
         'backendSettings.testConnection': `Testaa yhteys`,
         'backendSettings.testingShort': `Testataan…`,
         'backendSettings.cancel': `Peruuta`,
         'backendSettings.save': `Tallenna`,
         'backendSettings.feedback.reachable': `Yhteys onnistui. Backend on valmis.`,
+        'backendSettings.feedback.restart': `Yhteys onnistui. Uudet tiedot on ladattu. Käynnistä Visage Server uudelleen, jotta voit käyttää niitä.`,
         'backendSettings.feedback.degraded': `Backend on tavoitettavissa mutta heikentynyt (mallit tai indeksi ei ole ladattu).`,
         'backendSettings.feedback.unreachable': `Backend ei ole tavoitettavissa. Tarkista URL ja että backend on käynnissä.`,
         // ---- Stash Sync ----
@@ -14268,10 +17025,7 @@
         'backendSettings.sync.alreadyRunning': `Synkronointi käynnissä`,
         'backendSettings.sync.error': `Synkronointi epäonnistui`,
         'backendSettings.sync.connectionLost': `Yhteys katkennut`,
-        'faceMatch.title': `NYKYINEN RUUTU`,
         'faceMatch.close': `Sulje`,
-        'faceMatch.facesSelected': `{faces} kasvoa löydetty · {selected} valittu`,
-        'faceMatch.inScene': `· {count} kohtauksessa`,
         'faceMatch.stashboxMissing': `Stash-boxia ei ole määritetty.`,
         'faceMatch.stashboxMissingBody': ` Lisää stash-box-palveluntarjoaja kohdassa Asetukset → Metadatan tarjoajat aktivoidaksesi esiintyjien tuonnin.`,
         'faceMatch.stashboxWrongName': `Palveluntarjoajaa "StashDB" ei löytynyt.`,
@@ -14279,55 +17033,33 @@
         'faceMatch.learnMore': `Lue lisää.`,
         'faceMatch.scanning': `Skannataan • kasvojentunnistus…`,
         'faceMatch.faceAlt': `Kasvot {index}`,
-        'faceMatch.minConf': `Min. luot.`,
-        'faceMatch.minConfTitle': `Minimiluottamus: {percent}%`,
         'faceMatch.detected': `Havaittu`,
         'faceMatch.detectedFaceAlt': `Havaittu kasvot`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Tue Patreonissa`,
         'faceMatch.ofSelected': `{selected} / {total} valittu`,
-        'faceMatch.allInScene': `{total} kasvoa löydetty · kaikki kohtauksessa`,
-        'faceMatch.clickToSelect': `{total} kasvoa löydetty · valitse napsauttamalla`,
+        'faceMatch.clickToSelect': `Valitse osuma napsauttamalla`,
         'faceMatch.kbSwitch': `Vaihda kasvoja`,
         'faceMatch.kbSelect': `Valitse esiintyjät`,
         'faceMatch.kbToggle': `Vaihda valintaa`,
         'faceMatch.kbAddInstant': `Shift+klikkaus lisää välittömästi`,
-        'faceMatch.selectBest': `Valitse parhaat osumat`,
-        'faceMatch.adding': `Lisätään...`,
-        'faceMatch.done': `Valmis ({count})`,
-        'faceMatch.toast.added': `Esiintyjä lisätty kohteeseen {target}.`,
         'faceMatch.toast.addError': `Esiintyjän lisääminen epäonnistui: {error}`,
         'faceMatch.toast.noStashbox': `Stash-boxia ei ole määritetty. Lisää stash-box-palveluntarjoaja kohdassa Asetukset → Metadatan tarjoajat aktivoidaksesi esiintyjien tuonnin. Katso {url}`,
         'faceMatch.toast.noProvider': `Palveluntarjoajaa nimeltä "StashDB" ei löytynyt. Nimeä palveluntarjoaja uudelleen "StashDB":ksi kohdassa Asetukset → Metadatan tarjoajat aktivoidaksesi esiintyjien tuonnin.`,
         'faceMatch.toast.configureProvider': `Määritä stash-box-palveluntarjoaja kohdassa Asetukset → Metadatan tarjoajat aktivoidaksesi esiintyjien tuonnin.`,
-        'faceMatch.toast.addedMultiple': `Lisätty {count} esiintyjää kohteeseen {target}.`,
-        'sprite.title': `KOHTAUKSEN ESIINTYJÄT`,
+        'faceMatch.toast.linked': `Liitetty {count} stash-ID{s} tähän esiintyjään.`,
+        'sprite.title': `Kuka on tässä kohtauksessa?`,
         'sprite.close': `Sulje`,
-        'sprite.foundConfirmed': `{found} löydetty · {confirmed} vahvistettu`,
-        'sprite.confidence': `luottamus`,
-        'sprite.name': `nimi`,
-        'sprite.hits': `osumat`,
-        'sprite.minConf': `Min. luot.`,
-        'sprite.minConfTitle': `Minimiluottamus: {percent}%`,
         'sprite.scanning': `Visage skannaa…`,
         'sprite.cancel': `Peruuta`,
         'sprite.empty': `Tästä spritestä ei tunnistettu esiintyjiä.`,
         'sprite.detectedFaceAlt': `Havaittu kasvot`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Kohtauksessa`,
         'sprite.hitsCount': `{count} osuma`,
         'sprite.totalTime': `{time} yhteensä`,
-        'sprite.alreadyInScene': `Jo kohtauksessa`,
-        'sprite.clickToConfirm': `Vahvista napsauttamalla`,
-        'sprite.confirmed': `Vahvistettu`,
         'sprite.supportPatreon': `Tue Patreonissa`,
         'sprite.confirmedCount': `{confirmed} / {total} vahvistettu`,
-        'sprite.shownHint': `{shown} näytetty ({total} yhteensä) · vahvista napsauttamalla · ←→ navigoi · Enter vahvista`,
         'sprite.confirmHint': `Vahvista napsauttamalla · ←→ navigoi · Enter vahvista`,
         'sprite.adding': `Lisätään...`,
-        'sprite.done': `Valmis ({count})`,
         'gender.male': `Mies`,
         'gender.female': `Nainen`,
         'gender.transMale': `Transmies`,
@@ -14340,10 +17072,9 @@
         'card.select': `Valitse {name}`,
         'card.deselect': `Poista valinta {name}`,
         'card.openOn': `Avaa kohteessa {source}`,
-        'search.overlayHint': `Valitse kasvot vetämällä — Enter skannaa koko ruudun — Esc peruuttaa`,
+        'search.overlayHint': `Rajaa kasvot vetämällä. Napsauta tai paina Enter koko ruudulle. Esc peruuttaa.`,
         'search.noFaces': `Valinnasta ei löytynyt kasvoja. Kokeile tarkempaa rajausta tai paina Enter skannataksesi koko ruudun.`,
         'search.captureMediaFail': `Median tallentaminen epäonnistui. Varmista, että kohtaus/kuva on täysin ladattu.`,
-        'search.healthBanner': `Kasvojentunnistuksen API ei ole tavoitettavissa. Käynnistä backend ja yritä uudelleen.`,
         'search.failed': `Kasvohaku epäonnistui: {error}`,
         'search.fetchImageFail': `Kuvan noutaminen Stashista epäonnistui.`,
         'search.captureFail': `Kuvan tallentaminen epäonnistui: {error}`,
@@ -14351,17 +17082,45 @@
         'search.captureFrameFail': `Nykyisen ruudun tallentaminen epäonnistui.`,
         'search.captureFrameFail2': `Nykyisen ruudun tallentaminen ei onnistunut.`,
         'search.selectFaceVideo': `Valitse kasvot videotoistimen alueelta.`,
-        'search.menuItemTitle': `Vedä laatikko kasvojen ympärille tai paina Enter skannataksesi koko ruudun hakeaksesi osumia StashDB:stä`,
-        'search.currentFrame': `Visage: Nykyinen ruutu`,
+        'search.menuItemTitle': `Selvitä, kuka on tässä ruudussa. Rajaa kasvot vetämällä tai napsauta koko ruudulle.`,
+        'search.currentFrame': `Visage: Tunnista ruutu`,
+        'search.identifyFromImage': `Visage: Tunnista`,
+        'search.identifyMenuTitle': `Vertaa tämän esiintyjän kuvaa stash-boxeihisi ja linkitä stash-ID`,
+        'search.noPerformerImage': `Esiintyjän kuvaa ei löytynyt tältä sivulta.`,
         'scene.noSprite': `Tälle kohtaukselle ei löytynyt sprite-arkkia tai esikatseluvideota. Luo ne Scene-asetuksissa ja yritä sitten uudelleen.`,
         'scene.noFaces': `Tämän kohtauksen sprite-arkista tai esikatseluvideosta ei löytynyt kasvoja tai esiintyjiä.`,
-        'scene.healthBanner': `Kasvojentunnistuksen API ei ole tavoitettavissa. Käynnistä backend ja yritä uudelleen.`,
         'scene.failed': `Kohtauksen skannaus epäonnistui: {error}`,
-        'scene.menuItemTitle': `Tunnista jokainen kohtauksen esiintyjä (edellyttää luotua sprite-arkkia tai esikatseluvideota)`,
-        'scene.wholeScene': `Visage: Koko kohtaus`,
+        'scene.menuItemTitle': `Löydä kaikki tämän kohtauksen esiintyjät. Vaatii luodun sprite sheetin tai esikatseluvideon.`,
+        'scene.wholeScene': `Visage: Tunnista kohtaus`,
+        'scene.deepScan': `Visage: Syväskannaus`,
+        'scene.deepScanTitle': `Skannaa täysikokoisia videokuvia Visage Serverilläsi. Hitaampi kuin kohtauksen skannaus, löytää enemmän esiintyjiä.`,
+        'scene.deepSprite': `Etsitään kasvoja sprite-arkista`,
+        'scene.deepFrames': `Skannataan videokuvia`,
+        'scene.deepNoFaces': `Tämän kohtauksen videokuvista ei löytynyt esiintyjiä.`,
+        'scene.deepNoFile': `Tällä kohtauksella ei ole skannattavaa videotiedostoa.`,
+        'scene.deepNoResult': `Syväskannaus päättyi ilman tulosta. Yritä uudelleen.`,
+        'scene.deepUpsellTitle': `Syväskannaus Visage Serverillä`,
+        'scene.deepUpsellBody': `Syväskannaus lukee täysikokoisia videokuvia omasta Stashistasi. Se toimii vain Visage Serverillä, yksityisellä palvelimellasi, ei jaetussa Cloudissa. Videosi pysyvät koneellasi. Sisältyy Patreon-tukeen.`,
+        'scene.deepRefusedOrigin': `Visage Server ei hyväksy syväskannausta osoitteesta {origin}. Lisää "{origin}" kohtaan allowed_origins tiedostossa visage.toml ja käynnistä Visage Server uudelleen.`,
+        'scene.deepBusy': `Visage Server tekee jo syväskannausta. Yritä uudelleen, kun se on valmis.`,
+        'scene.deepUnavailable': `Syväskannaus on pois päältä tässä Visage Serverissä. Aseta url tiedostoon visage.toml, asenna ffmpeg ja käynnistä Visage Server uudelleen.`,
+        'batch.deepMenuItem': `Syväskannaus Visagella`,
+        'batch.deepTitle': `Kohtausten syväskannaus: {count}`,
+        'batch.upsellCta': `Hanki Visage Server Patreonista`,
+        'batch.upsellHaveServer': `Minulla on palvelin`,
+        'batch.upsellClose': `Ei nyt`,
         'banner.changeBackend': `Vaihda backend`,
         'banner.dismiss': `Hylkää`,
         'error.dismiss': `Hylkää`,
+        'error.retry': `Yritä uudelleen`,
+        'error.undo': `Kumoa`,
+        'error.undone': `Muutos kumottu.`,
+        'error.undoFailed': `Kumoaminen epäonnistui: {error}`,
+        'backend.busy': `Kasvojentunnistuspalvelu on varattu tai käynnistymässä. Yritä hetken päästä uudelleen.`,
+        'backend.serverError': `Kasvojentunnistuspalvelulla oli ongelma tämän pyynnön kanssa. Yritä uudelleen.`,
+        'backend.unreachableCloud': `Pilven kasvojentunnistuspalvelua ei tavoiteta. Tarkista yhteys ja yritä uudelleen.`,
+        'backend.notBackend': `Palvelin osoitteessa {url} ei ole Visage-backend. Tarkista osoite Visagen asetuksista.`,
+        'backend.unreachableLocal': `Kasvojentunnistuspalvelintasi osoitteessa {url} ei tavoiteta. Käynnistä se ja yritä uudelleen.`,
         'firstRun.title': `Määritä Visage-backendisi`,
         'firstRun.subtitle': `Visage lähettää kasvokuvia backendille tunnistusta varten. Valitse, missä se suoritetaan.`,
         'firstRun.cloud': `Käytä Hugging Face cloudia`,
@@ -14377,6 +17136,53 @@
         'frame.close': `Sulje ruutuvalitsin`,
         'frame.seekFail': `Videotoistimen siirtyminen epäonnistui.`,
         'frame.selectAt': `Valitse kasvoruutu kohdassa {time}s`,
+        'card.existing.scenes': `Kohtauksessa`,
+        'card.existing.images': `Kuvassa`,
+        'card.existing.performers': `Linkitetty`,
+        'faceMatch.title.scenes': `Kuka on tässä ruudussa?`,
+        'faceMatch.title.images': `Kuka on tässä kuvassa?`,
+        'faceMatch.title.performers': `Tunnista tämä esiintyjä`,
+        'faceMatch.showMore': `Näytä {count} lisää`,
+        'faceMatch.showFewer': `Näytä vähemmän`,
+        'faceMatch.allExisting.scenes': `Kaikki löydetyt ovat jo tässä kohtauksessa`,
+        'faceMatch.allExisting.images': `Kaikki löydetyt ovat jo tässä kuvassa`,
+        'faceMatch.allExisting.performers': `Tämä esiintyjä on jo linkitetty`,
+        'faceMatch.confirm.scenes': `Lisää kohtaukseen ({count})`,
+        'faceMatch.confirm.images': `Lisää kuvaan ({count})`,
+        'faceMatch.confirm.performers': `Linkitä ({count})`,
+        'faceMatch.adding.scenes': `Lisätään…`,
+        'faceMatch.adding.performers': `Linkitetään…`,
+        'faceMatch.toast.added.scenes': `{name} lisätty tähän kohtaukseen.`,
+        'faceMatch.toast.added.images': `{name} lisätty tähän kuvaan.`,
+        'faceMatch.toast.addedMany.scenes': `{count} esiintyjää lisätty tähän kohtaukseen.`,
+        'faceMatch.toast.addedMany.images': `{count} esiintyjää lisätty tähän kuvaan.`,
+        'sprite.showMore': `Näytä {count} epätodennäköisempää osumaa`,
+        'sprite.showFewer': `Piilota epätodennäköisemmät osumat`,
+        'search.overlayHintImage': `Rajaa kasvot vetämällä. Napsauta tai paina Enter koko kuvalle. Esc peruuttaa.`,
+        'search.noFacesPerformer': `Tämän esiintyjän kuvasta ei löytynyt kasvoja.`,
+        'search.selectAgain': `Valitse uudelleen`,
+        'search.identifyImage': `Visage: Tunnista kuva`,
+        'search.imageMenuTitle': `Selvitä, kuka on tässä kuvassa. Rajaa kasvot vetämällä tai napsauta koko kuvalle.`,
+        'faceMatch.adding.images': `Lisätään…`,
+        'sprite.confirm': `Lisää kohtaukseen ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Osoitteessa {url}/health ei ole mitään. Poista portin jälkeinen polku, esimerkiksi http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Tallenna silti`,
+        'backendSettings.sync.off': `Stash-synkronointi on pois päältä. Lisää url tiedostoon visage.toml palvelimen datakansiossa ja käynnistä Visage Server uudelleen.`,
+        'backendSettings.sync.lastError': `Viimeisin synkronointi epäonnistui: {error}`,
+        'scene.deepReady': `Syväskannaus: valmis.`,
+        'scene.deepOffNoStash': `Syväskannaus: pois päältä. Tiedostossa visage.toml ei ole Stashin url-osoitetta.`,
+        'scene.deepOffNoFfmpeg': `Syväskannaus: pois päältä. ffmpegiä ei löytynyt. Asenna ffmpeg tai käynnistä Visage Server valitsimella --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Syväskannaus: pois päältä. Löydetty ffmpeg on staattinen käännös, joka ei toimi https-Stashin kanssa. Asenna järjestelmäsi ffmpeg.`,
+        'scene.deepUpdateServer': `Syväskannaus: päivitä Visage Server uusimpaan versioon.`,
+        'scene.deepNeedsNewerServer': `Syväskannaus vaatii uudemman Visage Serverin. Päivitä Visage Server ja lataa tämä sivu uudelleen.`,
+        'scene.deepOriginWillRefuse': `Syväskannaus hylkää tämän sivun ({origin}). Lisää se kohtaan allowed_origins tiedostossa visage.toml ja käynnistä Visage Server uudelleen.`,
+        'scene.deepOtherStash': `Visage Server lukee osoitteesta {stash_url}, ei tästä Stashista ({origin}). Osoita url tiedostossa visage.toml tähän Stashiin ja käynnistä Visage Server uudelleen.`,
+        'scene.serverScanFailed': `Visage Server ei voinut skannata tätä kohtausta: {error}`,
+        'backend.cspBlocked': `Stash estää pyynnöt osoitteeseen {origin}. Lisää "{origin}" kohtaan ui.csp.connect-src tiedostossa plugins/visage/visage.yml ja lataa Stash uudelleen. Tee tämä uudelleen jokaisen Visage-päivityksen jälkeen.`,
+        'backend.mixedContent': `Stash on avattu https-yhteydellä, joten selain estää http-osoitteen {url}. Tarjoa Visage Server https-yhteydellä (esimerkiksi käänteisen välityspalvelimen kautta) tai avaa Stash http-yhteydellä.`,
+        'backend.loopbackRemote': `localhost tarkoittaa tätä laitetta, ei palvelintasi. Käytä Visagen asetuksissa palvelimen verkko-osoitetta, esimerkiksi http://192.168.1.50:7860.`,
+        'batch.failedReason': `Ei voitu skannata ({count}): {reason}`,
     };
 
     const lv = {
@@ -14391,17 +17197,13 @@
         'backendSettings.hintPrefix': `Vai vēlaties, lai jūsu attēli paliktu jūsu tīklā?`,
         'backendSettings.hintLink': `Palaidiet privātu serveri, izmantojot Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Pārlūka drošības politika (CSP) pēc noklusējuma atļauj tikai`,
-        'backendSettings.csp2': `. Lai sasniegtu lokālu pamata pakalpojumu citā adresē (piemēram, jūsu LAN IP), pievienojiet to`,
-        'backendSettings.csp3': `sarakstam failā`,
-        'backendSettings.csp4': `Stash spraudņu mapē, pretējā gadījumā pieprasījumi tiks bloķēti. Ņemiet vērā: Visage atjaunināšana pārinstalē`,
-        'backendSettings.csp5': `, tāpēc tas ir jāatkārto pēc katra atjauninājuma.`,
         'backendSettings.testing': `Savienojuma pārbaude…`,
         'backendSettings.testConnection': `Pārbaudīt savienojumu`,
         'backendSettings.testingShort': `Pārbaude…`,
         'backendSettings.cancel': `Atcelt`,
         'backendSettings.save': `Saglabāt`,
         'backendSettings.feedback.reachable': `Savienojums izdevies. Pamata pakalpojums ir gatavs.`,
+        'backendSettings.feedback.restart': `Savienojums izdevās. Lejupielādēti jauni dati. Restartējiet Visage Server, lai tos izmantotu.`,
         'backendSettings.feedback.degraded': `Pamata pakalpojums sasniedzams, bet samazinātā režīmā (modeļi vai indekss nav ielādēti).`,
         'backendSettings.feedback.unreachable': `Pamata pakalpojums nesasniedzams. Pārbaudiet URL un pārliecinieties, ka pakalpojums darbojas.`,
         // ---- Stash Sync ----
@@ -14415,10 +17217,7 @@
         'backendSettings.sync.alreadyRunning': `Sinhronizēšana jau notiek`,
         'backendSettings.sync.error': `Sinhronizēšana neizdevās`,
         'backendSettings.sync.connectionLost': `Savienojums zaudēts`,
-        'faceMatch.title': `PAŠREIZĒJAIS KADRĪTIS`,
         'faceMatch.close': `Aizvērt`,
-        'faceMatch.facesSelected': `Atrastas sejas: {faces} · atlasītas: {selected}`,
-        'faceMatch.inScene': `· {count} ainā`,
         'faceMatch.stashboxMissing': `Nav konfigurēts stash-box.`,
         'faceMatch.stashboxMissingBody': ` Pievienojiet stash-box nodrošinātāju vietnē Settings → Metadata Providers, lai iespējotu izpildītāju importēšanu.`,
         'faceMatch.stashboxWrongName': `Nodrošinātājs "StashDB" nav atrasts.`,
@@ -14426,55 +17225,33 @@
         'faceMatch.learnMore': `Uzziniet vairāk.`,
         'faceMatch.scanning': `Skenēšana • seju atpazīšana…`,
         'faceMatch.faceAlt': `Seja {index}`,
-        'faceMatch.minConf': `Min. ticam.`,
-        'faceMatch.minConfTitle': `Minimālā ticamība: {percent}%`,
         'faceMatch.detected': `Atklāts`,
         'faceMatch.detectedFaceAlt': `Atklātā seja`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Atbalstīt pakalpojumā Patreon`,
         'faceMatch.ofSelected': `Atlasītas {selected} no {total}`,
-        'faceMatch.allInScene': `Atrastas sejas: {total} · visas ainā`,
-        'faceMatch.clickToSelect': `Atrastas sejas: {total} · noklikšķiniet, lai atlasītu`,
+        'faceMatch.clickToSelect': `Noklikšķiniet uz atbilstības, lai to atlasītu`,
         'faceMatch.kbSwitch': `Seju pārslēgšana`,
         'faceMatch.kbSelect': `Izpildītāju atlase`,
         'faceMatch.kbToggle': `Pārslēgt atlasi`,
         'faceMatch.kbAddInstant': `Shift+klikšķis, lai pievienotu uzreiz`,
-        'faceMatch.selectBest': `Izvēlēties labākās atbilstības`,
-        'faceMatch.adding': `Pievienošana...`,
-        'faceMatch.done': `Gatavs ({count})`,
-        'faceMatch.toast.added': `Izpildītājs pievienots {target}.`,
         'faceMatch.toast.addError': `Neizdevās pievienot izpildītāju: {error}`,
         'faceMatch.toast.noStashbox': `Nav konfigurēts stash-box. Pievienojiet stash-box nodrošinātāju vietnē Settings → Metadata Providers, lai iespējotu izpildītāju importēšanu. Skatiet {url}`,
         'faceMatch.toast.noProvider': `Nodrošinātājs "StashDB" nav atrasts. Pārdēvējiet nodrošinātāju uz "StashDB" vietnē Settings → Metadata Providers, lai iespējotu izpildītāju importēšanu.`,
         'faceMatch.toast.configureProvider': `Konfigurējiet stash-box nodrošinātāju vietnē Settings → Metadata Providers, lai iespējotu izpildītāju importēšanu.`,
-        'faceMatch.toast.addedMultiple': `Pievienoti izpildītāji: {count} uz {target}.`,
-        'sprite.title': `AINAS IZPILDĪTĀJI`,
+        'faceMatch.toast.linked': `Piesaistīti {count} stash ID{s} šim izpildītājam.`,
+        'sprite.title': `Kas ir šajā ainā?`,
         'sprite.close': `Aizvērt`,
-        'sprite.foundConfirmed': `Atrasti: {found} · apstiprināti: {confirmed}`,
-        'sprite.confidence': `ticamība`,
-        'sprite.name': `vārds`,
-        'sprite.hits': `trāpījumi`,
-        'sprite.minConf': `Min. ticam.`,
-        'sprite.minConfTitle': `Minimālā ticamība: {percent}%`,
         'sprite.scanning': `Visage skenēšana…`,
         'sprite.cancel': `Atcelt`,
         'sprite.empty': `Šajā spraitā nav identificēti izpildītāji.`,
         'sprite.detectedFaceAlt': `Atklātā seja`,
-        'sprite.spriteLabel': `SPRAITS`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Ainā`,
         'sprite.hitsCount': `Trāpījumi: {count}`,
         'sprite.totalTime': `Kopā {time}`,
-        'sprite.alreadyInScene': `Jau ainā`,
-        'sprite.clickToConfirm': `Noklikšķiniet, lai apstiprinātu`,
-        'sprite.confirmed': `Apstiprināts`,
         'sprite.supportPatreon': `Atbalstīt pakalpojumā Patreon`,
         'sprite.confirmedCount': `Apstiprināti {confirmed} no {total}`,
-        'sprite.shownHint': `Rādīti: {shown} (kopā {total}) · noklikšķiniet, lai apstiprinātu · ←→ navigācija · Enter apstiprināšana`,
         'sprite.confirmHint': `Noklikšķiniet, lai apstiprinātu · ←→ navigācija · Enter apstiprināšana`,
         'sprite.adding': `Pievienošana...`,
-        'sprite.done': `Gatavs ({count})`,
         'gender.male': `Vīrietis`,
         'gender.female': `Sieviete`,
         'gender.transMale': `Transpersona vīrietis`,
@@ -14487,10 +17264,9 @@
         'card.select': `Atlasīt {name}`,
         'card.deselect': `Noņemt atlasi {name}`,
         'card.openOn': `Atvērt vietnē {source}`,
-        'search.overlayHint': `Velciet, lai atlasītu seju — Enter, lai skenētu visu kadrīti — Esc, lai atceltu`,
+        'search.overlayHint': `Velciet ap seju. Noklikšķiniet vai nospiediet Enter visam kadram. Esc atceļ.`,
         'search.noFaces': `Atlasītajā apgabalā nav atrastas sejas. Mēģiniet ar ciešāku apgriešanu vai nospiediet Enter, lai skenētu visu kadrīti.`,
         'search.captureMediaFail': `Neizdevās notvert medijus. Pārliecinieties, ka aina/attēls ir pilnībā ielādēta.`,
-        'search.healthBanner': `Seju atpazīšanas API nesasniedzams. Palaidiet pamata pakalpojumu un mēģiniet vēlreiz.`,
         'search.failed': `Sejas meklēšana neizdevās: {error}`,
         'search.fetchImageFail': `Neizdevās iegūt attēlu no Stash.`,
         'search.captureFail': `Neizdevās notvert attēlu: {error}`,
@@ -14498,17 +17274,45 @@
         'search.captureFrameFail': `Neizdevās notvert pašreizējo kadrīti.`,
         'search.captureFrameFail2': `Kļūda, notverot pašreizējo kadrīti.`,
         'search.selectFaceVideo': `Atlasiet seju video atskaņotāja apgabalā.`,
-        'search.menuItemTitle': `Velciet rāmi ap seju vai nospiediet Enter, lai skenētu visu kadrīti, lai meklētu atbilstības StashDB`,
-        'search.currentFrame': `Visage: pašreizējais kadrītis`,
+        'search.menuItemTitle': `Uzziniet, kas ir šajā kadrā. Velciet rāmi ap seju vai noklikšķiniet visam kadram.`,
+        'search.currentFrame': `Visage: atpazīt kadru`,
+        'search.identifyFromImage': `Visage: atpazīt`,
+        'search.identifyMenuTitle': `Salīdzināt šī izpildītāja attēlu ar jūsu stash-box un saistīt stash ID`,
+        'search.noPerformerImage': `Šajā lapā nav atrasts izpildītāja attēls.`,
         'scene.noSprite': `Šai ainai nav atrasts sprite lapa vai priekšskatījuma video. Ģenerējiet tos ainas iestatījumos un mēģiniet vēlreiz.`,
         'scene.noFaces': `Šīs ainas sprite lapā vai priekšskatījuma video nav atrastas sejas vai izpildītāji.`,
-        'scene.healthBanner': `Seju atpazīšanas API nesasniedzams. Palaidiet pamata pakalpojumu un mēģiniet vēlreiz.`,
         'scene.failed': `Ainas skenēšana neizdevās: {error}`,
-        'scene.menuItemTitle': `Identificējiet katru izpildītāju ainā (nepieciešama ģenerēta sprite lapa vai priekšskatījuma video)`,
-        'scene.wholeScene': `Visage: visa aina`,
+        'scene.menuItemTitle': `Atrodiet visus šajā ainā. Nepieciešams ģenerēts sprite sheet vai priekšskatījuma video.`,
+        'scene.wholeScene': `Visage: atpazīt ainu`,
+        'scene.deepScan': `Visage: dziļā skenēšana`,
+        'scene.deepScanTitle': `Skenē pilna izmēra video kadrus jūsu Visage Server. Lēnāka par ainas skenēšanu, atrod vairāk izpildītāju.`,
+        'scene.deepSprite': `Meklē sejas sprite lapā`,
+        'scene.deepFrames': `Skenē video kadrus`,
+        'scene.deepNoFaces': `Šīs ainas video kadros nav atrasti izpildītāji.`,
+        'scene.deepNoFile': `Šai ainai nav video faila, ko skenēt.`,
+        'scene.deepNoResult': `Dziļā skenēšana beidzās bez rezultāta. Mēģiniet vēlreiz.`,
+        'scene.deepUpsellTitle': `Dziļā skenēšana ar Visage Server`,
+        'scene.deepUpsellBody': `Dziļā skenēšana nolasa pilna izmēra video kadrus no jūsu paša Stash. Tā darbojas tikai Visage Server, jūsu privātajā serverī, nevis koplietotajā Cloud pakalpojumā. Jūsu video paliek jūsu datorā. Pieejama ar Patreon atbalstu.`,
+        'scene.deepRefusedOrigin': `Visage Server nepieņem dziļo skenēšanu no {origin}. Pievienojiet "{origin}" allowed_origins failā visage.toml, pēc tam restartējiet Visage Server.`,
+        'scene.deepBusy': `Visage Server jau veic dziļo skenēšanu. Mēģiniet vēlreiz, kad tā būs pabeigta.`,
+        'scene.deepUnavailable': `Šajā Visage Server dziļā skenēšana ir izslēgta. Iestatiet url failā visage.toml, instalējiet ffmpeg, pēc tam restartējiet Visage Server.`,
+        'batch.deepMenuItem': `Dziļā skenēšana ar Visage`,
+        'batch.deepTitle': `Ainu dziļā skenēšana: {count}`,
+        'batch.upsellCta': `Iegūt Visage Server pakalpojumā Patreon`,
+        'batch.upsellHaveServer': `Man ir serveris`,
+        'batch.upsellClose': `Ne tagad`,
         'banner.changeBackend': `Mainīt pamata pakalpojumu`,
         'banner.dismiss': `Noraidīt`,
         'error.dismiss': `Noraidīt`,
+        'error.retry': `Mēģināt vēlreiz`,
+        'error.undo': `Atsaukt`,
+        'error.undone': `Izmaiņas atsauktas.`,
+        'error.undoFailed': `Neizdevās atsaukt: {error}`,
+        'backend.busy': `Seju atpazīšanas pakalpojums ir aizņemts vai startē. Mēģiniet vēlreiz pēc brīža.`,
+        'backend.serverError': `Seju atpazīšanas pakalpojumam radās problēma ar šo pieprasījumu. Mēģiniet vēlreiz.`,
+        'backend.unreachableCloud': `Nevar sasniegt mākoņa seju atpazīšanas pakalpojumu. Pārbaudiet savienojumu un mēģiniet vēlreiz.`,
+        'backend.notBackend': `Serveris adresē {url} nav Visage pamata pakalpojums. Pārbaudiet adresi Visage iestatījumos.`,
+        'backend.unreachableLocal': `Nevar sasniegt jūsu seju atpazīšanas serveri adresē {url}. Palaidiet to un mēģiniet vēlreiz.`,
         'firstRun.title': `Iestatiet savu Visage pamata pakalpojumu`,
         'firstRun.subtitle': `Visage nosūta seju attēlus pamata pakalpojumam atpazīšanai. Izvēlieties, kur to palaist.`,
         'firstRun.cloud': `Izmantot Hugging Face mākoni`,
@@ -14524,6 +17328,53 @@
         'frame.close': `Aizvērt kadrīša atlasītāju`,
         'frame.seekFail': `Neizdevās pārtīt video atskaņotāju.`,
         'frame.selectAt': `Atlasīt sejas kadrīti {time} s`,
+        'card.existing.scenes': `Ainā`,
+        'card.existing.images': `Attēlā`,
+        'card.existing.performers': `Saistīts`,
+        'faceMatch.title.scenes': `Kas ir šajā kadrā?`,
+        'faceMatch.title.images': `Kas ir šajā attēlā?`,
+        'faceMatch.title.performers': `Saskaņot šo izpildītāju`,
+        'faceMatch.showMore': `Rādīt vēl {count}`,
+        'faceMatch.showFewer': `Rādīt mazāk`,
+        'faceMatch.allExisting.scenes': `Visi atrastie jau ir šajā ainā`,
+        'faceMatch.allExisting.images': `Visi atrastie jau ir šajā attēlā`,
+        'faceMatch.allExisting.performers': `Šis izpildītājs jau ir saistīts`,
+        'faceMatch.confirm.scenes': `Pievienot ainai ({count})`,
+        'faceMatch.confirm.images': `Pievienot attēlam ({count})`,
+        'faceMatch.confirm.performers': `Saistīt ({count})`,
+        'faceMatch.adding.scenes': `Pievieno…`,
+        'faceMatch.adding.performers': `Sasaista…`,
+        'faceMatch.toast.added.scenes': `{name} pievienots(-a) šai ainai.`,
+        'faceMatch.toast.added.images': `{name} pievienots(-a) šim attēlam.`,
+        'faceMatch.toast.addedMany.scenes': `Ainai pievienoti izpildītāji: {count}.`,
+        'faceMatch.toast.addedMany.images': `Attēlam pievienoti izpildītāji: {count}.`,
+        'sprite.showMore': `Rādīt mazāk ticamas atbilstības ({count})`,
+        'sprite.showFewer': `Paslēpt mazāk ticamas atbilstības`,
+        'search.overlayHintImage': `Velciet ap seju. Noklikšķiniet vai nospiediet Enter visam attēlam. Esc atceļ.`,
+        'search.noFacesPerformer': `Šī izpildītāja attēlā seja netika atrasta.`,
+        'search.selectAgain': `Atlasīt vēlreiz`,
+        'search.identifyImage': `Visage: atpazīt attēlu`,
+        'search.imageMenuTitle': `Uzziniet, kas ir šajā attēlā. Velciet rāmi ap seju vai noklikšķiniet visam attēlam.`,
+        'faceMatch.adding.images': `Pievieno…`,
+        'sprite.confirm': `Pievienot ainai ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Adresē {url}/health nekā nav. Noņemiet ceļu aiz porta, piemēram, http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Tomēr saglabāt`,
+        'backendSettings.sync.off': `Stash sinhronizēšana ir izslēgta. Pievienojiet url failam visage.toml servera datu mapē, pēc tam restartējiet Visage Server.`,
+        'backendSettings.sync.lastError': `Pēdējā sinhronizēšana neizdevās: {error}`,
+        'scene.deepReady': `Dziļā skenēšana: gatava.`,
+        'scene.deepOffNoStash': `Dziļā skenēšana: izslēgta. Failā visage.toml nav Stash url.`,
+        'scene.deepOffNoFfmpeg': `Dziļā skenēšana: izslēgta. ffmpeg nav atrasts. Instalējiet ffmpeg vai palaidiet Visage Server ar --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Dziļā skenēšana: izslēgta. Atrastais ffmpeg ir statisks būvējums, kas nedarbojas ar https Stash. Instalējiet savas sistēmas ffmpeg.`,
+        'scene.deepUpdateServer': `Dziļā skenēšana: atjauniniet Visage Server uz jaunāko versiju.`,
+        'scene.deepNeedsNewerServer': `Dziļajai skenēšanai vajag jaunāku Visage Server. Atjauniniet Visage Server, pēc tam pārlādējiet šo lapu.`,
+        'scene.deepOriginWillRefuse': `Dziļā skenēšana noraidīs šo lapu ({origin}). Pievienojiet to allowed_origins failā visage.toml, pēc tam restartējiet Visage Server.`,
+        'scene.deepOtherStash': `Visage Server lasa no {stash_url}, nevis no šī Stash ({origin}). Norādiet url failā visage.toml uz šo Stash, pēc tam restartējiet Visage Server.`,
+        'scene.serverScanFailed': `Visage Server nevarēja noskenēt šo ainu: {error}`,
+        'backend.cspBlocked': `Stash bloķē pieprasījumus uz {origin}. Pievienojiet "{origin}" sadaļā ui.csp.connect-src failā plugins/visage/visage.yml, pēc tam pārlādējiet Stash. Atkārtojiet to pēc katra Visage atjauninājuma.`,
+        'backend.mixedContent': `Stash ir atvērts caur https, tāpēc pārlūks bloķē http adresi {url}. Nodrošiniet Visage Server caur https (piemēram, ar savu reverso starpniekserveri) vai atveriet Stash caur http.`,
+        'backend.loopbackRemote': `localhost nozīmē šo ierīci, nevis jūsu serveri. Visage iestatījumos izmantojiet servera tīkla adresi, piemēram, http://192.168.1.50:7860.`,
+        'batch.failedReason': `Neizdevās noskenēt ({count}): {reason}`,
     };
 
     const vi = {
@@ -14538,17 +17389,13 @@
         'backendSettings.hintPrefix': `Muốn giữ hình ảnh trong mạng của bạn?`,
         'backendSettings.hintLink': `Chạy máy chủ riêng qua Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Chính sách bảo mật của trình duyệt (CSP) chỉ cho phép`,
-        'backendSettings.csp2': `theo mặc định. Để truy cập backend cục bộ tại địa chỉ khác (ví dụ: IP LAN của bạn), hãy thêm nó vào`,
-        'backendSettings.csp3': `trong`,
-        'backendSettings.csp4': `bên trong thư mục plugin Stash của bạn, nếu không các yêu cầu sẽ bị chặn. Lưu ý: cập nhật Visage sẽ cài lại`,
-        'backendSettings.csp5': `, vì vậy phải áp dụng lại sau mỗi lần cập nhật.`,
         'backendSettings.testing': `Đang kiểm tra kết nối…`,
         'backendSettings.testConnection': `Kiểm tra kết nối`,
         'backendSettings.testingShort': `Đang kiểm tra…`,
         'backendSettings.cancel': `Hủy`,
         'backendSettings.save': `Lưu`,
         'backendSettings.feedback.reachable': `Kết nối thành công. Backend đã sẵn sàng.`,
+        'backendSettings.feedback.restart': `Kết nối thành công. Đã tải xuống dữ liệu mới. Khởi động lại Visage Server để sử dụng.`,
         'backendSettings.feedback.degraded': `Backend truy cập được nhưng bị suy giảm (mô hình hoặc chỉ mục chưa được tải).`,
         'backendSettings.feedback.unreachable': `Không thể truy cập backend. Kiểm tra URL và đảm bảo backend đang chạy.`,
         // ---- Stash Sync ----
@@ -14562,10 +17409,7 @@
         'backendSettings.sync.alreadyRunning': `Đồng bộ đang chạy`,
         'backendSettings.sync.error': `Đồng bộ thất bại`,
         'backendSettings.sync.connectionLost': `Mất kết nối`,
-        'faceMatch.title': `KHUNG HÌNH HIỆN TẠI`,
         'faceMatch.close': `Đóng`,
-        'faceMatch.facesSelected': `Tìm thấy {faces} khuôn mặt · đã chọn {selected}`,
-        'faceMatch.inScene': `· {count} trong cảnh`,
         'faceMatch.stashboxMissing': `Chưa cấu hình stash-box.`,
         'faceMatch.stashboxMissingBody': ` Thêm nhà cung cấp stash-box trong Cài đặt → Nhà cung cấp siêu dữ liệu để bật nhập diễn viên.`,
         'faceMatch.stashboxWrongName': `Không tìm thấy nhà cung cấp "StashDB".`,
@@ -14573,55 +17417,33 @@
         'faceMatch.learnMore': `Tìm hiểu thêm.`,
         'faceMatch.scanning': `Đang quét · nhận dạng khuôn mặt…`,
         'faceMatch.faceAlt': `Khuôn mặt {index}`,
-        'faceMatch.minConf': `Độ tin cậy tối thiểu`,
-        'faceMatch.minConfTitle': `Độ tin cậy tối thiểu: {percent}%`,
         'faceMatch.detected': `Đã phát hiện`,
         'faceMatch.detectedFaceAlt': `Khuôn mặt được phát hiện`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Ủng hộ trên Patreon`,
         'faceMatch.ofSelected': `Đã chọn {selected} trong tổng {total}`,
-        'faceMatch.allInScene': `Tìm thấy {total} khuôn mặt · tất cả trong cảnh`,
-        'faceMatch.clickToSelect': `Tìm thấy {total} khuôn mặt · bấm để chọn`,
+        'faceMatch.clickToSelect': `Nhấp vào một kết quả để chọn`,
         'faceMatch.kbSwitch': `Chuyển khuôn mặt`,
         'faceMatch.kbSelect': `Chọn diễn viên`,
         'faceMatch.kbToggle': `Bật/tắt chọn`,
         'faceMatch.kbAddInstant': `Shift+bấm để thêm ngay`,
-        'faceMatch.selectBest': `Chọn kết quả khớp tốt nhất`,
-        'faceMatch.adding': `Đang thêm...`,
-        'faceMatch.done': `Xong ({count})`,
-        'faceMatch.toast.added': `Đã thêm diễn viên vào {target}.`,
         'faceMatch.toast.addError': `Không thêm được diễn viên: {error}`,
         'faceMatch.toast.noStashbox': `Chưa cấu hình stash-box. Thêm nhà cung cấp stash-box trong Cài đặt → Nhà cung cấp siêu dữ liệu để bật nhập diễn viên. Xem {url}`,
         'faceMatch.toast.noProvider': `Không tìm thấy nhà cung cấp tên "StashDB". Đổi tên nhà cung cấp của bạn thành "StashDB" trong Cài đặt → Nhà cung cấp siêu dữ liệu để bật nhập diễn viên.`,
         'faceMatch.toast.configureProvider': `Cấu hình nhà cung cấp stash-box trong Cài đặt → Nhà cung cấp siêu dữ liệu để bật nhập diễn viên.`,
-        'faceMatch.toast.addedMultiple': `Đã thêm {count} diễn viên{s} vào {target}.`,
-        'sprite.title': `DIỄN VIÊN TRONG CẢNH`,
+        'faceMatch.toast.linked': `Đã liên kết {count} stash ID{s} với diễn viên này.`,
+        'sprite.title': `Ai trong cảnh này?`,
         'sprite.close': `Đóng`,
-        'sprite.foundConfirmed': `Tìm thấy {found} · đã xác nhận {confirmed}`,
-        'sprite.confidence': `độ tin cậy`,
-        'sprite.name': `tên`,
-        'sprite.hits': `lượt khớp`,
-        'sprite.minConf': `Độ tin cậy tối thiểu`,
-        'sprite.minConfTitle': `Độ tin cậy tối thiểu: {percent}%`,
         'sprite.scanning': `Visage đang quét…`,
         'sprite.cancel': `Hủy`,
         'sprite.empty': `Không xác định được diễn viên nào trong sprite này.`,
         'sprite.detectedFaceAlt': `Khuôn mặt được phát hiện`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Trong cảnh`,
         'sprite.hitsCount': `{count} lượt khớp{s}`,
         'sprite.totalTime': `tổng {time}`,
-        'sprite.alreadyInScene': `Đã có trong cảnh`,
-        'sprite.clickToConfirm': `Bấm để xác nhận`,
-        'sprite.confirmed': `Đã xác nhận`,
         'sprite.supportPatreon': `Ủng hộ trên Patreon`,
         'sprite.confirmedCount': `Đã xác nhận {confirmed} trong tổng {total}`,
-        'sprite.shownHint': `Hiển thị {shown} (tổng {total}) · bấm để xác nhận · ←→ điều hướng · Enter xác nhận`,
         'sprite.confirmHint': `Bấm để xác nhận · ←→ điều hướng · Enter xác nhận`,
         'sprite.adding': `Đang thêm...`,
-        'sprite.done': `Xong ({count})`,
         'gender.male': `Nam`,
         'gender.female': `Nữ`,
         'gender.transMale': `Nam chuyển giới`,
@@ -14634,10 +17456,9 @@
         'card.select': `Chọn {name}`,
         'card.deselect': `Bỏ chọn {name}`,
         'card.openOn': `Mở trên {source}`,
-        'search.overlayHint': `Kéo để chọn khuôn mặt — Enter để quét toàn bộ khung hình — Esc để hủy`,
+        'search.overlayHint': `Kéo quanh một khuôn mặt. Nhấp hoặc nhấn Enter cho cả khung hình. Esc để hủy.`,
         'search.noFaces': `Không tìm thấy khuôn mặt nào trong vùng chọn đó. Hãy thử cắt hẹp hơn hoặc nhấn Enter để quét toàn bộ khung hình.`,
         'search.captureMediaFail': `Không thể chụp phương tiện. Vui lòng đảm bảo cảnh/hình ảnh đã được tải hoàn toàn.`,
-        'search.healthBanner': `API nhận dạng khuôn mặt không truy cập được. Hãy khởi động backend và thử lại.`,
         'search.failed': `Tìm kiếm khuôn mặt thất bại: {error}`,
         'search.fetchImageFail': `Không thể lấy hình ảnh từ Stash.`,
         'search.captureFail': `Chụp hình ảnh thất bại: {error}`,
@@ -14645,17 +17466,45 @@
         'search.captureFrameFail': `Không thể chụp khung hình hiện tại.`,
         'search.captureFrameFail2': `Chụp khung hình hiện tại thất bại.`,
         'search.selectFaceVideo': `Chọn một khuôn mặt trong vùng trình phát video.`,
-        'search.menuItemTitle': `Kéo một khung quanh khuôn mặt hoặc nhấn Enter để quét toàn bộ khung hình nhằm tìm kiếm kết quả khớp trên StashDB`,
-        'search.currentFrame': `Visage: Khung hình hiện tại`,
+        'search.menuItemTitle': `Tìm xem ai trong khung hình này. Kéo khung quanh một khuôn mặt, hoặc nhấp cho cả khung hình.`,
+        'search.currentFrame': `Visage: Nhận dạng khung hình`,
+        'search.identifyFromImage': `Visage: Nhận dạng`,
+        'search.identifyMenuTitle': `So khớp ảnh của nghệ sĩ này với các stash-box của bạn và liên kết stash ID`,
+        'search.noPerformerImage': `Không tìm thấy hình ảnh diễn viên trên trang này.`,
         'scene.noSprite': `Không có sprite sheet hoặc video xem trước cho cảnh này. Hãy tạo chúng trong Cài đặt cảnh, rồi thử lại.`,
         'scene.noFaces': `Không tìm thấy khuôn mặt hoặc diễn viên nào trong sprite sheet hoặc video xem trước của cảnh này.`,
-        'scene.healthBanner': `API nhận dạng khuôn mặt không truy cập được. Hãy khởi động backend và thử lại.`,
         'scene.failed': `Quét cảnh thất bại: {error}`,
-        'scene.menuItemTitle': `Xác định mọi diễn viên trong cảnh (cần sprite sheet hoặc video xem trước đã tạo)`,
-        'scene.wholeScene': `Visage: Toàn bộ cảnh`,
+        'scene.menuItemTitle': `Tìm mọi người trong cảnh này. Cần sprite sheet hoặc video xem trước đã tạo.`,
+        'scene.wholeScene': `Visage: Nhận dạng cảnh`,
+        'scene.deepScan': `Visage: Quét sâu`,
+        'scene.deepScanTitle': `Quét các khung hình video kích thước đầy đủ trên Visage Server của bạn. Chậm hơn quét cảnh, tìm được nhiều diễn viên hơn.`,
+        'scene.deepSprite': `Đang tìm khuôn mặt trong sprite sheet`,
+        'scene.deepFrames': `Đang quét khung hình video`,
+        'scene.deepNoFaces': `Không tìm thấy diễn viên nào trong các khung hình video của cảnh này.`,
+        'scene.deepNoFile': `Cảnh này không có tệp video để quét.`,
+        'scene.deepNoResult': `Quét sâu đã kết thúc mà không có kết quả. Hãy thử lại.`,
+        'scene.deepUpsellTitle': `Quét sâu với Visage Server`,
+        'scene.deepUpsellBody': `Quét sâu đọc các khung hình video kích thước đầy đủ từ Stash của chính bạn. Tính năng này chỉ chạy trên Visage Server, máy chủ riêng của bạn, không chạy trên Cloud dùng chung. Video của bạn ở lại trên máy của bạn. Đi kèm khi ủng hộ trên Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server không nhận quét sâu từ {origin}. Thêm "{origin}" vào allowed_origins trong visage.toml, rồi khởi động lại Visage Server.`,
+        'scene.deepBusy': `Visage Server đang chạy một lần quét sâu. Hãy thử lại khi quét xong.`,
+        'scene.deepUnavailable': `Quét sâu đang tắt trên Visage Server này. Đặt url trong visage.toml, cài ffmpeg, rồi khởi động lại Visage Server.`,
+        'batch.deepMenuItem': `Quét sâu với Visage`,
+        'batch.deepTitle': `Đang quét sâu {count} cảnh`,
+        'batch.upsellCta': `Nhận Visage Server trên Patreon`,
+        'batch.upsellHaveServer': `Tôi đã có máy chủ`,
+        'batch.upsellClose': `Để sau`,
         'banner.changeBackend': `Đổi backend`,
         'banner.dismiss': `Bỏ qua`,
         'error.dismiss': `Bỏ qua`,
+        'error.retry': `Thử lại`,
+        'error.undo': `Hoàn tác`,
+        'error.undone': `Đã hoàn tác thay đổi.`,
+        'error.undoFailed': `Không thể hoàn tác: {error}`,
+        'backend.busy': `Dịch vụ nhận dạng khuôn mặt đang bận hoặc đang khởi động. Hãy thử lại sau giây lát.`,
+        'backend.serverError': `Dịch vụ nhận dạng khuôn mặt gặp sự cố với yêu cầu này. Hãy thử lại.`,
+        'backend.unreachableCloud': `Không thể kết nối dịch vụ nhận dạng khuôn mặt trên đám mây. Hãy kiểm tra kết nối và thử lại.`,
+        'backend.notBackend': `Máy chủ tại {url} không phải là backend Visage. Hãy kiểm tra địa chỉ trong cài đặt Visage.`,
+        'backend.unreachableLocal': `Không thể kết nối máy chủ nhận dạng khuôn mặt của bạn tại {url}. Hãy khởi động nó và thử lại.`,
         'firstRun.title': `Thiết lập backend Visage của bạn`,
         'firstRun.subtitle': `Visage gửi hình ảnh khuôn mặt đến backend để nhận dạng. Chọn nơi chạy nó.`,
         'firstRun.cloud': `Dùng đám mây Hugging Face`,
@@ -14671,6 +17520,53 @@
         'frame.close': `Đóng trình chọn khung hình`,
         'frame.seekFail': `Không thể tua trình phát video.`,
         'frame.selectAt': `Chọn khung hình khuôn mặt tại {time} giây`,
+        'card.existing.scenes': `Trong cảnh`,
+        'card.existing.images': `Trong ảnh`,
+        'card.existing.performers': `Đã liên kết`,
+        'faceMatch.title.scenes': `Ai trong khung hình này?`,
+        'faceMatch.title.images': `Ai trong ảnh này?`,
+        'faceMatch.title.performers': `Ghép nghệ sĩ này`,
+        'faceMatch.showMore': `Hiện thêm {count}`,
+        'faceMatch.showFewer': `Ẩn bớt`,
+        'faceMatch.allExisting.scenes': `Mọi người tìm thấy đã có trong cảnh này`,
+        'faceMatch.allExisting.images': `Mọi người tìm thấy đã có trong ảnh này`,
+        'faceMatch.allExisting.performers': `Nghệ sĩ này đã được liên kết`,
+        'faceMatch.confirm.scenes': `Thêm vào cảnh ({count})`,
+        'faceMatch.confirm.images': `Thêm vào ảnh ({count})`,
+        'faceMatch.confirm.performers': `Liên kết ({count})`,
+        'faceMatch.adding.scenes': `Đang thêm…`,
+        'faceMatch.adding.performers': `Đang liên kết…`,
+        'faceMatch.toast.added.scenes': `Đã thêm {name} vào cảnh này.`,
+        'faceMatch.toast.added.images': `Đã thêm {name} vào ảnh này.`,
+        'faceMatch.toast.addedMany.scenes': `Đã thêm {count} nghệ sĩ vào cảnh này.`,
+        'faceMatch.toast.addedMany.images': `Đã thêm {count} nghệ sĩ vào ảnh này.`,
+        'sprite.showMore': `Hiện {count} kết quả ít khả năng hơn`,
+        'sprite.showFewer': `Ẩn kết quả ít khả năng hơn`,
+        'search.overlayHintImage': `Kéo quanh một khuôn mặt. Nhấp hoặc nhấn Enter cho cả ảnh. Esc để hủy.`,
+        'search.noFacesPerformer': `Không tìm thấy khuôn mặt trong ảnh của nghệ sĩ này.`,
+        'search.selectAgain': `Chọn lại`,
+        'search.identifyImage': `Visage: Nhận dạng ảnh`,
+        'search.imageMenuTitle': `Tìm xem ai trong ảnh này. Kéo khung quanh một khuôn mặt, hoặc nhấp cho cả ảnh.`,
+        'faceMatch.adding.images': `Đang thêm…`,
+        'sprite.confirm': `Thêm vào cảnh ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Không có gì tại {url}/health. Xóa mọi đường dẫn sau cổng, ví dụ http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Vẫn lưu`,
+        'backendSettings.sync.off': `Đồng bộ Stash đang tắt. Thêm url vào visage.toml trong thư mục dữ liệu của máy chủ, rồi khởi động lại Visage Server.`,
+        'backendSettings.sync.lastError': `Lần đồng bộ cuối thất bại: {error}`,
+        'scene.deepReady': `Quét sâu: sẵn sàng.`,
+        'scene.deepOffNoStash': `Quét sâu: tắt. Không có url Stash trong visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Quét sâu: tắt. Không tìm thấy ffmpeg. Cài ffmpeg hoặc khởi động Visage Server với --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Quét sâu: tắt. ffmpeg tìm thấy là bản build tĩnh, bị lỗi với Stash qua https. Hãy cài ffmpeg của hệ thống.`,
+        'scene.deepUpdateServer': `Quét sâu: cập nhật Visage Server lên phiên bản mới nhất.`,
+        'scene.deepNeedsNewerServer': `Quét sâu cần Visage Server mới hơn. Cập nhật Visage Server, rồi tải lại trang này.`,
+        'scene.deepOriginWillRefuse': `Quét sâu sẽ từ chối trang này ({origin}). Thêm nó vào allowed_origins trong visage.toml, rồi khởi động lại Visage Server.`,
+        'scene.deepOtherStash': `Visage Server đọc từ {stash_url}, không phải Stash này ({origin}). Trỏ url trong visage.toml đến Stash này, rồi khởi động lại Visage Server.`,
+        'scene.serverScanFailed': `Visage Server không thể quét cảnh này: {error}`,
+        'backend.cspBlocked': `Stash chặn các yêu cầu đến {origin}. Thêm "{origin}" vào ui.csp.connect-src trong plugins/visage/visage.yml, rồi tải lại Stash. Làm lại sau mỗi lần cập nhật Visage.`,
+        'backend.mixedContent': `Stash đang mở qua https, nên trình duyệt chặn địa chỉ http {url}. Phục vụ Visage Server qua https (ví dụ qua reverse proxy của bạn), hoặc mở Stash qua http.`,
+        'backend.loopbackRemote': `localhost là thiết bị này, không phải máy chủ của bạn. Trong cài đặt Visage, hãy dùng địa chỉ mạng của máy chủ, ví dụ http://192.168.1.50:7860.`,
+        'batch.failedReason': `Không quét được ({count}): {reason}`,
     };
 
     // Estonian.
@@ -14686,17 +17582,13 @@
         'backendSettings.hintPrefix': `Kas soovid, et su pildid jääksid sinu võrku?`,
         'backendSettings.hintLink': `Käivita privaatne server Patreoni kaudu`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Brauseri turvapoliitika (CSP) lubab vaikimisi ainult",
-        'backendSettings.csp2': `Teise aadressiga (nt oma LAN-IP) kohaliku backendini jõudmiseks lisa see`,
-        'backendSettings.csp3': `loendisse failis`,
-        'backendSettings.csp4': `oma Stash pluginade kaustas, muidu päringud blokeeritakse. Märkus: Visage värskendamine installib`,
-        'backendSettings.csp5': `uuesti, nii et seda tuleb iga värskenduse järel uuesti teha.`,
         'backendSettings.testing': `Ühenduse testimine…`,
         'backendSettings.testConnection': `Testi ühendust`,
         'backendSettings.testingShort': `Testimine…`,
         'backendSettings.cancel': `Tühista`,
         'backendSettings.save': `Salvesta`,
         'backendSettings.feedback.reachable': `Ühendus õnnestus. Backend on valmis.`,
+        'backendSettings.feedback.restart': `Ühendus õnnestus. Uued andmed on alla laaditud. Nende kasutamiseks taaskäivita Visage Server.`,
         'backendSettings.feedback.degraded': `Backend on kättesaadav, kuid halvendatud (mudelid või indeks pole laaditud).`,
         'backendSettings.feedback.unreachable': `Backend ei ole kättesaadav. Kontrolli URL-i ja et backend töötab.`,
         // ---- Stash Sync ----
@@ -14710,10 +17602,7 @@
         'backendSettings.sync.alreadyRunning': `Sünkroonimine juba käib`,
         'backendSettings.sync.error': `Sünkroonimine ebaõnnestus`,
         'backendSettings.sync.connectionLost': `Ühendus kadus`,
-        'faceMatch.title': `PRAEGUNE KAADER`,
         'faceMatch.close': `Sule`,
-        'faceMatch.facesSelected': `Leitud {faces} nägu · valitud {selected}`,
-        'faceMatch.inScene': `· {count} stseenis`,
         'faceMatch.stashboxMissing': `Stash-box pole konfigureeritud.`,
         'faceMatch.stashboxMissingBody': ` Lisa esinejate impordi lubamiseks stash-box-pakkuja jaotises Seaded → Metaandmete pakkujad.`,
         'faceMatch.stashboxWrongName': `Pakkujat "StashDB" ei leitud.`,
@@ -14721,55 +17610,33 @@
         'faceMatch.learnMore': `Lisateave.`,
         'faceMatch.scanning': `Skannimine • näotuvastus…`,
         'faceMatch.faceAlt': `Nägu {index}`,
-        'faceMatch.minConf': `Min. kindl.`,
-        'faceMatch.minConfTitle': `Minimaalne kindlus: {percent}%`,
         'faceMatch.detected': `Tuvastatud`,
         'faceMatch.detectedFaceAlt': `Tuvastatud nägu`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Toeta Patreonis`,
         'faceMatch.ofSelected': `Valitud {selected}/{total}`,
-        'faceMatch.allInScene': `Leitud {total} nägu · kõik stseenis`,
-        'faceMatch.clickToSelect': `Leitud {total} nägu · valimiseks klõpsa`,
+        'faceMatch.clickToSelect': `Klõpsa vastel, et see valida`,
         'faceMatch.kbSwitch': `Vaheta nägusid`,
         'faceMatch.kbSelect': `Vali esinejad`,
         'faceMatch.kbToggle': `Vaheta valikut`,
         'faceMatch.kbAddInstant': `Shift+klõps lisab kohe`,
-        'faceMatch.selectBest': `Vali parimad vasted`,
-        'faceMatch.adding': `Lisamine...`,
-        'faceMatch.done': `Valmis ({count})`,
-        'faceMatch.toast.added': `Esineja lisatud sihtkohta {target}.`,
         'faceMatch.toast.addError': `Esineja lisamine ebaõnnestus: {error}`,
         'faceMatch.toast.noStashbox': `Stash-box pole konfigureeritud. Lisa esinejate impordi lubamiseks stash-box-pakkuja jaotises Seaded → Metaandmete pakkujad. Vaata {url}`,
         'faceMatch.toast.noProvider': `Pakkujat nimega "StashDB" ei leitud. Nimeta esinejate impordi lubamiseks oma pakkuja ümber "StashDB"-ks jaotises Seaded → Metaandmete pakkujad.`,
         'faceMatch.toast.configureProvider': `Konfigureeri stash-box-pakkuja jaotises Seaded → Metaandmete pakkujad esinejate impordi lubamiseks.`,
-        'faceMatch.toast.addedMultiple': `Sihtkohta {target} lisati {count} esinejat.`,
-        'sprite.title': `STSEENI ESINEJAD`,
+        'faceMatch.toast.linked': `Seoti {count} stash ID{s} selle esinejaga.`,
+        'sprite.title': `Kes on selles stseenis?`,
         'sprite.close': `Sulge`,
-        'sprite.foundConfirmed': `Leitud {found} · kinnitatud {confirmed}`,
-        'sprite.confidence': `kindlus`,
-        'sprite.name': `nimi`,
-        'sprite.hits': `tabamused`,
-        'sprite.minConf': `Min. kindl.`,
-        'sprite.minConfTitle': `Minimaalne kindlus: {percent}%`,
         'sprite.scanning': `Visage skannib…`,
         'sprite.cancel': `Tühista`,
         'sprite.empty': `Selles sprites ei tuvastatud ühtegi esinejat.`,
         'sprite.detectedFaceAlt': `Tuvastatud nägu`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Stseenis`,
         'sprite.hitsCount': `{count} tabamus`,
         'sprite.totalTime': `{time} kokku`,
-        'sprite.alreadyInScene': `Juba stseenis`,
-        'sprite.clickToConfirm': `Kinnitamiseks klõpsa`,
-        'sprite.confirmed': `Kinnitatud`,
         'sprite.supportPatreon': `Toeta Patreonis`,
         'sprite.confirmedCount': `Kinnitatud {confirmed}/{total}`,
-        'sprite.shownHint': `Näidatud {shown} ({total} kokku) · kinnitamiseks klõpsa · ←→ navigeerimine · Enter kinnitab`,
         'sprite.confirmHint': `Kinnitamiseks klõpsa · ←→ navigeerimine · Enter kinnitab`,
         'sprite.adding': `Lisamine...`,
-        'sprite.done': `Valmis ({count})`,
         'gender.male': `Mees`,
         'gender.female': `Naine`,
         'gender.transMale': `Transmees`,
@@ -14782,10 +17649,9 @@
         'card.select': `Vali {name}`,
         'card.deselect': `Tühista valik {name}`,
         'card.openOn': `Ava saidil {source}`,
-        'search.overlayHint': `Näo valimiseks lohista — Enter skannib kogu kaadri — Esc tühistab`,
+        'search.overlayHint': `Lohista ümber näo. Klõpsa või vajuta Enter kogu kaadri jaoks. Esc tühistab.`,
         'search.noFaces': `Sellest valikust ei leitud ühtegi nägu. Proovi täpsemat kärpimist või vajuta Enter, et skannida kogu kaader.`,
         'search.captureMediaFail': `Meedia jäädvustamine ebaõnnestus. Veendu, et stseen/pilt on täielikult laaditud.`,
-        'search.healthBanner': `Näotuvastuse API ei ole kättesaadav. Käivita backend ja proovi uuesti.`,
         'search.failed': `Näootsing ebaõnnestus: {error}`,
         'search.fetchImageFail': `Pildi toomine Stashist ebaõnnestus.`,
         'search.captureFail': `Pildi jäädvustamine ebaõnnestus: {error}`,
@@ -14793,17 +17659,45 @@
         'search.captureFrameFail': `Praeguse kaadri jäädvustamine ebaõnnestus.`,
         'search.captureFrameFail2': `Praeguse kaadri jäädvustamine ei õnnestunud.`,
         'search.selectFaceVideo': `Vali nägu videopleieri piirkonnast.`,
-        'search.menuItemTitle': `Lohista kast ümber näo või vajuta Enter kogu kaadri skannimiseks, et otsida StashDB-st vasted`,
-        'search.currentFrame': `Visage: praegune kaader`,
+        'search.menuItemTitle': `Uuri, kes on selles kaadris. Lohista kast ümber näo või klõpsa kogu kaadri jaoks.`,
+        'search.currentFrame': `Visage: Tuvasta kaader`,
+        'search.identifyFromImage': `Visage: Tuvasta`,
+        'search.identifyMenuTitle': `Võrdle selle esineja pilti oma stash-boxidega ja lingi stash ID`,
+        'search.noPerformerImage': `Sellel lehel esineja pilti ei leitud.`,
         'scene.noSprite': `Selle stseeni jaoks ei leitud sprite-lehte ega eelvaatuse videot. Genereeri need Scene-seadetes ja proovi siis uuesti.`,
         'scene.noFaces': `Selle stseeni sprite-lehest või eelvaatuse videost ei leitud ühtegi nägu ega esinejat.`,
-        'scene.healthBanner': `Näotuvastuse API ei ole kättesaadav. Käivita backend ja proovi uuesti.`,
         'scene.failed': `Stseeni skannimine ebaõnnestus: {error}`,
-        'scene.menuItemTitle': `Tuvasta iga esineja stseenis (nõuab genereeritud sprite-lehte või eelvaatuse videot)`,
-        'scene.wholeScene': `Visage: kogu stseen`,
+        'scene.menuItemTitle': `Leia kõik selles stseenis. Vajab loodud sprite sheeti või eelvaatevideot.`,
+        'scene.wholeScene': `Visage: Tuvasta stseen`,
+        'scene.deepScan': `Visage: Süvaskannimine`,
+        'scene.deepScanTitle': `Skannib täissuuruses videokaadreid sinu Visage Serveris. Aeglasem kui stseeni skannimine, leiab rohkem esinejaid.`,
+        'scene.deepSprite': `Nägude otsimine sprite-lehelt`,
+        'scene.deepFrames': `Videokaadrite skannimine`,
+        'scene.deepNoFaces': `Selle stseeni videokaadritest ei leitud ühtegi esinejat.`,
+        'scene.deepNoFile': `Sellel stseenil pole skannimiseks videofaili.`,
+        'scene.deepNoResult': `Süvaskannimine lõppes tulemuseta. Proovi uuesti.`,
+        'scene.deepUpsellTitle': `Süvaskannimine Visage Serveriga`,
+        'scene.deepUpsellBody': `Süvaskannimine loeb täissuuruses videokaadreid sinu enda Stashist. See töötab ainult Visage Serveris, sinu privaatses serveris, mitte jagatud Cloudis. Sinu videod jäävad sinu masinasse. Kaasas Patreoni toetusega.`,
+        'scene.deepRefusedOrigin': `Visage Server ei luba süvaskannimist aadressilt {origin}. Lisa "{origin}" faili visage.toml väljale allowed_origins ja taaskäivita Visage Server.`,
+        'scene.deepBusy': `Visage Server teeb juba süvaskannimist. Proovi uuesti, kui see on lõppenud.`,
+        'scene.deepUnavailable': `Süvaskannimine on selles Visage Serveris väljas. Määra failis visage.toml url, paigalda ffmpeg ja taaskäivita Visage Server.`,
+        'batch.deepMenuItem': `Süvaskannimine Visage'iga`,
+        'batch.deepTitle': `Stseenide süvaskannimine: {count}`,
+        'batch.upsellCta': `Hangi Visage Server Patreonist`,
+        'batch.upsellHaveServer': `Mul on server`,
+        'batch.upsellClose': `Mitte praegu`,
         'banner.changeBackend': `Vaheta backend`,
         'banner.dismiss': `Lükka tagasi`,
         'error.dismiss': `Lükka tagasi`,
+        'error.retry': `Proovi uuesti`,
+        'error.undo': `Võta tagasi`,
+        'error.undone': `Muudatus võeti tagasi.`,
+        'error.undoFailed': `Tagasivõtmine ebaõnnestus: {error}`,
+        'backend.busy': `Näotuvastusteenus on hõivatud või käivitub. Proovi hetke pärast uuesti.`,
+        'backend.serverError': `Näotuvastusteenusel tekkis selle päringuga probleem. Proovi uuesti.`,
+        'backend.unreachableCloud': `Pilvepõhist näotuvastusteenust ei õnnestu kätte saada. Kontrolli ühendust ja proovi uuesti.`,
+        'backend.notBackend': `Server aadressil {url} ei ole Visage backend. Kontrolli aadressi Visage seadetes.`,
+        'backend.unreachableLocal': `Sinu näotuvastusserverit aadressil {url} ei õnnestu kätte saada. Käivita see ja proovi uuesti.`,
         'firstRun.title': `Seadista oma Visage backend`,
         'firstRun.subtitle': `Visage saadab näopildid tuvastamiseks backendile. Vali, kus seda käitada.`,
         'firstRun.cloud': `Kasuta Hugging Face cloudi`,
@@ -14819,6 +17713,53 @@
         'frame.close': `Sule kaadrivalija`,
         'frame.seekFail': `Videopleieris navigeerimine ebaõnnestus.`,
         'frame.selectAt': `Vali näokaader kohas {time}s`,
+        'card.existing.scenes': `Stseenis`,
+        'card.existing.images': `Pildil`,
+        'card.existing.performers': `Lingitud`,
+        'faceMatch.title.scenes': `Kes on selles kaadris?`,
+        'faceMatch.title.images': `Kes on sellel pildil?`,
+        'faceMatch.title.performers': `Seosta see esineja`,
+        'faceMatch.showMore': `Näita veel {count}`,
+        'faceMatch.showFewer': `Näita vähem`,
+        'faceMatch.allExisting.scenes': `Kõik leitud on juba selles stseenis`,
+        'faceMatch.allExisting.images': `Kõik leitud on juba sellel pildil`,
+        'faceMatch.allExisting.performers': `See esineja on juba lingitud`,
+        'faceMatch.confirm.scenes': `Lisa stseeni ({count})`,
+        'faceMatch.confirm.images': `Lisa pildile ({count})`,
+        'faceMatch.confirm.performers': `Lingi ({count})`,
+        'faceMatch.adding.scenes': `Lisamine…`,
+        'faceMatch.adding.performers': `Linkimine…`,
+        'faceMatch.toast.added.scenes': `{name} lisati sellesse stseeni.`,
+        'faceMatch.toast.added.images': `{name} lisati sellele pildile.`,
+        'faceMatch.toast.addedMany.scenes': `Stseeni lisati {count} esinejat.`,
+        'faceMatch.toast.addedMany.images': `Pildile lisati {count} esinejat.`,
+        'sprite.showMore': `Näita {count} vähem tõenäolist vastet`,
+        'sprite.showFewer': `Peida vähem tõenäolised vasted`,
+        'search.overlayHintImage': `Lohista ümber näo. Klõpsa või vajuta Enter kogu pildi jaoks. Esc tühistab.`,
+        'search.noFacesPerformer': `Selle esineja pildilt ei leitud nägu.`,
+        'search.selectAgain': `Vali uuesti`,
+        'search.identifyImage': `Visage: Tuvasta pilt`,
+        'search.imageMenuTitle': `Uuri, kes on sellel pildil. Lohista kast ümber näo või klõpsa kogu pildi jaoks.`,
+        'faceMatch.adding.images': `Lisamine…`,
+        'sprite.confirm': `Lisa stseeni ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Aadressil {url}/health pole midagi. Eemalda pordi järel olev tee, näiteks http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Salvesta ikkagi`,
+        'backendSettings.sync.off': `Stashi sünkroonimine on väljas. Lisa url serveri andmekaustas olevasse faili visage.toml ja taaskäivita Visage Server.`,
+        'backendSettings.sync.lastError': `Viimane sünkroonimine ebaõnnestus: {error}`,
+        'scene.deepReady': `Süvaskannimine: valmis.`,
+        'scene.deepOffNoStash': `Süvaskannimine: väljas. Failis visage.toml pole Stashi url-i.`,
+        'scene.deepOffNoFfmpeg': `Süvaskannimine: väljas. ffmpeg-i ei leitud. Paigalda ffmpeg või käivita Visage Server võtmega --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Süvaskannimine: väljas. Leitud ffmpeg on staatiline järk, mis ei tööta https-Stashiga. Paigalda oma süsteemi ffmpeg.`,
+        'scene.deepUpdateServer': `Süvaskannimine: uuenda Visage Server uusimale versioonile.`,
+        'scene.deepNeedsNewerServer': `Süvaskannimine vajab uuemat Visage Serverit. Uuenda Visage Server ja laadi see leht uuesti.`,
+        'scene.deepOriginWillRefuse': `Süvaskannimine keeldub sellest lehest ({origin}). Lisa see faili visage.toml väljale allowed_origins ja taaskäivita Visage Server.`,
+        'scene.deepOtherStash': `Visage Server loeb aadressilt {stash_url}, mitte sellest Stashist ({origin}). Suuna failis visage.toml url sellele Stashile ja taaskäivita Visage Server.`,
+        'scene.serverScanFailed': `Visage Server ei saanud seda stseeni skannida: {error}`,
+        'backend.cspBlocked': `Stash blokeerib päringud aadressile {origin}. Lisa "{origin}" faili plugins/visage/visage.yml jaotisse ui.csp.connect-src ja laadi Stash uuesti. Tee seda pärast iga Visage'i uuendust uuesti.`,
+        'backend.mixedContent': `Stash on avatud üle https, seega blokeerib brauser http-aadressi {url}. Paku Visage Serverit üle https (näiteks oma pöördpuhverserveri kaudu) või ava Stash üle http.`,
+        'backend.loopbackRemote': `localhost tähendab seda seadet, mitte sinu serverit. Kasuta Visage'i seadetes serveri võrguaadressi, näiteks http://192.168.1.50:7860.`,
+        'batch.failedReason': `Skannimine ebaõnnestus ({count}): {reason}`,
     };
 
     // Norwegian Bokmål.
@@ -14834,17 +17775,13 @@
         'backendSettings.hintPrefix': `Vil du at bildene dine skal bli på nettverket ditt?`,
         'backendSettings.hintLink': `Kjør en privat server via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Nettleserens sikkerhetspolicy (CSP) tillater bare",
-        'backendSettings.csp2': `som standard. For å nå en lokal backend på en annen adresse (f.eks. LAN-IP-en din) må du legge den til i`,
-        'backendSettings.csp3': `listen i`,
-        'backendSettings.csp4': `-filen i Stash-plugins-mappen din, ellers blokkeres forespørslene. Merk: oppdatering av Visage installerer`,
-        'backendSettings.csp5': `på nytt, så dette må gjøres på nytt etter hver oppdatering.`,
         'backendSettings.testing': `Tester tilkobling…`,
         'backendSettings.testConnection': `Test tilkobling`,
         'backendSettings.testingShort': `Tester…`,
         'backendSettings.cancel': `Avbryt`,
         'backendSettings.save': `Lagre`,
         'backendSettings.feedback.reachable': `Tilkobling vellykket. Backend er klar.`,
+        'backendSettings.feedback.restart': `Tilkoblingen var vellykket. Nye data er lastet ned. Start Visage Server på nytt for å bruke dem.`,
         'backendSettings.feedback.degraded': `Backend er tilgjengelig, men redusert (modeller eller indeks er ikke lastet inn).`,
         'backendSettings.feedback.unreachable': `Backend er utilgjengelig. Sjekk URL-en og at backend kjører.`,
         // ---- Stash Sync ----
@@ -14858,10 +17795,7 @@
         'backendSettings.sync.alreadyRunning': `Synkronisering pågår allerede`,
         'backendSettings.sync.error': `Synkronisering mislyktes`,
         'backendSettings.sync.connectionLost': `Tilkobling tapt`,
-        'faceMatch.title': `GJELDENDE RAMME`,
         'faceMatch.close': `Lukk`,
-        'faceMatch.facesSelected': `{faces} ansikter funnet · {selected} valgt`,
-        'faceMatch.inScene': `· {count} i scene`,
         'faceMatch.stashboxMissing': `Ingen stash-box konfigurert.`,
         'faceMatch.stashboxMissingBody': ` Legg til en stash-box-leverandør under Innstillinger → Metadata-leverandører for å aktivere performer-import.`,
         'faceMatch.stashboxWrongName': `Fant ingen "StashDB"-leverandør.`,
@@ -14869,55 +17803,33 @@
         'faceMatch.learnMore': `Les mer.`,
         'faceMatch.scanning': `Skanner • ansiktsgjenkjenning…`,
         'faceMatch.faceAlt': `Ansikt {index}`,
-        'faceMatch.minConf': `Min. konf.`,
-        'faceMatch.minConfTitle': `Minimumskonfidens: {percent}%`,
         'faceMatch.detected': `Oppdaget`,
         'faceMatch.detectedFaceAlt': `Oppdaget ansikt`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Støtt på Patreon`,
         'faceMatch.ofSelected': `{selected} av {total} valgt`,
-        'faceMatch.allInScene': `{total} ansikter funnet · alle i scene`,
-        'faceMatch.clickToSelect': `{total} ansikter funnet · klikk for å velge`,
+        'faceMatch.clickToSelect': `Klikk på et treff for å velge det`,
         'faceMatch.kbSwitch': `Bytt ansikter`,
         'faceMatch.kbSelect': `Velg performere`,
         'faceMatch.kbToggle': `Veksle markering`,
         'faceMatch.kbAddInstant': `Shift+klikk for å legge til umiddelbart`,
-        'faceMatch.selectBest': `Velg beste treff`,
-        'faceMatch.adding': `Legger til...`,
-        'faceMatch.done': `Ferdig ({count})`,
-        'faceMatch.toast.added': `La til performer i {target}.`,
         'faceMatch.toast.addError': `Kunne ikke legge til performer: {error}`,
         'faceMatch.toast.noStashbox': `Ingen stash-box konfigurert. Legg til en stash-box-leverandør under Innstillinger → Metadata-leverandører for å aktivere performer-import. Se {url}`,
         'faceMatch.toast.noProvider': `Fant ingen leverandør kalt "StashDB". Gi leverandøren nytt navn til "StashDB" under Innstillinger → Metadata-leverandører for å aktivere performer-import.`,
         'faceMatch.toast.configureProvider': `Konfigurer en stash-box-leverandør under Innstillinger → Metadata-leverandører for å aktivere performer-import.`,
-        'faceMatch.toast.addedMultiple': `La til {count} performere i {target}.`,
-        'sprite.title': `SCENE-PERFORMERE`,
+        'faceMatch.toast.linked': `Lenket {count} stash-ID{s} til denne performeren.`,
+        'sprite.title': `Hvem er i denne scenen?`,
         'sprite.close': `Lukk`,
-        'sprite.foundConfirmed': `{found} funnet · {confirmed} bekreftet`,
-        'sprite.confidence': `konfidens`,
-        'sprite.name': `navn`,
-        'sprite.hits': `treff`,
-        'sprite.minConf': `Min. konf.`,
-        'sprite.minConfTitle': `Minimumskonfidens: {percent}%`,
         'sprite.scanning': `Visage skanner…`,
         'sprite.cancel': `Avbryt`,
         'sprite.empty': `Ingen performere identifisert i denne spriten.`,
         'sprite.detectedFaceAlt': `Oppdaget ansikt`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `I scene`,
         'sprite.hitsCount': `{count} treff`,
         'sprite.totalTime': `{time} totalt`,
-        'sprite.alreadyInScene': `Allerede i scene`,
-        'sprite.clickToConfirm': `Klikk for å bekrefte`,
-        'sprite.confirmed': `Bekreftet`,
         'sprite.supportPatreon': `Støtt på Patreon`,
         'sprite.confirmedCount': `{confirmed} av {total} bekreftet`,
-        'sprite.shownHint': `{shown} vist ({total} totalt) · klikk for å bekrefte · ←→ naviger · Enter bekreft`,
         'sprite.confirmHint': `Klikk for å bekrefte · ←→ naviger · Enter bekreft`,
         'sprite.adding': `Legger til...`,
-        'sprite.done': `Ferdig ({count})`,
         'gender.male': `Mann`,
         'gender.female': `Kvinne`,
         'gender.transMale': `Transmann`,
@@ -14930,10 +17842,9 @@
         'card.select': `Velg {name}`,
         'card.deselect': `Fravelg {name}`,
         'card.openOn': `Åpne på {source}`,
-        'search.overlayHint': `Dra for å velge et ansikt — Enter for å skanne hele rammen — Esc for å avbryte`,
+        'search.overlayHint': `Dra rundt et ansikt. Klikk eller trykk Enter for hele bildet. Esc avbryter.`,
         'search.noFaces': `Ingen ansikter funnet i utvalget. Prøv en tettere beskjæring, eller trykk Enter for å skanne hele rammen.`,
         'search.captureMediaFail': `Kunne ikke fange mediet. Kontroller at scenen/bildet er fullastet.`,
-        'search.healthBanner': `Ansiktsgjenkjennings-API-et er ikke tilgjengelig. Start backend og prøv igjen.`,
         'search.failed': `Ansiktssøk mislyktes: {error}`,
         'search.fetchImageFail': `Kunne ikke hente bilde fra Stash.`,
         'search.captureFail': `Kunne ikke fange bilde: {error}`,
@@ -14941,17 +17852,45 @@
         'search.captureFrameFail': `Kunne ikke fange gjeldende ramme.`,
         'search.captureFrameFail2': `Innfanging av gjeldende ramme mislyktes.`,
         'search.selectFaceVideo': `Velg et ansikt i videoavspillerområdet.`,
-        'search.menuItemTitle': `Dra en boks rundt et ansikt, eller trykk Enter for å skanne hele rammen, for å søke StashDB etter treff`,
-        'search.currentFrame': `Visage: Gjeldende ramme`,
+        'search.menuItemTitle': `Finn ut hvem som er i bildet. Dra en ramme rundt et ansikt, eller klikk for hele bildet.`,
+        'search.currentFrame': `Visage: Identifiser bilde`,
+        'search.identifyFromImage': `Visage: Identifiser`,
+        'search.identifyMenuTitle': `Sammenlign bildet av denne performeren med stash-boksene dine og koble stash-ID-en`,
+        'search.noPerformerImage': `Fant ingen performer-bilde på denne siden.`,
         'scene.noSprite': `Fant ingen sprite-ark eller forhåndsvisningsvideo for denne scenen. Generer dem i Scene-innstillingene, og prøv igjen.`,
         'scene.noFaces': `Fant ingen ansikter eller performere i denne scenens sprite-ark eller forhåndsvisningsvideo.`,
-        'scene.healthBanner': `Ansiktsgjenkjennings-API-et er ikke tilgjengelig. Start backend og prøv igjen.`,
         'scene.failed': `Scene-skanning mislyktes: {error}`,
-        'scene.menuItemTitle': `Identifiser hver performer i scenen (krever et generert sprite-ark eller en forhåndsvisningsvideo)`,
-        'scene.wholeScene': `Visage: Hele scenen`,
+        'scene.menuItemTitle': `Finn alle i denne scenen. Krever et generert sprite sheet eller en forhåndsvisningsvideo.`,
+        'scene.wholeScene': `Visage: Identifiser scene`,
+        'scene.deepScan': `Visage: Dypskanning`,
+        'scene.deepScanTitle': `Skanner videobilder i full størrelse på Visage Server. Tregere enn scene-skanningen, finner flere performere.`,
+        'scene.deepSprite': `Finner ansikter i sprite-arket`,
+        'scene.deepFrames': `Skanner videobilder`,
+        'scene.deepNoFaces': `Fant ingen performere i videobildene i denne scenen.`,
+        'scene.deepNoFile': `Denne scenen har ingen videofil å skanne.`,
+        'scene.deepNoResult': `Dypskanningen endte uten resultat. Prøv igjen.`,
+        'scene.deepUpsellTitle': `Dypskanning med Visage Server`,
+        'scene.deepUpsellBody': `Dypskanning leser videobilder i full størrelse fra din egen Stash. Den kjører bare på Visage Server, din private server, ikke i den delte Cloud-tjenesten. Videoene dine blir på maskinen din. Følger med Patreon-støtte.`,
+        'scene.deepRefusedOrigin': `Visage Server godtar ikke en dypskanning fra {origin}. Legg til "{origin}" i allowed_origins i visage.toml, og start deretter Visage Server på nytt.`,
+        'scene.deepBusy': `Visage Server kjører allerede en dypskanning. Prøv igjen når den er ferdig.`,
+        'scene.deepUnavailable': `Dypskanning er slått av på denne Visage Server. Angi url i visage.toml, installer ffmpeg, og start deretter Visage Server på nytt.`,
+        'batch.deepMenuItem': `Dypskanning med Visage`,
+        'batch.deepTitle': `Dypskanner scener: {count}`,
+        'batch.upsellCta': `Få Visage Server på Patreon`,
+        'batch.upsellHaveServer': `Jeg har en server`,
+        'batch.upsellClose': `Ikke nå`,
         'banner.changeBackend': `Bytt backend`,
         'banner.dismiss': `Avvis`,
         'error.dismiss': `Avvis`,
+        'error.retry': `Prøv igjen`,
+        'error.undo': `Angre`,
+        'error.undone': `Endringen er angret.`,
+        'error.undoFailed': `Kunne ikke angre: {error}`,
+        'backend.busy': `Ansiktsgjenkjenningstjenesten er opptatt eller starter. Prøv igjen om et øyeblikk.`,
+        'backend.serverError': `Ansiktsgjenkjenningstjenesten fikk et problem med denne forespørselen. Prøv igjen.`,
+        'backend.unreachableCloud': `Får ikke kontakt med skytjenesten for ansiktsgjenkjenning. Sjekk tilkoblingen og prøv igjen.`,
+        'backend.notBackend': `Serveren på {url} er ikke en Visage-backend. Sjekk adressen i Visage-innstillingene.`,
+        'backend.unreachableLocal': `Får ikke kontakt med ansiktsgjenkjenningsserveren din på {url}. Start den og prøv igjen.`,
         'firstRun.title': `Sett opp Visage-backend-en din`,
         'firstRun.subtitle': `Visage sender ansiktsbilder til en backend for gjenkjenning. Velg hvor den skal kjøres.`,
         'firstRun.cloud': `Bruk Hugging Face cloud`,
@@ -14967,6 +17906,53 @@
         'frame.close': `Lukk rammevelgeren`,
         'frame.seekFail': `Kunne ikke søke i videoavspilleren.`,
         'frame.selectAt': `Velg ansiktsramme ved {time}s`,
+        'card.existing.scenes': `I scenen`,
+        'card.existing.images': `På bildet`,
+        'card.existing.performers': `Koblet`,
+        'faceMatch.title.scenes': `Hvem er i dette bildet?`,
+        'faceMatch.title.images': `Hvem er på dette fotoet?`,
+        'faceMatch.title.performers': `Match denne performeren`,
+        'faceMatch.showMore': `Vis {count} til`,
+        'faceMatch.showFewer': `Vis færre`,
+        'faceMatch.allExisting.scenes': `Alle som ble funnet er allerede i scenen`,
+        'faceMatch.allExisting.images': `Alle som ble funnet er allerede på fotoet`,
+        'faceMatch.allExisting.performers': `Denne performeren er allerede koblet`,
+        'faceMatch.confirm.scenes': `Legg til i scene ({count})`,
+        'faceMatch.confirm.images': `Legg til på foto ({count})`,
+        'faceMatch.confirm.performers': `Koble ({count})`,
+        'faceMatch.adding.scenes': `Legger til…`,
+        'faceMatch.adding.performers': `Kobler…`,
+        'faceMatch.toast.added.scenes': `{name} er lagt til i scenen.`,
+        'faceMatch.toast.added.images': `{name} er lagt til på fotoet.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performere lagt til i scenen.`,
+        'faceMatch.toast.addedMany.images': `{count} performere lagt til på fotoet.`,
+        'sprite.showMore': `Vis {count} mindre sannsynlige treff`,
+        'sprite.showFewer': `Skjul mindre sannsynlige treff`,
+        'search.overlayHintImage': `Dra rundt et ansikt. Klikk eller trykk Enter for hele fotoet. Esc avbryter.`,
+        'search.noFacesPerformer': `Fant ikke noe ansikt i bildet av denne performeren.`,
+        'search.selectAgain': `Velg på nytt`,
+        'search.identifyImage': `Visage: Identifiser foto`,
+        'search.imageMenuTitle': `Finn ut hvem som er på fotoet. Dra en ramme rundt et ansikt, eller klikk for hele fotoet.`,
+        'faceMatch.adding.images': `Legger til…`,
+        'sprite.confirm': `Legg til i scene ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Ingenting på {url}/health. Fjern eventuell sti etter porten, for eksempel http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Lagre likevel`,
+        'backendSettings.sync.off': `Stash-synkronisering er slått av. Legg til url i visage.toml i datamappen til serveren, og start deretter Visage Server på nytt.`,
+        'backendSettings.sync.lastError': `Siste synkronisering mislyktes: {error}`,
+        'scene.deepReady': `Dypskanning: klar.`,
+        'scene.deepOffNoStash': `Dypskanning: av. Ingen Stash-url i visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Dypskanning: av. Fant ikke ffmpeg. Installer ffmpeg, eller start Visage Server med --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Dypskanning: av. ffmpeg som ble funnet, er en statisk build som feiler med Stash over https. Installer systemets ffmpeg.`,
+        'scene.deepUpdateServer': `Dypskanning: oppdater Visage Server til nyeste versjon.`,
+        'scene.deepNeedsNewerServer': `Dypskanning krever en nyere Visage Server. Oppdater Visage Server, og last deretter inn denne siden på nytt.`,
+        'scene.deepOriginWillRefuse': `Dypskanning vil avvise denne siden ({origin}). Legg den til i allowed_origins i visage.toml, og start deretter Visage Server på nytt.`,
+        'scene.deepOtherStash': `Visage Server leser fra {stash_url}, ikke fra denne Stash ({origin}). Pek url i visage.toml mot denne Stash, og start deretter Visage Server på nytt.`,
+        'scene.serverScanFailed': `Visage Server kunne ikke skanne denne scenen: {error}`,
+        'backend.cspBlocked': `Stash blokkerer forespørsler til {origin}. Legg til "{origin}" under ui.csp.connect-src i plugins/visage/visage.yml, og last deretter Stash inn på nytt. Gjør dette igjen etter hver Visage-oppdatering.`,
+        'backend.mixedContent': `Stash er åpnet over https, så nettleseren blokkerer http-adressen {url}. Kjør Visage Server over https (for eksempel via din reverse proxy), eller åpne Stash over http.`,
+        'backend.loopbackRemote': `localhost betyr denne enheten, ikke serveren din. Bruk nettverksadressen til serveren i Visage-innstillingene, for eksempel http://192.168.1.50:7860.`,
+        'batch.failedReason': `Kunne ikke skannes ({count}): {reason}`,
     };
 
     // Turkish.
@@ -14982,17 +17968,13 @@
         'backendSettings.hintPrefix': `Görsellerinizin ağınızda kalmasını ister misiniz?`,
         'backendSettings.hintLink': `Patreon üzerinden özel bir sunucu çalıştırın`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Tarayıcının güvenlik politikası (CSP) varsayılan olarak yalnızca",
-        'backendSettings.csp2': `adreslerine izin verir. Başka bir adresteki (örn. LAN IP'niz) yerel bir backend\u2019e ulaşmak için onu`,
-        'backendSettings.csp3': `dosyasındaki`,
-        'backendSettings.csp4': `listesine ekleyin, aksi halde istekler engellenir. Not: Visage güncellemesi`,
-        'backendSettings.csp5': `dosyasını yeniden yükler, bu nedenle bu işlemin her güncellemeden sonra tekrarlanması gerekir.`,
         'backendSettings.testing': `Bağlantı test ediliyor…`,
         'backendSettings.testConnection': `Bağlantıyı test et`,
         'backendSettings.testingShort': `Test ediliyor…`,
         'backendSettings.cancel': `İptal`,
         'backendSettings.save': `Kaydet`,
         'backendSettings.feedback.reachable': `Bağlantı başarılı. Backend hazır.`,
+        'backendSettings.feedback.restart': `Bağlantı başarılı. Yeni veriler indirildi. Kullanmak için Visage Server'ı yeniden başlatın.`,
         'backendSettings.feedback.degraded': `Backend erişilebilir ancak düşük performanslı (modeller veya dizin yüklenmemiş).`,
         'backendSettings.feedback.unreachable': `Backend\u2019e ulaşılamıyor. URL'yi ve backend\u2019in çalıştığını kontrol edin.`,
         // ---- Stash Sync ----
@@ -15006,10 +17988,7 @@
         'backendSettings.sync.alreadyRunning': `Senkronizasyon zaten devam ediyor`,
         'backendSettings.sync.error': `Senkronizasyon başarısız`,
         'backendSettings.sync.connectionLost': `Bağlantı kesildi`,
-        'faceMatch.title': `MEVCUT KARE`,
         'faceMatch.close': `Kapat`,
-        'faceMatch.facesSelected': `{faces} yüz bulundu · {selected} seçildi`,
-        'faceMatch.inScene': `· sahnede {count}`,
         'faceMatch.stashboxMissing': `stash-box yapılandırılmadı.`,
         'faceMatch.stashboxMissingBody': ` Oyuncu içe aktarmayı etkinleştirmek için Ayarlar → Meta Veri Sağlayıcıları altına bir stash-box sağlayıcısı ekleyin.`,
         'faceMatch.stashboxWrongName': `"StashDB" sağlayıcısı bulunamadı.`,
@@ -15017,55 +17996,33 @@
         'faceMatch.learnMore': `Daha fazla bilgi.`,
         'faceMatch.scanning': `Taranıyor • yüz tanıma…`,
         'faceMatch.faceAlt': `Yüz {index}`,
-        'faceMatch.minConf': `Min. güv.`,
-        'faceMatch.minConfTitle': `Minimum güven: {percent}%`,
         'faceMatch.detected': `Algılandı`,
         'faceMatch.detectedFaceAlt': `Algılanan yüz`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Patreon\u2019da destekle`,
         'faceMatch.ofSelected': `{total} içinden {selected} seçildi`,
-        'faceMatch.allInScene': `{total} yüz bulundu · tümü sahnede`,
-        'faceMatch.clickToSelect': `{total} yüz bulundu · seçmek için tıklayın`,
+        'faceMatch.clickToSelect': `Seçmek için bir eşleşmeye tıklayın`,
         'faceMatch.kbSwitch': `Yüzleri değiştir`,
         'faceMatch.kbSelect': `Oyuncuları seç`,
         'faceMatch.kbToggle': `Seçimi değiştir`,
         'faceMatch.kbAddInstant': `Anında eklemek için Shift+tıklayın`,
-        'faceMatch.selectBest': `En İyi Eşleşmeleri Seç`,
-        'faceMatch.adding': `Ekleniyor...`,
-        'faceMatch.done': `Bitti ({count})`,
-        'faceMatch.toast.added': `{target} konumuna oyuncu eklendi.`,
         'faceMatch.toast.addError': `Oyuncu eklenemedi: {error}`,
         'faceMatch.toast.noStashbox': `stash-box yapılandırılmadı. Oyuncu içe aktarmayı etkinleştirmek için Ayarlar → Meta Veri Sağlayıcıları altına bir stash-box sağlayıcısı ekleyin. {url} adresine bakın`,
         'faceMatch.toast.noProvider': `"StashDB" adında bir sağlayıcı bulunamadı. Oyuncu içe aktarmayı etkinleştirmek için sağlayıcınızı Ayarlar → Meta Veri Sağlayıcıları altında "StashDB" olarak yeniden adlandırın.`,
         'faceMatch.toast.configureProvider': `Oyuncu içe aktarmayı etkinleştirmek için Ayarlar → Meta Veri Sağlayıcıları altında bir stash-box sağlayıcısı yapılandırın.`,
-        'faceMatch.toast.addedMultiple': `{target} konumuna {count} oyuncu eklendi.`,
-        'sprite.title': `SAHNE OYUNCULARI`,
+        'faceMatch.toast.linked': `{count} stash ID{s} bu oyuncuya bağlandı.`,
+        'sprite.title': `Bu sahnede kim var?`,
         'sprite.close': `Kapat`,
-        'sprite.foundConfirmed': `{found} bulundu · {confirmed} onaylandı`,
-        'sprite.confidence': `güven`,
-        'sprite.name': `ad`,
-        'sprite.hits': `eşleşme`,
-        'sprite.minConf': `Min. güv.`,
-        'sprite.minConfTitle': `Minimum güven: {percent}%`,
         'sprite.scanning': `Visage taranıyor…`,
         'sprite.cancel': `İptal`,
         'sprite.empty': `Bu spritede oyuncu tanımlanmadı.`,
         'sprite.detectedFaceAlt': `Algılanan yüz`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Sahnede`,
         'sprite.hitsCount': `{count} eşleşme`,
         'sprite.totalTime': `toplam {time}`,
-        'sprite.alreadyInScene': `Zaten sahnede`,
-        'sprite.clickToConfirm': `Onaylamak için tıklayın`,
-        'sprite.confirmed': `Onaylandı`,
         'sprite.supportPatreon': `Patreon\u2019da destekle`,
         'sprite.confirmedCount': `{total} içinden {confirmed} onaylandı`,
-        'sprite.shownHint': `{shown} gösterildi (toplam {total}) · onaylamak için tıklayın · ←→ gezin · Enter onayla`,
         'sprite.confirmHint': `Onaylamak için tıklayın · ←→ gezin · Enter onayla`,
         'sprite.adding': `Ekleniyor...`,
-        'sprite.done': `Bitti ({count})`,
         'gender.male': `Erkek`,
         'gender.female': `Kadın`,
         'gender.transMale': `Trans erkek`,
@@ -15078,10 +18035,9 @@
         'card.select': `{name} seç`,
         'card.deselect': `{name} seçimini kaldır`,
         'card.openOn': `{source} üzerinde aç`,
-        'search.overlayHint': `Bir yüz seçmek için sürükleyin — tüm kareyi taramak için Enter — iptal için Esc`,
+        'search.overlayHint': `Bir yüzün etrafını sürükleyin. Tüm kare için tıklayın veya Enter’a basın. İptal için Esc.`,
         'search.noFaces': `Bu seçimde yüz bulunamadı. Daha dar bir kırpma deneyin veya tüm kareyi taramak için Enter\u2019a basın.`,
         'search.captureMediaFail': `Medya yakalanamadı. Sahnenin/görselin tamamen yüklendiğinden emin olun.`,
-        'search.healthBanner': `Yüz tanıma API\u2019sine ulaşılamıyor. Backend\u2019i başlatın ve tekrar deneyin.`,
         'search.failed': `Yüz araması başarısız: {error}`,
         'search.fetchImageFail': `Stash\u2019tan görsel alınamadı.`,
         'search.captureFail': `Görsel yakalanamadı: {error}`,
@@ -15089,17 +18045,45 @@
         'search.captureFrameFail': `Geçerli kare yakalanamadı.`,
         'search.captureFrameFail2': `Geçerli kare yakalanamadı.`,
         'search.selectFaceVideo': `Video oynatıcı alanı içinde bir yüz seçin.`,
-        'search.menuItemTitle': `StashDB\u2019de eşleşme aramak için bir yüzün etrafına kutu çizin veya tüm kareyi taramak için Enter\u2019a basın`,
-        'search.currentFrame': `Visage: Geçerli Kare`,
+        'search.menuItemTitle': `Bu karede kim olduğunu bulun. Bir yüzün etrafına kutu çizin veya tüm kare için tıklayın.`,
+        'search.currentFrame': `Visage: Kareyi tanı`,
+        'search.identifyFromImage': `Visage: Tanı`,
+        'search.identifyMenuTitle': `Bu oyuncunun görselini stash-box’larınızla karşılaştırın ve stash ID’yi bağlayın`,
+        'search.noPerformerImage': `Bu sayfada oyuncu görseli bulunamadı.`,
         'scene.noSprite': `Bu sahne için sprite sayfası veya önizleme videosu bulunamadı. Scene ayarlarından oluşturun, ardından tekrar deneyin.`,
         'scene.noFaces': `Bu sahnenin sprite sayfasında veya önizleme videosunda yüz veya oyuncu bulunamadı.`,
-        'scene.healthBanner': `Yüz tanıma API\u2019sine ulaşılamıyor. Backend\u2019i başlatın ve tekrar deneyin.`,
         'scene.failed': `Sahne taraması başarısız: {error}`,
-        'scene.menuItemTitle': `Sahnedeki her oyuncuyu tanımlayın (oluşturulmuş bir sprite sayfası veya önizleme videosu gerektirir)`,
-        'scene.wholeScene': `Visage: Tüm Sahne`,
+        'scene.menuItemTitle': `Bu sahnedeki herkesi bulun. Oluşturulmuş bir sprite sheet veya önizleme videosu gerekir.`,
+        'scene.wholeScene': `Visage: Sahneyi tanı`,
+        'scene.deepScan': `Visage: Derin tarama`,
+        'scene.deepScanTitle': `Visage Server üzerinde tam boyutlu video karelerini tarar. Sahne taramasından yavaştır, daha fazla oyuncu bulur.`,
+        'scene.deepSprite': `Sprite sayfasında yüzler aranıyor`,
+        'scene.deepFrames': `Video kareleri taranıyor`,
+        'scene.deepNoFaces': `Bu sahnenin video karelerinde oyuncu bulunamadı.`,
+        'scene.deepNoFile': `Bu sahnenin taranacak bir video dosyası yok.`,
+        'scene.deepNoResult': `Derin tarama sonuçsuz bitti. Tekrar deneyin.`,
+        'scene.deepUpsellTitle': `Visage Server ile derin tarama`,
+        'scene.deepUpsellBody': `Derin tarama, tam boyutlu video karelerini kendi Stash'inizden okur. Paylaşılan Cloud'da değil, yalnızca özel sunucunuz Visage Server'da çalışır. Videolarınız kendi makinenizde kalır. Patreon desteğiyle gelir.`,
+        'scene.deepRefusedOrigin': `Visage Server, {origin} adresinden derin tarama kabul etmiyor. visage.toml içindeki allowed_origins listesine "{origin}" ekleyin, ardından Visage Server'ı yeniden başlatın.`,
+        'scene.deepBusy': `Visage Server zaten bir derin tarama yürütüyor. Bittiğinde tekrar deneyin.`,
+        'scene.deepUnavailable': `Bu Visage Server'da derin tarama kapalı. visage.toml içinde url ayarlayın, ffmpeg kurun, ardından Visage Server'ı yeniden başlatın.`,
+        'batch.deepMenuItem': `Visage ile derin tarama`,
+        'batch.deepTitle': `{count} sahne derin taranıyor`,
+        'batch.upsellCta': `Visage Server'ı Patreon'dan edinin`,
+        'batch.upsellHaveServer': `Sunucum var`,
+        'batch.upsellClose': `Şimdi değil`,
         'banner.changeBackend': `Backend değiştir`,
         'banner.dismiss': `Kapat`,
         'error.dismiss': `Kapat`,
+        'error.retry': `Tekrar dene`,
+        'error.undo': `Geri al`,
+        'error.undone': `Değişiklik geri alındı.`,
+        'error.undoFailed': `Geri alınamadı: {error}`,
+        'backend.busy': `Yüz tanıma hizmeti meşgul veya başlatılıyor. Biraz sonra tekrar deneyin.`,
+        'backend.serverError': `Yüz tanıma hizmeti bu istekte bir sorunla karşılaştı. Tekrar deneyin.`,
+        'backend.unreachableCloud': `Bulut yüz tanıma hizmetine ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.`,
+        'backend.notBackend': `{url} adresindeki sunucu bir Visage backend’i değil. Visage ayarlarındaki adresi kontrol edin.`,
+        'backend.unreachableLocal': `{url} adresindeki yüz tanıma sunucunuza ulaşılamıyor. Sunucuyu başlatıp tekrar deneyin.`,
         'firstRun.title': `Visage backend\u2019inizi kurun`,
         'firstRun.subtitle': `Visage, tanıma için yüz görsellerini bir backend\u2019e gönderir. Nerede çalıştırılacağını seçin.`,
         'firstRun.cloud': `Hugging Face cloud kullan`,
@@ -15115,6 +18099,53 @@
         'frame.close': `Kare seçiciyi kapat`,
         'frame.seekFail': `Video oynatıcıya atlanamadı.`,
         'frame.selectAt': `{time}s konumunda yüz karesi seçin`,
+        'card.existing.scenes': `Sahnede`,
+        'card.existing.images': `Görselde`,
+        'card.existing.performers': `Bağlı`,
+        'faceMatch.title.scenes': `Bu karede kim var?`,
+        'faceMatch.title.images': `Bu görselde kim var?`,
+        'faceMatch.title.performers': `Bu oyuncuyu eşleştir`,
+        'faceMatch.showMore': `{count} tane daha göster`,
+        'faceMatch.showFewer': `Daha az göster`,
+        'faceMatch.allExisting.scenes': `Bulunanların hepsi zaten bu sahnede`,
+        'faceMatch.allExisting.images': `Bulunanların hepsi zaten bu görselde`,
+        'faceMatch.allExisting.performers': `Bu oyuncu zaten bağlı`,
+        'faceMatch.confirm.scenes': `Sahneye ekle ({count})`,
+        'faceMatch.confirm.images': `Görsele ekle ({count})`,
+        'faceMatch.confirm.performers': `Bağla ({count})`,
+        'faceMatch.adding.scenes': `Ekleniyor…`,
+        'faceMatch.adding.performers': `Bağlanıyor…`,
+        'faceMatch.toast.added.scenes': `{name} bu sahneye eklendi.`,
+        'faceMatch.toast.added.images': `{name} bu görsele eklendi.`,
+        'faceMatch.toast.addedMany.scenes': `{count} oyuncu bu sahneye eklendi.`,
+        'faceMatch.toast.addedMany.images': `{count} oyuncu bu görsele eklendi.`,
+        'sprite.showMore': `{count} düşük olasılıklı eşleşmeyi göster`,
+        'sprite.showFewer': `Düşük olasılıklı eşleşmeleri gizle`,
+        'search.overlayHintImage': `Bir yüzün etrafını sürükleyin. Tüm görsel için tıklayın veya Enter’a basın. İptal için Esc.`,
+        'search.noFacesPerformer': `Bu oyuncunun görselinde yüz bulunamadı.`,
+        'search.selectAgain': `Yeniden seç`,
+        'search.identifyImage': `Visage: Görseli tanı`,
+        'search.imageMenuTitle': `Bu görselde kim olduğunu bulun. Bir yüzün etrafına kutu çizin veya tüm görsel için tıklayın.`,
+        'faceMatch.adding.images': `Ekleniyor…`,
+        'sprite.confirm': `Sahneye ekle ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `{url}/health adresinde hiçbir şey yok. Bağlantı noktasından sonraki yolu kaldırın, örneğin http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Yine de kaydet`,
+        'backendSettings.sync.off': `Stash senkronizasyonu kapalı. Sunucu veri klasöründeki visage.toml dosyasına url ekleyin, ardından Visage Server'ı yeniden başlatın.`,
+        'backendSettings.sync.lastError': `Son senkronizasyon başarısız: {error}`,
+        'scene.deepReady': `Derin tarama: hazır.`,
+        'scene.deepOffNoStash': `Derin tarama: kapalı. visage.toml içinde Stash url'si yok.`,
+        'scene.deepOffNoFfmpeg': `Derin tarama: kapalı. ffmpeg bulunamadı. ffmpeg kurun veya Visage Server'ı --ffmpeg <path> ile başlatın.`,
+        'scene.deepOffStaticFfmpeg': `Derin tarama: kapalı. Bulunan ffmpeg statik bir derleme ve https Stash ile çalışmıyor. Sisteminizin ffmpeg'ini kurun.`,
+        'scene.deepUpdateServer': `Derin tarama: Visage Server'ı en yeni sürüme güncelleyin.`,
+        'scene.deepNeedsNewerServer': `Derin tarama daha yeni bir Visage Server gerektirir. Visage Server'ı güncelleyin, ardından bu sayfayı yeniden yükleyin.`,
+        'scene.deepOriginWillRefuse': `Derin tarama bu sayfayı ({origin}) reddedecek. Onu visage.toml içindeki allowed_origins listesine ekleyin, ardından Visage Server'ı yeniden başlatın.`,
+        'scene.deepOtherStash': `Visage Server bu Stash'ten ({origin}) değil, {stash_url} adresinden okuyor. visage.toml içindeki url'yi bu Stash'e yöneltin, ardından Visage Server'ı yeniden başlatın.`,
+        'scene.serverScanFailed': `Visage Server bu sahneyi tarayamadı: {error}`,
+        'backend.cspBlocked': `Stash, {origin} adresine yapılan istekleri engelliyor. plugins/visage/visage.yml içinde ui.csp.connect-src altına "{origin}" ekleyin, ardından Stash'i yeniden yükleyin. Bunu her Visage güncellemesinden sonra tekrarlayın.`,
+        'backend.mixedContent': `Stash https üzerinden açık, bu yüzden tarayıcı {url} http adresini engelliyor. Visage Server'ı https üzerinden sunun (örneğin ters vekil sunucunuzla) veya Stash'i http üzerinden açın.`,
+        'backend.loopbackRemote': `localhost bu cihaz anlamına gelir, sunucunuz değil. Visage ayarlarında sunucunun ağ adresini kullanın, örneğin http://192.168.1.50:7860.`,
+        'batch.failedReason': `Taranamadı ({count}): {reason}`,
     };
 
     const zhTw = {
@@ -15129,17 +18160,13 @@
         'backendSettings.hintPrefix': `希望影像留在你的網路內？`,
         'backendSettings.hintLink': `透過 Patreon 執行私人伺服器`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `瀏覽器的安全政策（CSP）僅允許`,
-        'backendSettings.csp2': `依預設情況下。若要連線位於其他位址（例如你的 LAN IP）的本機後端，請將其加入`,
-        'backendSettings.csp3': `中的`,
-        'backendSettings.csp4': `檔案清單，該檔案位於你的 Stash 外掛資料夾內，否則請求將被阻止。注意：更新 Visage 會重新安裝`,
-        'backendSettings.csp5': `，因此每次更新後都必須重新套用此設定。`,
         'backendSettings.testing': `正在測試連線…`,
         'backendSettings.testConnection': `測試連線`,
         'backendSettings.testingShort': `正在測試…`,
         'backendSettings.cancel': `取消`,
         'backendSettings.save': `儲存`,
         'backendSettings.feedback.reachable': `連線成功。後端已就緒。`,
+        'backendSettings.feedback.restart': `連線成功。已下載新資料。請重新啟動 Visage Server 以使用這些資料。`,
         'backendSettings.feedback.degraded': `後端可連線但已降級（模型或索引未載入）。`,
         'backendSettings.feedback.unreachable': `後端無法連線。請檢查 URL 並確認後端正在執行。`,
         // ---- Stash Sync ----
@@ -15153,10 +18180,7 @@
         'backendSettings.sync.alreadyRunning': `同步已在執行中`,
         'backendSettings.sync.error': `同步失敗`,
         'backendSettings.sync.connectionLost': `連線已中斷`,
-        'faceMatch.title': `目前影格`,
         'faceMatch.close': `關閉`,
-        'faceMatch.facesSelected': `找到 {faces} 張臉 · 已選擇 {selected}`,
-        'faceMatch.inScene': `· {count} 在場景中`,
         'faceMatch.stashboxMissing': `未設定 stash-box。`,
         'faceMatch.stashboxMissingBody': ` 請在設定 → 中繼資料提供者中新增 stash-box 提供者，以啟用表演者匯入。`,
         'faceMatch.stashboxWrongName': `找不到「StashDB」提供者。`,
@@ -15164,55 +18188,33 @@
         'faceMatch.learnMore': `深入瞭解。`,
         'faceMatch.scanning': `正在掃描 · 人臉辨識…`,
         'faceMatch.faceAlt': `臉 {index}`,
-        'faceMatch.minConf': `最小信心值`,
-        'faceMatch.minConfTitle': `最低信心值：{percent}%`,
         'faceMatch.detected': `已偵測到`,
         'faceMatch.detectedFaceAlt': `偵測到的人臉`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `在 Patreon 上支持`,
         'faceMatch.ofSelected': `已選擇 {total} 中的 {selected}`,
-        'faceMatch.allInScene': `找到 {total} 張臉 · 全部在場景中`,
-        'faceMatch.clickToSelect': `找到 {total} 張臉 · 按一下以選擇`,
+        'faceMatch.clickToSelect': `點選比對結果即可選取`,
         'faceMatch.kbSwitch': `切換人臉`,
         'faceMatch.kbSelect': `選擇表演者`,
         'faceMatch.kbToggle': `切換選擇`,
         'faceMatch.kbAddInstant': `Shift+按一下立即新增`,
-        'faceMatch.selectBest': `選擇最佳相符項目`,
-        'faceMatch.adding': `正在新增...`,
-        'faceMatch.done': `完成（{count}）`,
-        'faceMatch.toast.added': `已將表演者加入 {target}。`,
         'faceMatch.toast.addError': `新增表演者失敗：{error}`,
         'faceMatch.toast.noStashbox': `未設定 stash-box。請在設定 → 中繼資料提供者中新增 stash-box 提供者以啟用表演者匯入。參見 {url}`,
         'faceMatch.toast.noProvider': `找不到名為「StashDB」的提供者。請在設定 → 中繼資料提供者中重新命名你的提供者，使其為「StashDB」，以啟用表演者匯入。`,
         'faceMatch.toast.configureProvider': `請在設定 → 中繼資料提供者中設定 stash-box 提供者，以啟用表演者匯入。`,
-        'faceMatch.toast.addedMultiple': `已將 {count} 位表演者{s}加入 {target}。`,
-        'sprite.title': `場景表演者`,
+        'faceMatch.toast.linked': `已將 {count} 個 stash ID{s}關聯至此表演者。`,
+        'sprite.title': `這個場景裡是誰?`,
         'sprite.close': `關閉`,
-        'sprite.foundConfirmed': `找到 {found} · 已確認 {confirmed}`,
-        'sprite.confidence': `信心值`,
-        'sprite.name': `名稱`,
-        'sprite.hits': `命中`,
-        'sprite.minConf': `最小信心值`,
-        'sprite.minConfTitle': `最低信心值：{percent}%`,
         'sprite.scanning': `Visage 正在掃描…`,
         'sprite.cancel': `取消`,
         'sprite.empty': `此精靈圖中未識別出任何表演者。`,
         'sprite.detectedFaceAlt': `偵測到的人臉`,
-        'sprite.spriteLabel': `精靈圖`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `在場景中`,
         'sprite.hitsCount': `{count} 次命中{s}`,
         'sprite.totalTime': `共 {time}`,
-        'sprite.alreadyInScene': `已在場景中`,
-        'sprite.clickToConfirm': `按一下以確認`,
-        'sprite.confirmed': `已確認`,
         'sprite.supportPatreon': `在 Patreon 上支持`,
         'sprite.confirmedCount': `已確認 {total} 中的 {confirmed}`,
-        'sprite.shownHint': `顯示 {shown}（共 {total} 個）· 按一下以確認 · ←→ 導覽 · Enter 確認`,
         'sprite.confirmHint': `按一下以確認 · ←→ 導覽 · Enter 確認`,
         'sprite.adding': `正在新增...`,
-        'sprite.done': `完成（{count}）`,
         'gender.male': `男性`,
         'gender.female': `女性`,
         'gender.transMale': `跨性別男性`,
@@ -15225,10 +18227,9 @@
         'card.select': `選擇 {name}`,
         'card.deselect': `取消選擇 {name}`,
         'card.openOn': `在 {source} 上開啟`,
-        'search.overlayHint': `拖曳以選擇一張臉 — Enter 掃描整個畫面 — Esc 取消`,
+        'search.overlayHint': `在臉部周圍拖曳。點選或按 Enter 使用整格畫面。按 Esc 取消。`,
         'search.noFaces': `該選擇中找不到人臉。請嘗試更緊密的裁剪，或按 Enter 掃描整個畫面。`,
         'search.captureMediaFail': `無法擷取媒體。請確認場景/影像已完全載入。`,
-        'search.healthBanner': `人臉辨識 API 無法連線。請啟動後端並重試。`,
         'search.failed': `人臉搜尋失敗：{error}`,
         'search.fetchImageFail': `無法從 Stash 取得影像。`,
         'search.captureFail': `擷取影像失敗：{error}`,
@@ -15236,17 +18237,45 @@
         'search.captureFrameFail': `無法擷取目前影格。`,
         'search.captureFrameFail2': `擷取目前影格失敗。`,
         'search.selectFaceVideo': `請在影片播放器區域內選擇一張人臉。`,
-        'search.menuItemTitle': `拖曳框選一張人臉，或按 Enter 掃描整個畫面，以在 StashDB 中搜尋相符項目`,
-        'search.currentFrame': `Visage：目前影格`,
+        'search.menuItemTitle': `找出這一格畫面裡是誰。在臉部周圍拖曳方框,或點選使用整格畫面。`,
+        'search.currentFrame': `Visage:辨識畫面`,
+        'search.identifyFromImage': `Visage:辨識`,
+        'search.identifyMenuTitle': `將此演員的圖片與你的 stash-box 比對並連結 stash ID`,
+        'search.noPerformerImage': `此頁面上未找到表演者圖片。`,
         'scene.noSprite': `此場景沒有精靈圖或預覽影片。請在場景設定中產生它們，然後重試。`,
         'scene.noFaces': `在此場景的精靈圖或預覽影片中找不到人臉或表演者。`,
-        'scene.healthBanner': `人臉辨識 API 無法連線。請啟動後端並重試。`,
         'scene.failed': `場景掃描失敗：{error}`,
-        'scene.menuItemTitle': `識別場景中的每個表演者（需要產生的精靈圖或預覽影片）`,
-        'scene.wholeScene': `Visage：整個場景`,
+        'scene.menuItemTitle': `找出此場景中的所有人。需要已產生的 sprite sheet 或預覽影片。`,
+        'scene.wholeScene': `Visage:辨識場景`,
+        'scene.deepScan': `Visage:深度掃描`,
+        'scene.deepScanTitle': `在你的 Visage Server 上掃描全尺寸影片畫格。比場景掃描慢，但能找到更多表演者。`,
+        'scene.deepSprite': `正在精靈圖中尋找人臉`,
+        'scene.deepFrames': `正在掃描影片畫格`,
+        'scene.deepNoFaces': `在此場景的影片畫格中找不到表演者。`,
+        'scene.deepNoFile': `此場景沒有可掃描的影片檔案。`,
+        'scene.deepNoResult': `深度掃描結束，但沒有結果。請再試一次。`,
+        'scene.deepUpsellTitle': `使用 Visage Server 進行深度掃描`,
+        'scene.deepUpsellBody': `深度掃描會從你自己的 Stash 讀取全尺寸影片畫格。它只在你的私人伺服器 Visage Server 上執行，不在共用的 Cloud 上執行。你的影片始終留在你的機器上。隨 Patreon 支持提供。`,
+        'scene.deepRefusedOrigin': `Visage Server 不接受來自 {origin} 的深度掃描。請將 "{origin}" 加入 visage.toml 的 allowed_origins，然後重新啟動 Visage Server。`,
+        'scene.deepBusy': `Visage Server 正在進行一次深度掃描。請在完成後再試一次。`,
+        'scene.deepUnavailable': `此 Visage Server 未啟用深度掃描。請在 visage.toml 中設定 url，安裝 ffmpeg，然後重新啟動 Visage Server。`,
+        'batch.deepMenuItem': `使用 Visage 深度掃描`,
+        'batch.deepTitle': `正在深度掃描 {count} 個場景`,
+        'batch.upsellCta': `在 Patreon 取得 Visage Server`,
+        'batch.upsellHaveServer': `我有伺服器`,
+        'batch.upsellClose': `暫時不要`,
         'banner.changeBackend': `更換後端`,
         'banner.dismiss': `關閉`,
         'error.dismiss': `關閉`,
+        'error.retry': `重試`,
+        'error.undo': `復原`,
+        'error.undone': `已復原變更。`,
+        'error.undoFailed': `無法復原：{error}`,
+        'backend.busy': `人臉辨識服務忙碌中或正在啟動。請稍後再試。`,
+        'backend.serverError': `人臉辨識服務處理此要求時發生問題。請再試一次。`,
+        'backend.unreachableCloud': `無法連線至雲端人臉辨識服務。請檢查網路連線後再試一次。`,
+        'backend.notBackend': `{url} 上的伺服器不是 Visage 後端。請在 Visage 設定中檢查位址。`,
+        'backend.unreachableLocal': `無法連線至位於 {url} 的人臉辨識伺服器。請啟動它後再試一次。`,
         'firstRun.title': `設定你的 Visage 後端`,
         'firstRun.subtitle': `Visage 會將人臉影像傳送至後端進行識別。選擇要在哪裡執行它。`,
         'firstRun.cloud': `使用 Hugging Face 雲端`,
@@ -15262,6 +18291,53 @@
         'frame.close': `關閉影格選擇器`,
         'frame.seekFail': `無法快轉影片播放器。`,
         'frame.selectAt': `選擇 {time} 秒處的人臉影格`,
+        'card.existing.scenes': `已在場景中`,
+        'card.existing.images': `已在圖片中`,
+        'card.existing.performers': `已連結`,
+        'faceMatch.title.scenes': `這一格畫面裡是誰?`,
+        'faceMatch.title.images': `這張圖片裡是誰?`,
+        'faceMatch.title.performers': `比對此演員`,
+        'faceMatch.showMore': `再顯示 {count} 個`,
+        'faceMatch.showFewer': `收合`,
+        'faceMatch.allExisting.scenes': `找到的人都已在此場景中`,
+        'faceMatch.allExisting.images': `找到的人都已在此圖片中`,
+        'faceMatch.allExisting.performers': `此演員已連結`,
+        'faceMatch.confirm.scenes': `加入場景 ({count})`,
+        'faceMatch.confirm.images': `加入圖片 ({count})`,
+        'faceMatch.confirm.performers': `連結 ({count})`,
+        'faceMatch.adding.scenes': `加入中…`,
+        'faceMatch.adding.performers': `連結中…`,
+        'faceMatch.toast.added.scenes': `已將 {name} 加入此場景。`,
+        'faceMatch.toast.added.images': `已將 {name} 加入此圖片。`,
+        'faceMatch.toast.addedMany.scenes': `已將 {count} 位演員加入此場景。`,
+        'faceMatch.toast.addedMany.images': `已將 {count} 位演員加入此圖片。`,
+        'sprite.showMore': `顯示 {count} 個可能性較低的結果`,
+        'sprite.showFewer': `隱藏可能性較低的結果`,
+        'search.overlayHintImage': `在臉部周圍拖曳。點選或按 Enter 使用整張圖片。按 Esc 取消。`,
+        'search.noFacesPerformer': `在此演員的圖片中找不到臉部。`,
+        'search.selectAgain': `重新選取`,
+        'search.identifyImage': `Visage:辨識圖片`,
+        'search.imageMenuTitle': `找出這張圖片裡是誰。在臉部周圍拖曳方框,或點選使用整張圖片。`,
+        'faceMatch.adding.images': `加入中…`,
+        'sprite.confirm': `加入場景 ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `{url}/health 上沒有內容。請刪除連接埠後面的路徑，例如 http://192.168.1.50:7860。`,
+        'backendSettings.saveAnyway': `仍要儲存`,
+        'backendSettings.sync.off': `Stash 同步已關閉。請在伺服器資料資料夾的 visage.toml 中加入 url，然後重新啟動 Visage Server。`,
+        'backendSettings.sync.lastError': `上次同步失敗：{error}`,
+        'scene.deepReady': `深度掃描：就緒。`,
+        'scene.deepOffNoStash': `深度掃描：已關閉。visage.toml 中沒有 Stash url。`,
+        'scene.deepOffNoFfmpeg': `深度掃描：已關閉。找不到 ffmpeg。請安裝 ffmpeg，或使用 --ffmpeg <path> 啟動 Visage Server。`,
+        'scene.deepOffStaticFfmpeg': `深度掃描：已關閉。找到的 ffmpeg 是靜態建置版本，在 https 的 Stash 上會失敗。請安裝系統的 ffmpeg。`,
+        'scene.deepUpdateServer': `深度掃描：請將 Visage Server 更新到最新版本。`,
+        'scene.deepNeedsNewerServer': `深度掃描需要較新的 Visage Server。請更新 Visage Server，然後重新載入此頁面。`,
+        'scene.deepOriginWillRefuse': `深度掃描將拒絕此頁面（{origin}）。請將它加入 visage.toml 的 allowed_origins，然後重新啟動 Visage Server。`,
+        'scene.deepOtherStash': `Visage Server 讀取的是 {stash_url}，而不是此 Stash（{origin}）。請將 visage.toml 中的 url 指向此 Stash，然後重新啟動 Visage Server。`,
+        'scene.serverScanFailed': `Visage Server 無法掃描此場景：{error}`,
+        'backend.cspBlocked': `Stash 封鎖了對 {origin} 的請求。請在 plugins/visage/visage.yml 的 ui.csp.connect-src 下加入 "{origin}"，然後重新載入 Stash。每次更新 Visage 後都要重新加入。`,
+        'backend.mixedContent': `Stash 透過 https 開啟，因此瀏覽器封鎖了 http 位址 {url}。請透過 https 提供 Visage Server（例如透過反向代理），或透過 http 開啟 Stash。`,
+        'backend.loopbackRemote': `localhost 指的是這台裝置，而不是你的伺服器。請在 Visage 設定中使用伺服器的網路位址，例如 http://192.168.1.50:7860。`,
+        'batch.failedReason': `{count} 個無法掃描：{reason}`,
     };
 
     // Romanian.
@@ -15277,17 +18353,13 @@
         'backendSettings.hintPrefix': `Vrei ca imaginile tale să rămână în rețeaua ta?`,
         'backendSettings.hintLink': `Rulează un server privat prin Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Politica de securitate a browserului (CSP) permite doar",
-        'backendSettings.csp2': `în mod implicit. Pentru a ajunge la un backend local la altă adresă (de ex. IP-ul tău LAN), adaugă-l în`,
-        'backendSettings.csp3': `lista din`,
-        'backendSettings.csp4': `fișierul din folderul tău de plugin-uri Stash, altfel cererile vor fi blocate. Notă: actualizarea Visage reinstalează`,
-        'backendSettings.csp5': `, deci acest lucru trebuie refăcut după fiecare actualizare.`,
         'backendSettings.testing': `Se testează conexiunea…`,
         'backendSettings.testConnection': `Testează conexiunea`,
         'backendSettings.testingShort': `Se testează…`,
         'backendSettings.cancel': `Anulează`,
         'backendSettings.save': `Salvează`,
         'backendSettings.feedback.reachable': `Conexiune reușită. Backend-ul este pregătit.`,
+        'backendSettings.feedback.restart': `Conexiune reușită. Au fost descărcate date noi. Reporniți Visage Server pentru a le folosi.`,
         'backendSettings.feedback.degraded': `Backend-ul este accesibil, dar degradat (modelele sau indexul nu sunt încărcate).`,
         'backendSettings.feedback.unreachable': `Backend-ul este inaccesibil. Verifică URL-ul și că backend-ul rulează.`,
         // ---- Stash Sync ----
@@ -15301,10 +18373,7 @@
         'backendSettings.sync.alreadyRunning': `Sincronizare deja în desfășurare`,
         'backendSettings.sync.error': `Sincronizare eșuată`,
         'backendSettings.sync.connectionLost': `Conexiune pierdută`,
-        'faceMatch.title': `CADRUL CURENT`,
         'faceMatch.close': `Închide`,
-        'faceMatch.facesSelected': `{faces} fețe găsite · {selected} selectate`,
-        'faceMatch.inScene': `· {count} în scenă`,
         'faceMatch.stashboxMissing': `Niciun stash-box configurat.`,
         'faceMatch.stashboxMissingBody': ` Adaugă un furnizor stash-box în Setări → Furnizori de metadate pentru a activa importul de performeri.`,
         'faceMatch.stashboxWrongName': `Niciun furnizor "StashDB" găsit.`,
@@ -15312,55 +18381,33 @@
         'faceMatch.learnMore': `Află mai multe.`,
         'faceMatch.scanning': `Se scanează • recunoaștere facială…`,
         'faceMatch.faceAlt': `Față {index}`,
-        'faceMatch.minConf': `Min. conf.`,
-        'faceMatch.minConfTitle': `Încredere minimă: {percent}%`,
         'faceMatch.detected': `Detectat`,
         'faceMatch.detectedFaceAlt': `Față detectată`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Susține pe Patreon`,
         'faceMatch.ofSelected': `{selected} din {total} selectate`,
-        'faceMatch.allInScene': `{total} fețe găsite · toate în scenă`,
-        'faceMatch.clickToSelect': `{total} fețe găsite · faceți clic pentru a selecta`,
+        'faceMatch.clickToSelect': `Fă clic pe o potrivire pentru a o selecta`,
         'faceMatch.kbSwitch': `Schimbă fețele`,
         'faceMatch.kbSelect': `Selectează performeri`,
         'faceMatch.kbToggle': `Comută selecția`,
         'faceMatch.kbAddInstant': `Shift+clic pentru a adăuga instant`,
-        'faceMatch.selectBest': `Selectează cele mai bune potriviri`,
-        'faceMatch.adding': `Se adaugă...`,
-        'faceMatch.done': `Gata ({count})`,
-        'faceMatch.toast.added': `Performer adăugat în {target}.`,
         'faceMatch.toast.addError': `Nu s-a reușit adăugarea performerului: {error}`,
         'faceMatch.toast.noStashbox': `Niciun stash-box configurat. Adaugă un furnizor stash-box în Setări → Furnizori de metadate pentru a activa importul de performeri. Vezi {url}`,
         'faceMatch.toast.noProvider': `Niciun furnizor numit "StashDB" găsit. Redenumește furnizorul în "StashDB" în Setări → Furnizori de metadate pentru a activa importul de performeri.`,
         'faceMatch.toast.configureProvider': `Configurează un furnizor stash-box în Setări → Furnizori de metadate pentru a activa importul de performeri.`,
-        'faceMatch.toast.addedMultiple': `S-au adăugat {count} performeri în {target}.`,
-        'sprite.title': `PERFORMERI DIN SCENĂ`,
+        'faceMatch.toast.linked': `Au fost legate {count} stash ID{s} de acest performer.`,
+        'sprite.title': `Cine este în această scenă?`,
         'sprite.close': `Închide`,
-        'sprite.foundConfirmed': `{found} găsite · {confirmed} confirmate`,
-        'sprite.confidence': `încredere`,
-        'sprite.name': `nume`,
-        'sprite.hits': `potriviri`,
-        'sprite.minConf': `Min. conf.`,
-        'sprite.minConfTitle': `Încredere minimă: {percent}%`,
         'sprite.scanning': `Visage scanează…`,
         'sprite.cancel': `Anulează`,
         'sprite.empty': `Niciun performer identificat în acest sprite.`,
         'sprite.detectedFaceAlt': `Față detectată`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `În scenă`,
         'sprite.hitsCount': `{count} potriviri`,
         'sprite.totalTime': `{time} total`,
-        'sprite.alreadyInScene': `Deja în scenă`,
-        'sprite.clickToConfirm': `Faceți clic pentru a confirma`,
-        'sprite.confirmed': `Confirmat`,
         'sprite.supportPatreon': `Susține pe Patreon`,
         'sprite.confirmedCount': `{confirmed} din {total} confirmate`,
-        'sprite.shownHint': `{shown} afișate ({total} total) · faceți clic pentru a confirma · ←→ navigare · Enter confirmă`,
         'sprite.confirmHint': `Faceți clic pentru a confirma · ←→ navigare · Enter confirmă`,
         'sprite.adding': `Se adaugă...`,
-        'sprite.done': `Gata ({count})`,
         'gender.male': `Bărbat`,
         'gender.female': `Femeie`,
         'gender.transMale': `Bărbat trans`,
@@ -15373,10 +18420,9 @@
         'card.select': `Selectează {name}`,
         'card.deselect': `Deselectează {name}`,
         'card.openOn': `Deschide pe {source}`,
-        'search.overlayHint': `Trageți pentru a selecta o față — Enter pentru a scana întregul cadru — Esc pentru a anula`,
+        'search.overlayHint': `Trage în jurul unei fețe. Fă clic sau apasă Enter pentru tot cadrul. Esc pentru anulare.`,
         'search.noFaces': `Nicio față găsită în această selecție. Încearcă o decupare mai strânsă sau apasă Enter pentru a scana întregul cadru.`,
         'search.captureMediaFail': `Nu s-a putut captura media. Asigură-te că scena/imaginea este complet încărcată.`,
-        'search.healthBanner': `API-ul de recunoaștere facială nu este accesibil. Pornește backend-ul și încearcă din nou.`,
         'search.failed': `Căutarea feței a eșuat: {error}`,
         'search.fetchImageFail': `Nu s-a putut prelua imaginea din Stash.`,
         'search.captureFail': `Nu s-a reușit capturarea imaginii: {error}`,
@@ -15384,17 +18430,45 @@
         'search.captureFrameFail': `Nu s-a putut captura cadrul curent.`,
         'search.captureFrameFail2': `Nu s-a reușit capturarea cadrului curent.`,
         'search.selectFaceVideo': `Selectează o față în zona playerului video.`,
-        'search.menuItemTitle': `Trageți o casetă în jurul unei fețe, sau apăsați Enter pentru a scana întregul cadru, pentru a căuta potriviri în StashDB`,
-        'search.currentFrame': `Visage: Cadrul curent`,
+        'search.menuItemTitle': `Află cine este în acest cadru. Trage un chenar în jurul unei fețe sau fă clic pentru tot cadrul.`,
+        'search.currentFrame': `Visage: identifică cadrul`,
+        'search.identifyFromImage': `Visage: identifică`,
+        'search.identifyMenuTitle': `Compară imaginea acestui performer cu stash-box-urile tale și leagă stash ID-ul`,
+        'search.noPerformerImage': `Nu s-a găsit imaginea performerului pe această pagină.`,
         'scene.noSprite': `Nu s-a găsit nicio foaie de sprite sau video de previzualizare pentru această scenă. Generează-le în Setările scenei, apoi încearcă din nou.`,
         'scene.noFaces': `Nu s-au găsit fețe sau performeri în foaia de sprite sau video-ul de previzualizare al acestei scene.`,
-        'scene.healthBanner': `API-ul de recunoaștere facială nu este accesibil. Pornește backend-ul și încearcă din nou.`,
         'scene.failed': `Scanarea scenei a eșuat: {error}`,
-        'scene.menuItemTitle': `Identifică fiecare performer din scenă (necesită o foaie de sprite generată sau un video de previzualizare)`,
-        'scene.wholeScene': `Visage: Toată scena`,
+        'scene.menuItemTitle': `Găsește pe toată lumea din această scenă. Necesită un sprite sheet sau un video de previzualizare generat.`,
+        'scene.wholeScene': `Visage: identifică scena`,
+        'scene.deepScan': `Visage: scanare profundă`,
+        'scene.deepScanTitle': `Scanează cadrele video la dimensiune completă pe Visage Server. Mai lentă decât scanarea scenei, găsește mai mulți performeri.`,
+        'scene.deepSprite': `Se caută fețe în foaia de sprite`,
+        'scene.deepFrames': `Se scanează cadrele video`,
+        'scene.deepNoFaces': `Nu s-au găsit performeri în cadrele video ale acestei scene.`,
+        'scene.deepNoFile': `Această scenă nu are un fișier video de scanat.`,
+        'scene.deepNoResult': `Scanarea profundă s-a încheiat fără rezultat. Încearcă din nou.`,
+        'scene.deepUpsellTitle': `Scanare profundă cu Visage Server`,
+        'scene.deepUpsellBody': `Scanarea profundă citește cadrele video la dimensiune completă din propriul tău Stash. Rulează doar pe Visage Server, serverul tău privat, nu în Cloud-ul partajat. Videoclipurile tale rămân pe mașina ta. Inclusă cu sprijinul pe Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server nu acceptă o scanare profundă de la {origin}. Adaugă "{origin}" în allowed_origins din visage.toml, apoi repornește Visage Server.`,
+        'scene.deepBusy': `Visage Server face deja o scanare profundă. Încearcă din nou după ce se termină.`,
+        'scene.deepUnavailable': `Scanarea profundă este oprită pe acest Visage Server. Setează url în visage.toml, instalează ffmpeg, apoi repornește Visage Server.`,
+        'batch.deepMenuItem': `Scanare profundă cu Visage`,
+        'batch.deepTitle': `Scanare profundă a scenelor: {count}`,
+        'batch.upsellCta': `Obține Visage Server pe Patreon`,
+        'batch.upsellHaveServer': `Am un server`,
+        'batch.upsellClose': `Nu acum`,
         'banner.changeBackend': `Schimbă backend-ul`,
         'banner.dismiss': `Închide`,
         'error.dismiss': `Închide`,
+        'error.retry': `Încearcă din nou`,
+        'error.undo': `Anulează`,
+        'error.undone': `Modificarea a fost anulată.`,
+        'error.undoFailed': `Anularea nu a reușit: {error}`,
+        'backend.busy': `Serviciul de recunoaștere facială este ocupat sau pornește. Încearcă din nou peste câteva momente.`,
+        'backend.serverError': `Serviciul de recunoaștere facială a avut o problemă cu această cerere. Încearcă din nou.`,
+        'backend.unreachableCloud': `Serviciul de recunoaștere facială din cloud nu poate fi accesat. Verifică conexiunea și încearcă din nou.`,
+        'backend.notBackend': `Serverul de la {url} nu este un backend Visage. Verifică adresa în setările Visage.`,
+        'backend.unreachableLocal': `Serverul tău de recunoaștere facială de la {url} nu poate fi accesat. Pornește-l și încearcă din nou.`,
         'firstRun.title': `Configurează backend-ul Visage`,
         'firstRun.subtitle': `Visage trimite imagini cu fețe către un backend pentru recunoaștere. Alege unde să-l rulezi.`,
         'firstRun.cloud': `Folosește cloud Hugging Face`,
@@ -15410,6 +18484,53 @@
         'frame.close': `Închide selectorul de cadru`,
         'frame.seekFail': `Nu s-a reușit căutarea în playerul video.`,
         'frame.selectAt': `Selectează cadrul feței la {time}s`,
+        'card.existing.scenes': `În scenă`,
+        'card.existing.images': `În imagine`,
+        'card.existing.performers': `Legat`,
+        'faceMatch.title.scenes': `Cine este în acest cadru?`,
+        'faceMatch.title.images': `Cine este în această imagine?`,
+        'faceMatch.title.performers': `Potrivește acest performer`,
+        'faceMatch.showMore': `Arată încă {count}`,
+        'faceMatch.showFewer': `Arată mai puține`,
+        'faceMatch.allExisting.scenes': `Toți cei găsiți sunt deja în această scenă`,
+        'faceMatch.allExisting.images': `Toți cei găsiți sunt deja în această imagine`,
+        'faceMatch.allExisting.performers': `Acest performer este deja legat`,
+        'faceMatch.confirm.scenes': `Adaugă la scenă ({count})`,
+        'faceMatch.confirm.images': `Adaugă la imagine ({count})`,
+        'faceMatch.confirm.performers': `Leagă ({count})`,
+        'faceMatch.adding.scenes': `Se adaugă…`,
+        'faceMatch.adding.performers': `Se leagă…`,
+        'faceMatch.toast.added.scenes': `{name} a fost adăugat(ă) la această scenă.`,
+        'faceMatch.toast.added.images': `{name} a fost adăugat(ă) la această imagine.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performeri adăugați la această scenă.`,
+        'faceMatch.toast.addedMany.images': `{count} performeri adăugați la această imagine.`,
+        'sprite.showMore': `Arată {count} potriviri mai puțin probabile`,
+        'sprite.showFewer': `Ascunde potrivirile mai puțin probabile`,
+        'search.overlayHintImage': `Trage în jurul unei fețe. Fă clic sau apasă Enter pentru toată imaginea. Esc pentru anulare.`,
+        'search.noFacesPerformer': `Nicio față găsită în imaginea acestui performer.`,
+        'search.selectAgain': `Selectează din nou`,
+        'search.identifyImage': `Visage: identifică imaginea`,
+        'search.imageMenuTitle': `Află cine este în această imagine. Trage un chenar în jurul unei fețe sau fă clic pentru toată imaginea.`,
+        'faceMatch.adding.images': `Se adaugă…`,
+        'sprite.confirm': `Adaugă la scenă ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Nimic la {url}/health. Elimină orice cale după port, de exemplu http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Salvează oricum`,
+        'backendSettings.sync.off': `Sincronizarea Stash este oprită. Adaugă url în visage.toml din folderul de date al serverului, apoi repornește Visage Server.`,
+        'backendSettings.sync.lastError': `Ultima sincronizare a eșuat: {error}`,
+        'scene.deepReady': `Scanare profundă: pregătită.`,
+        'scene.deepOffNoStash': `Scanare profundă: oprită. Nu există url Stash în visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Scanare profundă: oprită. ffmpeg nu a fost găsit. Instalează ffmpeg sau pornește Visage Server cu --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Scanare profundă: oprită. ffmpeg-ul găsit este o versiune statică, care eșuează cu Stash pe https. Instalează ffmpeg-ul sistemului tău.`,
+        'scene.deepUpdateServer': `Scanare profundă: actualizează Visage Server la cea mai nouă versiune.`,
+        'scene.deepNeedsNewerServer': `Scanarea profundă are nevoie de un Visage Server mai nou. Actualizează Visage Server, apoi reîncarcă această pagină.`,
+        'scene.deepOriginWillRefuse': `Scanarea profundă va refuza această pagină ({origin}). Adaug-o în allowed_origins din visage.toml, apoi repornește Visage Server.`,
+        'scene.deepOtherStash': `Visage Server citește din {stash_url}, nu din acest Stash ({origin}). Setează url din visage.toml pe acest Stash, apoi repornește Visage Server.`,
+        'scene.serverScanFailed': `Visage Server nu a putut scana această scenă: {error}`,
+        'backend.cspBlocked': `Stash blochează cererile către {origin}. Adaugă "{origin}" la ui.csp.connect-src în plugins/visage/visage.yml, apoi reîncarcă Stash. Repetă după fiecare actualizare Visage.`,
+        'backend.mixedContent': `Stash este deschis prin https, așa că browserul blochează adresa http {url}. Servește Visage Server prin https (de exemplu prin reverse proxy-ul tău) sau deschide Stash prin http.`,
+        'backend.loopbackRemote': `localhost înseamnă acest dispozitiv, nu serverul tău. În setările Visage, folosește adresa de rețea a serverului, de exemplu http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nu s-au putut scana ({count}): {reason}`,
     };
 
     const sk = {
@@ -15424,17 +18545,13 @@
         'backendSettings.hintPrefix': `Chcete, aby vaše obrázky zostali vo vašej sieti?`,
         'backendSettings.hintLink': `Spustite súkromný server cez Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Bezpečnostná politika prehliadača (CSP) v predvolenom nastavení povoľuje iba`,
-        'backendSettings.csp2': `. Ak sa chcete dostať k lokálnemu backendu na inej adrese (napr. IP vašej LAN), pridajte ju do`,
-        'backendSettings.csp3': `zoznamu v`,
-        'backendSettings.csp4': `súbore v priečinku pluginov Stash, inak budú požiadavky zablokované. Poznámka: aktualizácia Visage preinštaluje`,
-        'backendSettings.csp5': `, takže to musíte vykonať znova po každej aktualizácii.`,
         'backendSettings.testing': `Testovanie pripojenia…`,
         'backendSettings.testConnection': `Otestovať pripojenie`,
         'backendSettings.testingShort': `Testovanie…`,
         'backendSettings.cancel': `Zrušiť`,
         'backendSettings.save': `Uložiť`,
         'backendSettings.feedback.reachable': `Pripojenie úspešné. Backend je pripravený.`,
+        'backendSettings.feedback.restart': `Pripojenie bolo úspešné. Boli stiahnuté nové údaje. Reštartujte Visage Server, aby ich začal používať.`,
         'backendSettings.feedback.degraded': `Backend dosiahnuteľný, ale degradovaný (modely alebo index nie sú načítané).`,
         'backendSettings.feedback.unreachable': `Backend je nedosiahnuteľný. Skontrolujte URL a uistite sa, že backend beží.`,
         // ---- Stash Sync ----
@@ -15448,10 +18565,7 @@
         'backendSettings.sync.alreadyRunning': `Synchronizácia už prebieha`,
         'backendSettings.sync.error': `Synchronizácia zlyhala`,
         'backendSettings.sync.connectionLost': `Strata pripojenia`,
-        'faceMatch.title': `AKTUÁLNY SNÍMOK`,
         'faceMatch.close': `Zavrieť`,
-        'faceMatch.facesSelected': `Nájdených tvárí: {faces} · vybratých: {selected}`,
-        'faceMatch.inScene': `· {count} v scéne`,
         'faceMatch.stashboxMissing': `Nie je nakonfigurovaný stash-box.`,
         'faceMatch.stashboxMissingBody': ` Pridajte poskytovateľa stash-box v Settings → Metadata Providers, aby ste povolili import performerov.`,
         'faceMatch.stashboxWrongName': `Poskytovateľ "StashDB" nebol nájdený.`,
@@ -15459,55 +18573,33 @@
         'faceMatch.learnMore': `Zistiť viac.`,
         'faceMatch.scanning': `Skenovanie • rozpoznávanie tvárí…`,
         'faceMatch.faceAlt': `Tvár {index}`,
-        'faceMatch.minConf': `Min. ist.`,
-        'faceMatch.minConfTitle': `Minimálna istota: {percent}%`,
         'faceMatch.detected': `Zistené`,
         'faceMatch.detectedFaceAlt': `Zistená tvár`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Podporiť na Patreon`,
         'faceMatch.ofSelected': `Vybratých {selected} z {total}`,
-        'faceMatch.allInScene': `Nájdených tvárí: {total} · všetky v scéne`,
-        'faceMatch.clickToSelect': `Nájdených tvárí: {total} · kliknite pre výber`,
+        'faceMatch.clickToSelect': `Kliknutím vyberte zhodu`,
         'faceMatch.kbSwitch': `Prepínanie tvárí`,
         'faceMatch.kbSelect': `Výber performerov`,
         'faceMatch.kbToggle': `Prepínať výber`,
         'faceMatch.kbAddInstant': `Shift+klik pre okamžité pridanie`,
-        'faceMatch.selectBest': `Vybrať najlepšie zhody`,
-        'faceMatch.adding': `Pridávanie...`,
-        'faceMatch.done': `Hotovo ({count})`,
-        'faceMatch.toast.added': `Performer bol pridaný do {target}.`,
         'faceMatch.toast.addError': `Nepodarilo sa pridať performera: {error}`,
         'faceMatch.toast.noStashbox': `Nie je nakonfigurovaný stash-box. Pridajte poskytovateľa stash-box v Settings → Metadata Providers, aby ste povolili import performerov. Pozri {url}`,
         'faceMatch.toast.noProvider': `Poskytovateľ "StashDB" nebol nájdený. Premenujte poskytovateľa na "StashDB" v Settings → Metadata Providers, aby ste povolili import performerov.`,
         'faceMatch.toast.configureProvider': `Nakonfigurujte poskytovateľa stash-box v Settings → Metadata Providers, aby ste povolili import performerov.`,
-        'faceMatch.toast.addedMultiple': `Pridaní performeri: {count} do {target}.`,
-        'sprite.title': `PERFORMERI SCÉNY`,
+        'faceMatch.toast.linked': `K tomuto performerovi bolo priradených {count} stash ID.`,
+        'sprite.title': `Kto je v tejto scéne?`,
         'sprite.close': `Zavrieť`,
-        'sprite.foundConfirmed': `Nájdených: {found} · potvrdených: {confirmed}`,
-        'sprite.confidence': `istota`,
-        'sprite.name': `meno`,
-        'sprite.hits': `zhody`,
-        'sprite.minConf': `Min. ist.`,
-        'sprite.minConfTitle': `Minimálna istota: {percent}%`,
         'sprite.scanning': `Skenovanie Visage…`,
         'sprite.cancel': `Zrušiť`,
         'sprite.empty': `V tomto sprite neboli identifikovaní žiadni performeri.`,
         'sprite.detectedFaceAlt': `Zistená tvár`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `V scéne`,
         'sprite.hitsCount': `Zhôd: {count}`,
         'sprite.totalTime': `Spolu {time}`,
-        'sprite.alreadyInScene': `Už v scéne`,
-        'sprite.clickToConfirm': `Kliknite pre potvrdenie`,
-        'sprite.confirmed': `Potvrdené`,
         'sprite.supportPatreon': `Podporiť na Patreon`,
         'sprite.confirmedCount': `Potvrdených {confirmed} z {total}`,
-        'sprite.shownHint': `Zobrazených: {shown} (spolu {total}) · kliknite pre potvrdenie · ←→ navigácia · Enter potvrdenie`,
         'sprite.confirmHint': `Kliknite pre potvrdenie · ←→ navigácia · Enter potvrdenie`,
         'sprite.adding': `Pridávanie...`,
-        'sprite.done': `Hotovo ({count})`,
         'gender.male': `Muž`,
         'gender.female': `Žena`,
         'gender.transMale': `Transgender muž`,
@@ -15520,10 +18612,9 @@
         'card.select': `Vybrať {name}`,
         'card.deselect': `Zrušiť výber {name}`,
         'card.openOn': `Otvoriť na {source}`,
-        'search.overlayHint': `Pretiahnite pre výber tváre — Enter pre skenovanie celého snímku — Esc pre zrušenie`,
+        'search.overlayHint': `Ťahajte okolo tváre. Kliknite alebo stlačte Enter pre celý záber. Esc zruší.`,
         'search.noFaces': `Vo vybranej oblasti neboli nájdené žiadne tváre. Skúste užší orez alebo stlačte Enter pre skenovanie celého snímku.`,
         'search.captureMediaFail': `Nepodarilo sa zachytiť médiá. Uistite sa, že scéna/obrázok je plne načítaný.`,
-        'search.healthBanner': `API pre rozpoznávanie tvárí je nedosiahnuteľné. Spustite backend a skúste to znova.`,
         'search.failed': `Hľadanie tváre zlyhalo: {error}`,
         'search.fetchImageFail': `Nepodarilo sa načítať obrázok zo Stash.`,
         'search.captureFail': `Nepodarilo sa zachytiť obrázok: {error}`,
@@ -15531,17 +18622,45 @@
         'search.captureFrameFail': `Nepodarilo sa zachytiť aktuálny snímok.`,
         'search.captureFrameFail2': `Chyba pri zachytení aktuálneho snímku.`,
         'search.selectFaceVideo': `Vyberte tvár v oblasti prehrávača videa.`,
-        'search.menuItemTitle': `Pretiahnite rámček okolo tváre alebo stlačte Enter pre skenovanie celého snímku, aby ste vyhľadali zhody v StashDB`,
-        'search.currentFrame': `Visage: aktuálny snímok`,
+        'search.menuItemTitle': `Zistite, kto je v tomto zábere. Ťahajte rámček okolo tváre, alebo kliknite pre celý záber.`,
+        'search.currentFrame': `Visage: Rozpoznať záber`,
+        'search.identifyFromImage': `Visage: Rozpoznať`,
+        'search.identifyMenuTitle': `Porovnať obrázok tohto účinkujúceho s vašimi stash-boxami a prepojiť stash ID`,
+        'search.noPerformerImage': `Na tejto stránke sa nenašiel žiadny snímok performera.`,
         'scene.noSprite': `Pre túto scénu sa nenašiel žiadny sprite list ani náhľadové video. Vygenerujte ich v nastaveniach scény a skúste to znova.`,
         'scene.noFaces': `V sprite liste alebo náhľadovom videu tejto scény sa nenašli žiadne tváre ani performeri.`,
-        'scene.healthBanner': `API pre rozpoznávanie tvárí je nedosiahnuteľné. Spustite backend a skúste to znova.`,
         'scene.failed': `Skenovanie scény zlyhalo: {error}`,
-        'scene.menuItemTitle': `Identifikujte každého performera v scéne (vyžaduje vygenerovaný sprite list alebo náhľadové video)`,
-        'scene.wholeScene': `Visage: celá scéna`,
+        'scene.menuItemTitle': `Nájdite všetkých v tejto scéne. Vyžaduje vygenerovaný sprite sheet alebo náhľadové video.`,
+        'scene.wholeScene': `Visage: Rozpoznať scénu`,
+        'scene.deepScan': `Visage: Hĺbkové skenovanie`,
+        'scene.deepScanTitle': `Skenuje snímky videa v plnej veľkosti na vašom Visage Serveri. Pomalšie ako skenovanie scény, nájde viac performerov.`,
+        'scene.deepSprite': `Hľadanie tvárí v sprite liste`,
+        'scene.deepFrames': `Skenovanie snímok videa`,
+        'scene.deepNoFaces': `V snímkach videa tejto scény sa nenašli žiadni performeri.`,
+        'scene.deepNoFile': `Táto scéna nemá video súbor na skenovanie.`,
+        'scene.deepNoResult': `Hĺbkové skenovanie skončilo bez výsledku. Skúste to znova.`,
+        'scene.deepUpsellTitle': `Hĺbkové skenovanie s Visage Serverom`,
+        'scene.deepUpsellBody': `Hĺbkové skenovanie číta snímky videa v plnej veľkosti z vášho vlastného Stash. Beží len na Visage Serveri, vašom súkromnom serveri, nie v zdieľanom Cloude. Vaše videá zostanú na vašom počítači. Súčasť podpory na Patreone.`,
+        'scene.deepRefusedOrigin': `Visage Server neprijíma hĺbkové skenovanie z {origin}. Pridajte "{origin}" do allowed_origins vo visage.toml a potom Visage Server reštartujte.`,
+        'scene.deepBusy': `Visage Server už vykonáva hĺbkové skenovanie. Skúste to znova, keď skončí.`,
+        'scene.deepUnavailable': `Hĺbkové skenovanie je na tomto Visage Serveri vypnuté. Nastavte url vo visage.toml, nainštalujte ffmpeg a potom Visage Server reštartujte.`,
+        'batch.deepMenuItem': `Hĺbkové skenovanie s Visage`,
+        'batch.deepTitle': `Hĺbkové skenovanie scén: {count}`,
+        'batch.upsellCta': `Získajte Visage Server na Patreone`,
+        'batch.upsellHaveServer': `Mám server`,
+        'batch.upsellClose': `Teraz nie`,
         'banner.changeBackend': `Zmeniť backend`,
         'banner.dismiss': `Zavrieť`,
         'error.dismiss': `Zavrieť`,
+        'error.retry': `Skúsiť znova`,
+        'error.undo': `Späť`,
+        'error.undone': `Zmena vrátená.`,
+        'error.undoFailed': `Nepodarilo sa vrátiť späť: {error}`,
+        'backend.busy': `Služba rozpoznávania tvárí je zaneprázdnená alebo sa spúšťa. Skúste to o chvíľu znova.`,
+        'backend.serverError': `Služba rozpoznávania tvárí mala s touto požiadavkou problém. Skúste to znova.`,
+        'backend.unreachableCloud': `Cloudová služba rozpoznávania tvárí je nedosiahnuteľná. Skontrolujte pripojenie a skúste to znova.`,
+        'backend.notBackend': `Server na {url} nie je backend Visage. Skontrolujte adresu v nastaveniach Visage.`,
+        'backend.unreachableLocal': `Váš server na rozpoznávanie tvárí na {url} je nedosiahnuteľný. Spustite ho a skúste to znova.`,
         'firstRun.title': `Nastavte backend Visage`,
         'firstRun.subtitle': `Visage odosiela obrázky tvárí do backendu na rozpoznanie. Vyberte, kde ho spustiť.`,
         'firstRun.cloud': `Použiť cloud Hugging Face`,
@@ -15557,6 +18676,53 @@
         'frame.close': `Zavrieť výber snímku`,
         'frame.seekFail': `Nepodarilo sa pretočiť prehrávač videa.`,
         'frame.selectAt': `Vybrať snímok tváre v {time} s`,
+        'card.existing.scenes': `V scéne`,
+        'card.existing.images': `Na obrázku`,
+        'card.existing.performers': `Prepojené`,
+        'faceMatch.title.scenes': `Kto je v tomto zábere?`,
+        'faceMatch.title.images': `Kto je na tomto obrázku?`,
+        'faceMatch.title.performers': `Priradiť tohto účinkujúceho`,
+        'faceMatch.showMore': `Zobraziť ďalších {count}`,
+        'faceMatch.showFewer': `Zobraziť menej`,
+        'faceMatch.allExisting.scenes': `Všetci nájdení už sú v tejto scéne`,
+        'faceMatch.allExisting.images': `Všetci nájdení už sú na tomto obrázku`,
+        'faceMatch.allExisting.performers': `Tento účinkujúci už je prepojený`,
+        'faceMatch.confirm.scenes': `Pridať do scény ({count})`,
+        'faceMatch.confirm.images': `Pridať k obrázku ({count})`,
+        'faceMatch.confirm.performers': `Prepojiť ({count})`,
+        'faceMatch.adding.scenes': `Pridáva sa…`,
+        'faceMatch.adding.performers': `Prepája sa…`,
+        'faceMatch.toast.added.scenes': `{name} pridaný(á) do tejto scény.`,
+        'faceMatch.toast.added.images': `{name} pridaný(á) k tomuto obrázku.`,
+        'faceMatch.toast.addedMany.scenes': `Do tejto scény pridaní účinkujúci: {count}.`,
+        'faceMatch.toast.addedMany.images': `K tomuto obrázku pridaní účinkujúci: {count}.`,
+        'sprite.showMore': `Zobraziť menej pravdepodobné zhody ({count})`,
+        'sprite.showFewer': `Skryť menej pravdepodobné zhody`,
+        'search.overlayHintImage': `Ťahajte okolo tváre. Kliknite alebo stlačte Enter pre celý obrázok. Esc zruší.`,
+        'search.noFacesPerformer': `Na obrázku tohto účinkujúceho sa nenašla žiadna tvár.`,
+        'search.selectAgain': `Vybrať znova`,
+        'search.identifyImage': `Visage: Rozpoznať obrázok`,
+        'search.imageMenuTitle': `Zistite, kto je na tomto obrázku. Ťahajte rámček okolo tváre, alebo kliknite pre celý obrázok.`,
+        'faceMatch.adding.images': `Pridáva sa…`,
+        'sprite.confirm': `Pridať do scény ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Na {url}/health nič nie je. Odstráňte cestu za portom, napríklad http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Napriek tomu uložiť`,
+        'backendSettings.sync.off': `Synchronizácia so Stash je vypnutá. Pridajte url do visage.toml v dátovom priečinku servera a potom Visage Server reštartujte.`,
+        'backendSettings.sync.lastError': `Posledná synchronizácia zlyhala: {error}`,
+        'scene.deepReady': `Hĺbkové skenovanie: pripravené.`,
+        'scene.deepOffNoStash': `Hĺbkové skenovanie: vypnuté. Vo visage.toml chýba url Stashu.`,
+        'scene.deepOffNoFfmpeg': `Hĺbkové skenovanie: vypnuté. ffmpeg sa nenašiel. Nainštalujte ffmpeg alebo spustite Visage Server s --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Hĺbkové skenovanie: vypnuté. Nájdený ffmpeg je statické zostavenie, ktoré zlyháva so Stashom cez https. Nainštalujte systémový ffmpeg.`,
+        'scene.deepUpdateServer': `Hĺbkové skenovanie: aktualizujte Visage Server na najnovšiu verziu.`,
+        'scene.deepNeedsNewerServer': `Hĺbkové skenovanie potrebuje novší Visage Server. Aktualizujte Visage Server a potom túto stránku znova načítajte.`,
+        'scene.deepOriginWillRefuse': `Hĺbkové skenovanie odmietne túto stránku ({origin}). Pridajte ju do allowed_origins vo visage.toml a potom Visage Server reštartujte.`,
+        'scene.deepOtherStash': `Visage Server číta z {stash_url}, nie z tohto Stashu ({origin}). Nastavte url vo visage.toml na tento Stash a potom Visage Server reštartujte.`,
+        'scene.serverScanFailed': `Visage Server nemohol túto scénu naskenovať: {error}`,
+        'backend.cspBlocked': `Stash blokuje požiadavky na {origin}. Pridajte "{origin}" do ui.csp.connect-src v plugins/visage/visage.yml a potom Stash znova načítajte. Zopakujte to po každej aktualizácii Visage.`,
+        'backend.mixedContent': `Stash je otvorený cez https, preto prehliadač blokuje http adresu {url}. Sprístupnite Visage Server cez https (napríklad cez reverzné proxy) alebo otvorte Stash cez http.`,
+        'backend.loopbackRemote': `localhost znamená toto zariadenie, nie váš server. V nastaveniach Visage použite sieťovú adresu servera, napríklad http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nedá sa naskenovať ({count}): {reason}`,
     };
 
     const pl = {
@@ -15571,17 +18737,13 @@
         'backendSettings.hintPrefix': `Chcesz, aby Twoje obrazy pozostały w Twojej sieci?`,
         'backendSettings.hintLink': `Uruchom prywatny serwer przez Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `Polityka bezpieczeństwa przeglądarki (CSP) domyślnie zezwala tylko na`,
-        'backendSettings.csp2': `. Aby uzyskać dostęp do lokalnego backendu na innym adresie (np. IP Twojej sieci LAN), dodaj go do`,
-        'backendSettings.csp3': `listy w`,
-        'backendSettings.csp4': `pliku w folderze wtyczek Stash, w przeciwnym razie żądania zostaną zablokowane. Uwaga: aktualizacja Visage ponownie instaluje`,
-        'backendSettings.csp5': `, więc należy to powtórzyć po każdej aktualizacji.`,
         'backendSettings.testing': `Testowanie połączenia…`,
         'backendSettings.testConnection': `Przetestuj połączenie`,
         'backendSettings.testingShort': `Testowanie…`,
         'backendSettings.cancel': `Anuluj`,
         'backendSettings.save': `Zapisz`,
         'backendSettings.feedback.reachable': `Połączenie udane. Backend jest gotowy.`,
+        'backendSettings.feedback.restart': `Połączenie udane. Pobrano nowe dane. Uruchom ponownie Visage Server, aby ich użyć.`,
         'backendSettings.feedback.degraded': `Backend osiągalny, ale zdegradowany (modele lub indeks nie zostały załadowane).`,
         'backendSettings.feedback.unreachable': `Backend nieosiągalny. Sprawdź URL i upewnij się, że backend działa.`,
         // ---- Stash Sync ----
@@ -15595,10 +18757,7 @@
         'backendSettings.sync.alreadyRunning': `Synchronizacja już trwa`,
         'backendSettings.sync.error': `Synchronizacja nie powiodła się`,
         'backendSettings.sync.connectionLost': `Utracono połączenie`,
-        'faceMatch.title': `AKTUALNA KLATKA`,
         'faceMatch.close': `Zamknij`,
-        'faceMatch.facesSelected': `Znaleziono twarzy: {faces} · wybrano: {selected}`,
-        'faceMatch.inScene': `· {count} w scenie`,
         'faceMatch.stashboxMissing': `Brak skonfigurowanego stash-box.`,
         'faceMatch.stashboxMissingBody': ` Dodaj dostawcę stash-box w Settings → Metadata Providers, aby włączyć import wykonawców.`,
         'faceMatch.stashboxWrongName': `Nie znaleziono dostawcy "StashDB".`,
@@ -15606,55 +18765,33 @@
         'faceMatch.learnMore': `Dowiedz się więcej.`,
         'faceMatch.scanning': `Skanowanie • rozpoznawanie twarzy…`,
         'faceMatch.faceAlt': `Twarz {index}`,
-        'faceMatch.minConf': `Min. pew.`,
-        'faceMatch.minConfTitle': `Minimalna pewność: {percent}%`,
         'faceMatch.detected': `Wykryto`,
         'faceMatch.detectedFaceAlt': `Wykryta twarz`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Wesprzyj na Patreon`,
         'faceMatch.ofSelected': `Wybrano {selected} z {total}`,
-        'faceMatch.allInScene': `Znaleziono twarzy: {total} · wszystkie w scenie`,
-        'faceMatch.clickToSelect': `Znaleziono twarzy: {total} · kliknij, aby wybrać`,
+        'faceMatch.clickToSelect': `Kliknij dopasowanie, aby je wybrać`,
         'faceMatch.kbSwitch': `Przełączanie twarzy`,
         'faceMatch.kbSelect': `Wybór wykonawców`,
         'faceMatch.kbToggle': `Przełącz wybór`,
         'faceMatch.kbAddInstant': `Shift+klik, aby dodać natychmiast`,
-        'faceMatch.selectBest': `Wybierz najlepsze dopasowania`,
-        'faceMatch.adding': `Dodawanie...`,
-        'faceMatch.done': `Gotowe ({count})`,
-        'faceMatch.toast.added': `Dodano wykonawcę do {target}.`,
         'faceMatch.toast.addError': `Nie udało się dodać wykonawcy: {error}`,
         'faceMatch.toast.noStashbox': `Brak skonfigurowanego stash-box. Dodaj dostawcę stash-box w Settings → Metadata Providers, aby włączyć import wykonawców. Zobacz {url}`,
         'faceMatch.toast.noProvider': `Nie znaleziono dostawcy "StashDB". Zmień nazwę dostawcy na "StashDB" w Settings → Metadata Providers, aby włączyć import wykonawców.`,
         'faceMatch.toast.configureProvider': `Skonfiguruj dostawcę stash-box w Settings → Metadata Providers, aby włączyć import wykonawców.`,
-        'faceMatch.toast.addedMultiple': `Dodano wykonawców: {count} do {target}.`,
-        'sprite.title': `WYKONAWCY SCENY`,
+        'faceMatch.toast.linked': `Przypisano {count} stash ID do tego wykonawcy.`,
+        'sprite.title': `Kto jest w tej scenie?`,
         'sprite.close': `Zamknij`,
-        'sprite.foundConfirmed': `Znaleziono: {found} · potwierdzono: {confirmed}`,
-        'sprite.confidence': `pewność`,
-        'sprite.name': `nazwa`,
-        'sprite.hits': `trafienia`,
-        'sprite.minConf': `Min. pew.`,
-        'sprite.minConfTitle': `Minimalna pewność: {percent}%`,
         'sprite.scanning': `Skanowanie Visage…`,
         'sprite.cancel': `Anuluj`,
         'sprite.empty': `W tym sprite nie zidentyfikowano wykonawców.`,
         'sprite.detectedFaceAlt': `Wykryta twarz`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `W scenie`,
         'sprite.hitsCount': `Trafień: {count}`,
         'sprite.totalTime': `Łącznie {time}`,
-        'sprite.alreadyInScene': `Już w scenie`,
-        'sprite.clickToConfirm': `Kliknij, aby potwierdzić`,
-        'sprite.confirmed': `Potwierdzono`,
         'sprite.supportPatreon': `Wesprzyj na Patreon`,
         'sprite.confirmedCount': `Potwierdzono {confirmed} z {total}`,
-        'sprite.shownHint': `Pokazano: {shown} (łącznie {total}) · kliknij, aby potwierdzić · ←→ nawigacja · Enter potwierdzenie`,
         'sprite.confirmHint': `Kliknij, aby potwierdzić · ←→ nawigacja · Enter potwierdzenie`,
         'sprite.adding': `Dodawanie...`,
-        'sprite.done': `Gotowe ({count})`,
         'gender.male': `Mężczyzna`,
         'gender.female': `Kobieta`,
         'gender.transMale': `Transpłciowy mężczyzna`,
@@ -15667,10 +18804,9 @@
         'card.select': `Wybierz {name}`,
         'card.deselect': `Odznacz {name}`,
         'card.openOn': `Otwórz na {source}`,
-        'search.overlayHint': `Przeciągnij, aby wybrać twarz — Enter, aby przeskanować całą klatkę — Esc, aby anulować`,
+        'search.overlayHint': `Przeciągnij wokół twarzy. Kliknij lub naciśnij Enter dla całej klatki. Esc anuluje.`,
         'search.noFaces': `W wybranym obszarze nie znaleziono twarzy. Spróbuj ciaśniejszego kadru lub naciśnij Enter, aby przeskanować całą klatkę.`,
         'search.captureMediaFail': `Nie udało się przechwycić mediów. Upewnij się, że scena/obraz jest w pełni załadowany.`,
-        'search.healthBanner': `API rozpoznawania twarzy jest nieosiągalne. Uruchom backend i spróbuj ponownie.`,
         'search.failed': `Wyszukiwanie twarzy nie powiodło się: {error}`,
         'search.fetchImageFail': `Nie udało się pobrać obrazu ze Stash.`,
         'search.captureFail': `Nie udało się przechwycić obrazu: {error}`,
@@ -15678,17 +18814,45 @@
         'search.captureFrameFail': `Nie udało się przechwycić bieżącej klatki.`,
         'search.captureFrameFail2': `Błąd podczas przechwytywania bieżącej klatki.`,
         'search.selectFaceVideo': `Zaznacz twarz w obszarze odtwarzacza wideo.`,
-        'search.menuItemTitle': `Przeciągnij ramkę wokół twarzy lub naciśnij Enter, aby przeskanować całą klatkę i wyszukać dopasowania w StashDB`,
-        'search.currentFrame': `Visage: bieżąca klatka`,
+        'search.menuItemTitle': `Sprawdź, kto jest w tej klatce. Przeciągnij ramkę wokół twarzy lub kliknij dla całej klatki.`,
+        'search.currentFrame': `Visage: rozpoznaj klatkę`,
+        'search.identifyFromImage': `Visage: rozpoznaj`,
+        'search.identifyMenuTitle': `Porównaj zdjęcie tego wykonawcy ze swoimi stash-boxami i powiąż stash ID`,
+        'search.noPerformerImage': `Nie znaleziono zdjęcia wykonawcy na tej stronie.`,
         'scene.noSprite': `Nie znaleziono arkusza sprite ani wideo podglądu dla tej sceny. Wygeneruj je w ustawieniach sceny, a następnie spróbuj ponownie.`,
         'scene.noFaces': `Nie znaleziono twarzy ani wykonawców w arkuszu sprite lub wideo podglądu tej sceny.`,
-        'scene.healthBanner': `API rozpoznawania twarzy jest nieosiągalne. Uruchom backend i spróbuj ponownie.`,
         'scene.failed': `Skanowanie sceny nie powiodło się: {error}`,
-        'scene.menuItemTitle': `Zidentyfikuj każdego wykonawcę w scenie (wymaga wygenerowanego arkusza sprite lub wideo podglądu)`,
-        'scene.wholeScene': `Visage: cała scena`,
+        'scene.menuItemTitle': `Znajdź wszystkich w tej scenie. Wymaga wygenerowanego sprite sheetu lub wideo podglądu.`,
+        'scene.wholeScene': `Visage: rozpoznaj scenę`,
+        'scene.deepScan': `Visage: głębokie skanowanie`,
+        'scene.deepScanTitle': `Skanuje klatki wideo w pełnym rozmiarze na Twoim Visage Server. Wolniejsze niż skanowanie sceny, znajduje więcej wykonawców.`,
+        'scene.deepSprite': `Szukanie twarzy w arkuszu sprite`,
+        'scene.deepFrames': `Skanowanie klatek wideo`,
+        'scene.deepNoFaces': `Nie znaleziono wykonawców w klatkach wideo tej sceny.`,
+        'scene.deepNoFile': `Ta scena nie ma pliku wideo do zeskanowania.`,
+        'scene.deepNoResult': `Głębokie skanowanie zakończyło się bez wyniku. Spróbuj ponownie.`,
+        'scene.deepUpsellTitle': `Głębokie skanowanie z Visage Server`,
+        'scene.deepUpsellBody': `Głębokie skanowanie odczytuje klatki wideo w pełnym rozmiarze z Twojego własnego Stash. Działa tylko na Visage Server, Twoim prywatnym serwerze, a nie we wspólnej usłudze Cloud. Twoje filmy zostają na Twoim komputerze. W ramach wsparcia na Patreonie.`,
+        'scene.deepRefusedOrigin': `Visage Server nie przyjmuje głębokiego skanowania z {origin}. Dodaj "{origin}" do allowed_origins w visage.toml, a potem uruchom ponownie Visage Server.`,
+        'scene.deepBusy': `Visage Server już wykonuje głębokie skanowanie. Spróbuj ponownie, gdy się zakończy.`,
+        'scene.deepUnavailable': `Głębokie skanowanie jest wyłączone na tym Visage Server. Ustaw url w visage.toml, zainstaluj ffmpeg, a potem uruchom ponownie Visage Server.`,
+        'batch.deepMenuItem': `Głębokie skanowanie z Visage`,
+        'batch.deepTitle': `Głębokie skanowanie scen: {count}`,
+        'batch.upsellCta': `Zdobądź Visage Server na Patreonie`,
+        'batch.upsellHaveServer': `Mam serwer`,
+        'batch.upsellClose': `Nie teraz`,
         'banner.changeBackend': `Zmień backend`,
         'banner.dismiss': `Odrzuć`,
         'error.dismiss': `Odrzuć`,
+        'error.retry': `Spróbuj ponownie`,
+        'error.undo': `Cofnij`,
+        'error.undone': `Zmiana cofnięta.`,
+        'error.undoFailed': `Nie udało się cofnąć: {error}`,
+        'backend.busy': `Usługa rozpoznawania twarzy jest zajęta lub się uruchamia. Spróbuj ponownie za chwilę.`,
+        'backend.serverError': `Usługa rozpoznawania twarzy napotkała problem z tym żądaniem. Spróbuj ponownie.`,
+        'backend.unreachableCloud': `Nie można połączyć się z chmurową usługą rozpoznawania twarzy. Sprawdź połączenie i spróbuj ponownie.`,
+        'backend.notBackend': `Serwer pod adresem {url} nie jest backendem Visage. Sprawdź adres w ustawieniach Visage.`,
+        'backend.unreachableLocal': `Nie można połączyć się z twoim serwerem rozpoznawania twarzy pod adresem {url}. Uruchom go i spróbuj ponownie.`,
         'firstRun.title': `Skonfiguruj backend Visage`,
         'firstRun.subtitle': `Visage wysyła obrazy twarzy do backendu w celu rozpoznania. Wybierz, gdzie go uruchomić.`,
         'firstRun.cloud': `Użyj chmury Hugging Face`,
@@ -15704,6 +18868,53 @@
         'frame.close': `Zamknij wybór klatki`,
         'frame.seekFail': `Nie udało się przewinąć odtwarzacza wideo.`,
         'frame.selectAt': `Wybierz klatkę twarzy w {time} s`,
+        'card.existing.scenes': `W scenie`,
+        'card.existing.images': `Na obrazie`,
+        'card.existing.performers': `Powiązany`,
+        'faceMatch.title.scenes': `Kto jest w tej klatce?`,
+        'faceMatch.title.images': `Kto jest na tym obrazie?`,
+        'faceMatch.title.performers': `Dopasuj tego wykonawcę`,
+        'faceMatch.showMore': `Pokaż {count} więcej`,
+        'faceMatch.showFewer': `Pokaż mniej`,
+        'faceMatch.allExisting.scenes': `Wszyscy znalezieni są już w tej scenie`,
+        'faceMatch.allExisting.images': `Wszyscy znalezieni są już na tym obrazie`,
+        'faceMatch.allExisting.performers': `Ten wykonawca jest już powiązany`,
+        'faceMatch.confirm.scenes': `Dodaj do sceny ({count})`,
+        'faceMatch.confirm.images': `Dodaj do obrazu ({count})`,
+        'faceMatch.confirm.performers': `Powiąż ({count})`,
+        'faceMatch.adding.scenes': `Dodawanie…`,
+        'faceMatch.adding.performers': `Wiązanie…`,
+        'faceMatch.toast.added.scenes': `Dodano {name} do tej sceny.`,
+        'faceMatch.toast.added.images': `Dodano {name} do tego obrazu.`,
+        'faceMatch.toast.addedMany.scenes': `Dodano wykonawców do tej sceny: {count}.`,
+        'faceMatch.toast.addedMany.images': `Dodano wykonawców do tego obrazu: {count}.`,
+        'sprite.showMore': `Pokaż mniej prawdopodobne dopasowania: {count}`,
+        'sprite.showFewer': `Ukryj mniej prawdopodobne dopasowania`,
+        'search.overlayHintImage': `Przeciągnij wokół twarzy. Kliknij lub naciśnij Enter dla całego obrazu. Esc anuluje.`,
+        'search.noFacesPerformer': `Nie znaleziono twarzy na zdjęciu tego wykonawcy.`,
+        'search.selectAgain': `Zaznacz ponownie`,
+        'search.identifyImage': `Visage: rozpoznaj obraz`,
+        'search.imageMenuTitle': `Sprawdź, kto jest na tym obrazie. Przeciągnij ramkę wokół twarzy lub kliknij dla całego obrazu.`,
+        'faceMatch.adding.images': `Dodawanie…`,
+        'sprite.confirm': `Dodaj do sceny ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Pod {url}/health nic nie ma. Usuń ścieżkę po porcie, na przykład http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Zapisz mimo to`,
+        'backendSettings.sync.off': `Synchronizacja ze Stash jest wyłączona. Dodaj url do visage.toml w folderze danych serwera, a potem uruchom ponownie Visage Server.`,
+        'backendSettings.sync.lastError': `Ostatnia synchronizacja nie powiodła się: {error}`,
+        'scene.deepReady': `Głębokie skanowanie: gotowe.`,
+        'scene.deepOffNoStash': `Głębokie skanowanie: wyłączone. Brak url Stash w visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Głębokie skanowanie: wyłączone. Nie znaleziono ffmpeg. Zainstaluj ffmpeg lub uruchom Visage Server z --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Głębokie skanowanie: wyłączone. Znaleziony ffmpeg to wersja statyczna, która nie działa ze Stash przez https. Zainstaluj ffmpeg ze swojego systemu.`,
+        'scene.deepUpdateServer': `Głębokie skanowanie: zaktualizuj Visage Server do najnowszej wersji.`,
+        'scene.deepNeedsNewerServer': `Głębokie skanowanie wymaga nowszego Visage Server. Zaktualizuj Visage Server, a potem odśwież tę stronę.`,
+        'scene.deepOriginWillRefuse': `Głębokie skanowanie odrzuci tę stronę ({origin}). Dodaj ją do allowed_origins w visage.toml, a potem uruchom ponownie Visage Server.`,
+        'scene.deepOtherStash': `Visage Server czyta z {stash_url}, a nie z tego Stash ({origin}). Ustaw url w visage.toml na ten Stash, a potem uruchom ponownie Visage Server.`,
+        'scene.serverScanFailed': `Visage Server nie mógł przeskanować tej sceny: {error}`,
+        'backend.cspBlocked': `Stash blokuje żądania do {origin}. Dodaj "{origin}" w ui.csp.connect-src w plugins/visage/visage.yml, a potem odśwież Stash. Powtarzaj to po każdej aktualizacji Visage.`,
+        'backend.mixedContent': `Stash jest otwarty przez https, więc przeglądarka blokuje adres http {url}. Udostępnij Visage Server przez https (na przykład przez swoje reverse proxy) lub otwórz Stash przez http.`,
+        'backend.loopbackRemote': `localhost oznacza to urządzenie, a nie twój serwer. W ustawieniach Visage użyj adresu sieciowego serwera, na przykład http://192.168.1.50:7860.`,
+        'batch.failedReason': `Nie przeskanowano ({count}): {reason}`,
     };
 
     // Greek.
@@ -15719,17 +18930,13 @@
         'backendSettings.hintPrefix': `Θέλετε οι εικόνες σας να παραμείνουν στο δίκτυό σας;`,
         'backendSettings.hintLink': `Εκτελέστε έναν ιδιωτικό διακομιστή μέσω του Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Η πολιτική ασφαλείας του προγράμματος περιήγησης (CSP) επιτρέπει από προεπιλογή μόνο",
-        'backendSettings.csp2': `Για να προσεγγίσετε ένα τοπικό backend σε άλλη διεύθυνση (π.χ. τη LAN IP σας), προσθέστε το στη`,
-        'backendSettings.csp3': `λίστα στο`,
-        'backendSettings.csp4': `αρχείο μέσα στον φάκελο plugins του Stash, διαφορετικά τα αιτήματα θα αποκλειστούν. Σημείωση: η ενημέρωση του Visage επανεγκαθιστά το`,
-        'backendSettings.csp5': `, οπότε αυτό πρέπει να εφαρμοστεί ξανά μετά από κάθε ενημέρωση.`,
         'backendSettings.testing': `Έλεγχος σύνδεσης…`,
         'backendSettings.testConnection': `Έλεγχος σύνδεσης`,
         'backendSettings.testingShort': `Έλεγχος…`,
         'backendSettings.cancel': `Ακύρωση`,
         'backendSettings.save': `Αποθήκευση`,
         'backendSettings.feedback.reachable': `Η σύνδεση ήταν επιτυχής. Το backend είναι έτοιμο.`,
+        'backendSettings.feedback.restart': `Η σύνδεση ήταν επιτυχής. Λήφθηκαν νέα δεδομένα. Επανεκκινήστε το Visage Server για να τα χρησιμοποιήσετε.`,
         'backendSettings.feedback.degraded': `Το backend είναι προσβάσιμο αλλά υποβαθμισμένο (τα μοντέλα ή το ευρετήριο δεν έχουν φορτωθεί).`,
         'backendSettings.feedback.unreachable': `Το backend δεν είναι προσβάσιμο. Ελέγξτε το URL και ότι το backend εκτελείται.`,
         // ---- Stash Sync ----
@@ -15743,10 +18950,7 @@
         'backendSettings.sync.alreadyRunning': `Ο συγχρονισμός είναι ήδη σε εξέλιξη`,
         'backendSettings.sync.error': `Ο συγχρονισμός απέτυχε`,
         'backendSettings.sync.connectionLost': `Η σύνδεση χάθηκε`,
-        'faceMatch.title': `ΤΡΕΧΟΝ ΚΑΡΕ`,
         'faceMatch.close': `Κλείσιμο`,
-        'faceMatch.facesSelected': `{faces} πρόσωπα βρέθηκαν · {selected} επιλέχθηκαν`,
-        'faceMatch.inScene': `· {count} στη σκηνή`,
         'faceMatch.stashboxMissing': `Δεν έχει διαμορφωθεί stash-box.`,
         'faceMatch.stashboxMissingBody': ` Προσθέστε έναν πάροχο stash-box στις Ρυθμίσεις → Πάροχοι μεταδεδομένων για να ενεργοποιήσετε την εισαγωγή ερμηνευτών.`,
         'faceMatch.stashboxWrongName': `Δεν βρέθηκε πάροχος "StashDB".`,
@@ -15754,55 +18958,33 @@
         'faceMatch.learnMore': `Μάθετε περισσότερα.`,
         'faceMatch.scanning': `Σάρωση • αναγνώριση προσώπου…`,
         'faceMatch.faceAlt': `Πρόσωπο {index}`,
-        'faceMatch.minConf': `Ελάχ. εμπ.`,
-        'faceMatch.minConfTitle': `Ελάχιστη εμπιστοσύνη: {percent}%`,
         'faceMatch.detected': `Εντοπίστηκε`,
         'faceMatch.detectedFaceAlt': `Πρόσωπο που εντοπίστηκε`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Υποστήριξη στο Patreon`,
         'faceMatch.ofSelected': `{selected} από {total} επιλέχθηκαν`,
-        'faceMatch.allInScene': `{total} πρόσωπα βρέθηκαν · όλα στη σκηνή`,
-        'faceMatch.clickToSelect': `{total} πρόσωπα βρέθηκαν · κάντε κλικ για επιλογή`,
+        'faceMatch.clickToSelect': `Κάντε κλικ σε μια αντιστοίχιση για να την επιλέξετε`,
         'faceMatch.kbSwitch': `Αλλαγή προσώπων`,
         'faceMatch.kbSelect': `Επιλογή ερμηνευτών`,
         'faceMatch.kbToggle': `Εναλλαγή επιλογής`,
         'faceMatch.kbAddInstant': `Shift+κλικ για άμεση προσθήκη`,
-        'faceMatch.selectBest': `Επιλογή καλύτερων αντιστοιχιών`,
-        'faceMatch.adding': `Προσθήκη...`,
-        'faceMatch.done': `Τέλος ({count})`,
-        'faceMatch.toast.added': `Προστέθηκε ερμηνευτής στο {target}.`,
         'faceMatch.toast.addError': `Αποτυχία προσθήκης ερμηνευτή: {error}`,
         'faceMatch.toast.noStashbox': `Δεν έχει διαμορφωθεί stash-box. Προσθέστε έναν πάροχο stash-box στις Ρυθμίσεις → Πάροχοι μεταδεδομένων για να ενεργοποιήσετε την εισαγωγή ερμηνευτών. Δείτε {url}`,
         'faceMatch.toast.noProvider': `Δεν βρέθηκε πάροχος με το όνομα "StashDB". Μετονομάστε τον πάροχό σας σε "StashDB" στις Ρυθμίσεις → Πάροχοι μεταδεδομένων για να ενεργοποιήσετε την εισαγωγή ερμηνευτών.`,
         'faceMatch.toast.configureProvider': `Διαμορφώστε έναν πάροχο stash-box στις Ρυθμίσεις → Πάροχοι μεταδεδομένων για να ενεργοποιήσετε την εισαγωγή ερμηνευτών.`,
-        'faceMatch.toast.addedMultiple': `Προστέθηκαν {count} ερμηνευτές στο {target}.`,
-        'sprite.title': `ΕΡΜΗΝΕΥΤΕΣ ΣΚΗΝΗΣ`,
+        'faceMatch.toast.linked': `Συνδέθηκαν {count} stash ID{s} με αυτόν τον ερμηνευτή.`,
+        'sprite.title': `Ποιος είναι σε αυτή τη σκηνή;`,
         'sprite.close': `Κλείσιμο`,
-        'sprite.foundConfirmed': `{found} βρέθηκαν · {confirmed} επιβεβαιώθηκαν`,
-        'sprite.confidence': `εμπιστοσύνη`,
-        'sprite.name': `όνομα`,
-        'sprite.hits': `αντιστοιχίες`,
-        'sprite.minConf': `Ελάχ. εμπ.`,
-        'sprite.minConfTitle': `Ελάχιστη εμπιστοσύνη: {percent}%`,
         'sprite.scanning': `Σάρωση Visage…`,
         'sprite.cancel': `Ακύρωση`,
         'sprite.empty': `Δεν ταυτοποιήθηκαν ερμηνευτές σε αυτό το sprite.`,
         'sprite.detectedFaceAlt': `Πρόσωπο που εντοπίστηκε`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Στη σκηνή`,
         'sprite.hitsCount': `{count} αντιστοιχίες`,
         'sprite.totalTime': `{time} συνολικά`,
-        'sprite.alreadyInScene': `Ήδη στη σκηνή`,
-        'sprite.clickToConfirm': `Κάντε κλικ για επιβεβαίωση`,
-        'sprite.confirmed': `Επιβεβαιώθηκε`,
         'sprite.supportPatreon': `Υποστήριξη στο Patreon`,
         'sprite.confirmedCount': `{confirmed} από {total} επιβεβαιώθηκαν`,
-        'sprite.shownHint': `{shown} εμφανίζονται ({total} συνολικά) · κάντε κλικ για επιβεβαίωση · ←→ πλοήγηση · Enter επιβεβαίωση`,
         'sprite.confirmHint': `Κάντε κλικ για επιβεβαίωση · ←→ πλοήγηση · Enter επιβεβαίωση`,
         'sprite.adding': `Προσθήκη...`,
-        'sprite.done': `Τέλος ({count})`,
         'gender.male': `Άνδρας`,
         'gender.female': `Γυναίκα`,
         'gender.transMale': `Τρανς άνδρας`,
@@ -15815,10 +18997,9 @@
         'card.select': `Επιλογή {name}`,
         'card.deselect': `Αποεπιλογή {name}`,
         'card.openOn': `Άνοιγμα στο {source}`,
-        'search.overlayHint': `Σύρετε για να επιλέξετε ένα πρόσωπο — Enter για σάρωση ολόκληρου του καρέ — Esc για ακύρωση`,
+        'search.overlayHint': `Σύρετε γύρω από ένα πρόσωπο. Κάντε κλικ ή πατήστε Enter για όλο το καρέ. Esc για ακύρωση.`,
         'search.noFaces': `Δεν βρέθηκαν πρόσωπα σε αυτή την επιλογή. Δοκιμάστε στενότερη περικοπή ή πατήστε Enter για σάρωση ολόκληρου του καρέ.`,
         'search.captureMediaFail': `Δεν ήταν δυνατή η λήψη του μέσου. Βεβαιωθείτε ότι η σκηνή/εικόνα έχει φορτωθεί πλήρως.`,
-        'search.healthBanner': `Το API αναγνώρισης προσώπου δεν είναι προσβάσιμο. Εκκινήστε το backend και δοκιμάστε ξανά.`,
         'search.failed': `Η αναζήτηση προσώπου απέτυχε: {error}`,
         'search.fetchImageFail': `Δεν ήταν δυνατή η λήψη εικόνας από το Stash.`,
         'search.captureFail': `Αποτυχία λήψης εικόνας: {error}`,
@@ -15826,17 +19007,45 @@
         'search.captureFrameFail': `Δεν ήταν δυνατή η λήψη του τρέχοντος καρέ.`,
         'search.captureFrameFail2': `Αποτυχία λήψης του τρέχοντος καρέ.`,
         'search.selectFaceVideo': `Επιλέξτε ένα πρόσωπο στην περιοχή του προγράμματος αναπαραγωγής βίντεο.`,
-        'search.menuItemTitle': `Σύρετε ένα πλαίσιο γύρω από ένα πρόσωπο ή πατήστε Enter για σάρωση ολόκληρου του καρέ, για αναζήτηση αντιστοιχιών στο StashDB`,
-        'search.currentFrame': `Visage: Τρέχον καρέ`,
+        'search.menuItemTitle': `Βρείτε ποιος είναι σε αυτό το καρέ. Σύρετε ένα πλαίσιο γύρω από ένα πρόσωπο ή κάντε κλικ για όλο το καρέ.`,
+        'search.currentFrame': `Visage: Αναγνώριση καρέ`,
+        'search.identifyFromImage': `Visage: Αναγνώριση`,
+        'search.identifyMenuTitle': `Σύγκριση της εικόνας αυτού του performer με τα stash-box σας και σύνδεση του stash ID`,
+        'search.noPerformerImage': `Δεν βρέθηκε εικόνα ερμηνευτή σε αυτήν τη σελίδα.`,
         'scene.noSprite': `Δεν βρέθηκε φύλλο sprite ή βίντεο προεπισκόπησης για αυτή τη σκηνή. Δημιουργήστε τα στις ρυθμίσεις Scene και δοκιμάστε ξανά.`,
         'scene.noFaces': `Δεν βρέθηκαν πρόσωπα ή ερμηνευτές στο φύλλο sprite ή στο βίντεο προεπισκόπησης αυτής της σκηνής.`,
-        'scene.healthBanner': `Το API αναγνώρισης προσώπου δεν είναι προσβάσιμο. Εκκινήστε το backend και δοκιμάστε ξανά.`,
         'scene.failed': `Η σάρωση σκηνής απέτυχε: {error}`,
-        'scene.menuItemTitle': `Ταυτοποιήστε κάθε ερμηνευτή στη σκηνή (απαιτεί δημιουργημένο φύλλο sprite ή βίντεο προεπισκόπησης)`,
-        'scene.wholeScene': `Visage: Ολόκληρη σκηνή`,
+        'scene.menuItemTitle': `Βρείτε όλους σε αυτή τη σκηνή. Απαιτείται sprite sheet ή βίντεο προεπισκόπησης.`,
+        'scene.wholeScene': `Visage: Αναγνώριση σκηνής`,
+        'scene.deepScan': `Visage: Σάρωση σε βάθος`,
+        'scene.deepScanTitle': `Σαρώνει καρέ βίντεο σε πλήρες μέγεθος στον Visage Server σας. Πιο αργή από τη σάρωση σκηνής, βρίσκει περισσότερους ερμηνευτές.`,
+        'scene.deepSprite': `Αναζήτηση προσώπων στο φύλλο sprite`,
+        'scene.deepFrames': `Σάρωση καρέ βίντεο`,
+        'scene.deepNoFaces': `Δεν βρέθηκαν ερμηνευτές στα καρέ βίντεο αυτής της σκηνής.`,
+        'scene.deepNoFile': `Αυτή η σκηνή δεν έχει αρχείο βίντεο για σάρωση.`,
+        'scene.deepNoResult': `Η σάρωση σε βάθος τελείωσε χωρίς αποτέλεσμα. Δοκιμάστε ξανά.`,
+        'scene.deepUpsellTitle': `Σάρωση σε βάθος με Visage Server`,
+        'scene.deepUpsellBody': `Η σάρωση σε βάθος διαβάζει καρέ βίντεο σε πλήρες μέγεθος από το δικό σας Stash. Λειτουργεί μόνο στον Visage Server, τον ιδιωτικό σας διακομιστή, όχι στο κοινόχρηστο Cloud. Τα βίντεό σας μένουν στον υπολογιστή σας. Περιλαμβάνεται με την υποστήριξη στο Patreon.`,
+        'scene.deepRefusedOrigin': `Το Visage Server δεν δέχεται σάρωση σε βάθος από {origin}. Προσθέστε το "{origin}" στο allowed_origins στο visage.toml και μετά επανεκκινήστε το Visage Server.`,
+        'scene.deepBusy': `Το Visage Server εκτελεί ήδη μια σάρωση σε βάθος. Δοκιμάστε ξανά όταν τελειώσει.`,
+        'scene.deepUnavailable': `Η σάρωση σε βάθος είναι απενεργοποιημένη σε αυτό το Visage Server. Ορίστε url στο visage.toml, εγκαταστήστε το ffmpeg και μετά επανεκκινήστε το Visage Server.`,
+        'batch.deepMenuItem': `Σάρωση σε βάθος με Visage`,
+        'batch.deepTitle': `Σάρωση σε βάθος σκηνών: {count}`,
+        'batch.upsellCta': `Αποκτήστε τον Visage Server στο Patreon`,
+        'batch.upsellHaveServer': `Έχω διακομιστή`,
+        'batch.upsellClose': `Όχι τώρα`,
         'banner.changeBackend': `Αλλαγή backend`,
         'banner.dismiss': `Απόρριψη`,
         'error.dismiss': `Απόρριψη`,
+        'error.retry': `Δοκιμάστε ξανά`,
+        'error.undo': `Αναίρεση`,
+        'error.undone': `Η αλλαγή αναιρέθηκε.`,
+        'error.undoFailed': `Η αναίρεση απέτυχε: {error}`,
+        'backend.busy': `Η υπηρεσία αναγνώρισης προσώπου είναι απασχολημένη ή ξεκινά. Δοκιμάστε ξανά σε λίγο.`,
+        'backend.serverError': `Η υπηρεσία αναγνώρισης προσώπου είχε πρόβλημα με αυτό το αίτημα. Δοκιμάστε ξανά.`,
+        'backend.unreachableCloud': `Η υπηρεσία αναγνώρισης προσώπου στο cloud δεν είναι προσβάσιμη. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.`,
+        'backend.notBackend': `Ο διακομιστής στο {url} δεν είναι backend του Visage. Ελέγξτε τη διεύθυνση στις ρυθμίσεις του Visage.`,
+        'backend.unreachableLocal': `Ο διακομιστής αναγνώρισης προσώπου στο {url} δεν είναι προσβάσιμος. Εκκινήστε τον και δοκιμάστε ξανά.`,
         'firstRun.title': `Ρυθμίστε το backend του Visage`,
         'firstRun.subtitle': `Το Visage στέλνει εικόνες προσώπων σε ένα backend για αναγνώριση. Επιλέξτε πού θα το εκτελέσετε.`,
         'firstRun.cloud': `Χρήση cloud Hugging Face`,
@@ -15852,6 +19061,53 @@
         'frame.close': `Κλείσιμο επιλογέα καρέ`,
         'frame.seekFail': `Αποτυχία μετάβασης στο πρόγραμμα αναπαραγωγής βίντεο.`,
         'frame.selectAt': `Επιλογή καρέ προσώπου στο {time}s`,
+        'card.existing.scenes': `Στη σκηνή`,
+        'card.existing.images': `Στην εικόνα`,
+        'card.existing.performers': `Συνδεδεμένο`,
+        'faceMatch.title.scenes': `Ποιος είναι σε αυτό το καρέ;`,
+        'faceMatch.title.images': `Ποιος είναι σε αυτή την εικόνα;`,
+        'faceMatch.title.performers': `Αντιστοίχιση αυτού του performer`,
+        'faceMatch.showMore': `Εμφάνιση {count} ακόμη`,
+        'faceMatch.showFewer': `Εμφάνιση λιγότερων`,
+        'faceMatch.allExisting.scenes': `Όλοι όσοι βρέθηκαν είναι ήδη στη σκηνή`,
+        'faceMatch.allExisting.images': `Όλοι όσοι βρέθηκαν είναι ήδη στην εικόνα`,
+        'faceMatch.allExisting.performers': `Αυτός ο performer είναι ήδη συνδεδεμένος`,
+        'faceMatch.confirm.scenes': `Προσθήκη στη σκηνή ({count})`,
+        'faceMatch.confirm.images': `Προσθήκη στην εικόνα ({count})`,
+        'faceMatch.confirm.performers': `Σύνδεση ({count})`,
+        'faceMatch.adding.scenes': `Προσθήκη…`,
+        'faceMatch.adding.performers': `Σύνδεση…`,
+        'faceMatch.toast.added.scenes': `Ο/Η {name} προστέθηκε στη σκηνή.`,
+        'faceMatch.toast.added.images': `Ο/Η {name} προστέθηκε στην εικόνα.`,
+        'faceMatch.toast.addedMany.scenes': `Προστέθηκαν {count} performers στη σκηνή.`,
+        'faceMatch.toast.addedMany.images': `Προστέθηκαν {count} performers στην εικόνα.`,
+        'sprite.showMore': `Εμφάνιση {count} λιγότερο πιθανών αντιστοιχίσεων`,
+        'sprite.showFewer': `Απόκρυψη λιγότερο πιθανών αντιστοιχίσεων`,
+        'search.overlayHintImage': `Σύρετε γύρω από ένα πρόσωπο. Κάντε κλικ ή πατήστε Enter για όλη την εικόνα. Esc για ακύρωση.`,
+        'search.noFacesPerformer': `Δεν βρέθηκε πρόσωπο στην εικόνα αυτού του performer.`,
+        'search.selectAgain': `Επιλογή ξανά`,
+        'search.identifyImage': `Visage: Αναγνώριση εικόνας`,
+        'search.imageMenuTitle': `Βρείτε ποιος είναι σε αυτή την εικόνα. Σύρετε ένα πλαίσιο γύρω από ένα πρόσωπο ή κάντε κλικ για όλη την εικόνα.`,
+        'faceMatch.adding.images': `Προσθήκη…`,
+        'sprite.confirm': `Προσθήκη στη σκηνή ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Δεν υπάρχει τίποτα στο {url}/health. Αφαιρέστε κάθε διαδρομή μετά τη θύρα, για παράδειγμα http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Αποθήκευση ούτως ή άλλως`,
+        'backendSettings.sync.off': `Ο συγχρονισμός Stash είναι απενεργοποιημένος. Προσθέστε url στο visage.toml στον φάκελο δεδομένων του διακομιστή και μετά επανεκκινήστε το Visage Server.`,
+        'backendSettings.sync.lastError': `Ο τελευταίος συγχρονισμός απέτυχε: {error}`,
+        'scene.deepReady': `Σάρωση σε βάθος: έτοιμη.`,
+        'scene.deepOffNoStash': `Σάρωση σε βάθος: απενεργοποιημένη. Δεν υπάρχει url του Stash στο visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Σάρωση σε βάθος: απενεργοποιημένη. Το ffmpeg δεν βρέθηκε. Εγκαταστήστε το ffmpeg ή ξεκινήστε το Visage Server με --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Σάρωση σε βάθος: απενεργοποιημένη. Το ffmpeg που βρέθηκε είναι στατική έκδοση, που αποτυγχάνει με Stash μέσω https. Εγκαταστήστε το ffmpeg του συστήματός σας.`,
+        'scene.deepUpdateServer': `Σάρωση σε βάθος: ενημερώστε το Visage Server στην πιο πρόσφατη έκδοση.`,
+        'scene.deepNeedsNewerServer': `Η σάρωση σε βάθος χρειάζεται νεότερο Visage Server. Ενημερώστε το Visage Server και μετά φορτώστε ξανά αυτή τη σελίδα.`,
+        'scene.deepOriginWillRefuse': `Η σάρωση σε βάθος θα απορρίψει αυτή τη σελίδα ({origin}). Προσθέστε τη στο allowed_origins στο visage.toml και μετά επανεκκινήστε το Visage Server.`,
+        'scene.deepOtherStash': `Το Visage Server διαβάζει από το {stash_url}, όχι από αυτό το Stash ({origin}). Ορίστε το url στο visage.toml σε αυτό το Stash και μετά επανεκκινήστε το Visage Server.`,
+        'scene.serverScanFailed': `Το Visage Server δεν μπόρεσε να σαρώσει αυτή τη σκηνή: {error}`,
+        'backend.cspBlocked': `Το Stash μπλοκάρει τα αιτήματα προς {origin}. Προσθέστε το "{origin}" στο ui.csp.connect-src στο plugins/visage/visage.yml και μετά φορτώστε ξανά το Stash. Επαναλάβετε μετά από κάθε ενημέρωση του Visage.`,
+        'backend.mixedContent': `Το Stash είναι ανοιχτό μέσω https, οπότε ο browser μπλοκάρει τη διεύθυνση http {url}. Διαθέστε το Visage Server μέσω https (για παράδειγμα μέσω του reverse proxy σας) ή ανοίξτε το Stash μέσω http.`,
+        'backend.loopbackRemote': `Το localhost σημαίνει αυτή τη συσκευή, όχι τον διακομιστή σας. Στις ρυθμίσεις του Visage, χρησιμοποιήστε τη διεύθυνση δικτύου του διακομιστή, για παράδειγμα http://192.168.1.50:7860.`,
+        'batch.failedReason': `Δεν σαρώθηκαν ({count}): {reason}`,
     };
 
     const ja = {
@@ -15866,17 +19122,13 @@
         'backendSettings.hintPrefix': `画像を自分のネットワーク内に留めたいですか？`,
         'backendSettings.hintLink': `Patreon でプライベートサーバーを実行`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `ブラウザのセキュリティポリシー（CSP）は既定で`,
-        'backendSettings.csp2': `のみ許可します。別のアドレス（例：LAN IP）にあるローカルバックエンドに接続するには、それを`,
-        'backendSettings.csp3': `内の`,
-        'backendSettings.csp4': `ファイルのリストに追加してください。このファイルは Stash プラグインフォルダにあります。追加しないとリクエストはブロックされます。注意：Visage を更新すると`,
-        'backendSettings.csp5': `が再インストールされるため、更新のたびに再適用する必要があります。`,
         'backendSettings.testing': `接続をテスト中…`,
         'backendSettings.testConnection': `接続をテスト`,
         'backendSettings.testingShort': `テスト中…`,
         'backendSettings.cancel': `キャンセル`,
         'backendSettings.save': `保存`,
         'backendSettings.feedback.reachable': `接続に成功しました。バックエンドは利用可能です。`,
+        'backendSettings.feedback.restart': `接続に成功しました。新しいデータをダウンロードしました。使用するには Visage Server を再起動してください。`,
         'backendSettings.feedback.degraded': `バックエンドには接続できますが、機能が制限されています（モデルまたはインデックスが読み込まれていません）。`,
         'backendSettings.feedback.unreachable': `バックエンドに接続できません。URL を確認し、バックエンドが実行中であることを確認してください。`,
         // ---- Stash Sync ----
@@ -15890,10 +19142,7 @@
         'backendSettings.sync.alreadyRunning': `同期はすでに進行中です`,
         'backendSettings.sync.error': `同期に失敗しました`,
         'backendSettings.sync.connectionLost': `接続が切断されました`,
-        'faceMatch.title': `現在のフレーム`,
         'faceMatch.close': `閉じる`,
-        'faceMatch.facesSelected': `{faces} 個の顔を検出 · {selected} 個を選択`,
-        'faceMatch.inScene': `· シーン内 {count}`,
         'faceMatch.stashboxMissing': `stash-box が設定されていません。`,
         'faceMatch.stashboxMissingBody': ` 設定 → メタデータプロバイダーで stash-box プロバイダーを追加すると、パフォーマーのインポートが可能になります。`,
         'faceMatch.stashboxWrongName': `「StashDB」プロバイダーが見つかりません。`,
@@ -15901,55 +19150,33 @@
         'faceMatch.learnMore': `詳細はこちら。`,
         'faceMatch.scanning': `スキャン中 · 顔認識…`,
         'faceMatch.faceAlt': `顔 {index}`,
-        'faceMatch.minConf': `最小信頼度`,
-        'faceMatch.minConfTitle': `最小信頼度：{percent}%`,
         'faceMatch.detected': `検出済み`,
         'faceMatch.detectedFaceAlt': `検出された顔`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Patreon で支援する`,
         'faceMatch.ofSelected': `{total} 個中 {selected} 個を選択`,
-        'faceMatch.allInScene': `{total} 個の顔を検出 · すべてシーン内`,
-        'faceMatch.clickToSelect': `{total} 個の顔を検出 · クリックして選択`,
+        'faceMatch.clickToSelect': `候補をクリックして選択`,
         'faceMatch.kbSwitch': `顔を切り替え`,
         'faceMatch.kbSelect': `パフォーマーを選択`,
         'faceMatch.kbToggle': `選択を切り替え`,
         'faceMatch.kbAddInstant': `Shift+クリックで即座に追加`,
-        'faceMatch.selectBest': `最良の一致を選択`,
-        'faceMatch.adding': `追加中...`,
-        'faceMatch.done': `完了（{count}）`,
-        'faceMatch.toast.added': `パフォーマーを {target} に追加しました。`,
         'faceMatch.toast.addError': `パフォーマーの追加に失敗しました：{error}`,
         'faceMatch.toast.noStashbox': `stash-box が設定されていません。設定 → メタデータプロバイダーで stash-box プロバイダーを追加すると、パフォーマーのインポートが可能になります。参照：{url}`,
         'faceMatch.toast.noProvider': `「StashDB」という名前のプロバイダーが見つかりません。設定 → メタデータプロバイダーでプロバイダーの名前を「StashDB」に変更すると、パフォーマーのインポートが可能になります。`,
         'faceMatch.toast.configureProvider': `設定 → メタデータプロバイダーで stash-box プロバイダーを設定すると、パフォーマーのインポートが可能になります。`,
-        'faceMatch.toast.addedMultiple': `{count} 人のパフォーマー{s}を {target} に追加しました。`,
-        'sprite.title': `シーンのパフォーマー`,
+        'faceMatch.toast.linked': `{count} 件の stash ID{s}をこのパフォーマーに関連付けました。`,
+        'sprite.title': `このシーンに写っているのは?`,
         'sprite.close': `閉じる`,
-        'sprite.foundConfirmed': `{found} 件検出 · {confirmed} 件確定`,
-        'sprite.confidence': `信頼度`,
-        'sprite.name': `名前`,
-        'sprite.hits': `ヒット`,
-        'sprite.minConf': `最小信頼度`,
-        'sprite.minConfTitle': `最小信頼度：{percent}%`,
         'sprite.scanning': `Visage スキャン中…`,
         'sprite.cancel': `キャンセル`,
         'sprite.empty': `このスプライトで特定されたパフォーマーはありません。`,
         'sprite.detectedFaceAlt': `検出された顔`,
-        'sprite.spriteLabel': `スプライト`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `シーン内`,
         'sprite.hitsCount': `{count} ヒット{s}`,
         'sprite.totalTime': `合計 {time}`,
-        'sprite.alreadyInScene': `すでにシーン内`,
-        'sprite.clickToConfirm': `クリックして確定`,
-        'sprite.confirmed': `確定済み`,
         'sprite.supportPatreon': `Patreon で支援する`,
         'sprite.confirmedCount': `{total} 件中 {confirmed} 件を確定`,
-        'sprite.shownHint': `{shown} 件を表示（計 {total} 件）· クリックして確定 · ←→ ナビゲート · Enter で確定`,
         'sprite.confirmHint': `クリックして確定 · ←→ ナビゲート · Enter で確定`,
         'sprite.adding': `追加中...`,
-        'sprite.done': `完了（{count}）`,
         'gender.male': `男性`,
         'gender.female': `女性`,
         'gender.transMale': `トランスジェンダー男性`,
@@ -15962,10 +19189,9 @@
         'card.select': `{name} を選択`,
         'card.deselect': `{name} の選択を解除`,
         'card.openOn': `{source} で開く`,
-        'search.overlayHint': `ドラッグして顔を選択 — Enter でフレーム全体をスキャン — Esc でキャンセル`,
+        'search.overlayHint': `顔の周りをドラッグします。クリックまたは Enter でフレーム全体。Esc でキャンセル。`,
         'search.noFaces': `その選択範囲では顔が見つかりませんでした。より狭く切り取ってみるか、Enter を押してフレーム全体をスキャンしてください。`,
         'search.captureMediaFail': `メディアをキャプチャできませんでした。シーン/画像が完全に読み込まれていることを確認してください。`,
-        'search.healthBanner': `顔認識 API に接続できません。バックエンドを起動して、もう一度お試しください。`,
         'search.failed': `顔の検索に失敗しました：{error}`,
         'search.fetchImageFail': `Stash から画像を取得できませんでした。`,
         'search.captureFail': `画像のキャプチャに失敗しました：{error}`,
@@ -15973,17 +19199,45 @@
         'search.captureFrameFail': `現在のフレームをキャプチャできませんでした。`,
         'search.captureFrameFail2': `現在のフレームのキャプチャに失敗しました。`,
         'search.selectFaceVideo': `ビデオプレーヤー領域内の顔を選択してください。`,
-        'search.menuItemTitle': `顔の周りにボックスをドラッグするか、Enter を押してフレーム全体をスキャンし、StashDB で一致を検索します`,
-        'search.currentFrame': `Visage：現在のフレーム`,
+        'search.menuItemTitle': `このフレームに誰が写っているか調べます。顔の周りを囲むか、クリックでフレーム全体。`,
+        'search.currentFrame': `Visage: フレームを識別`,
+        'search.identifyFromImage': `Visage: 識別`,
+        'search.identifyMenuTitle': `このパフォーマーの画像を stash-box と照合し、stash ID をリンク`,
+        'search.noPerformerImage': `このページにパフォーマーの画像が見つかりませんでした。`,
         'scene.noSprite': `このシーンにはスプライトシートまたはプレビュービデオがありません。シーン設定で生成してから、もう一度お試しください。`,
         'scene.noFaces': `このシーンのスプライトシートまたはプレビュービデオに顔やパフォーマーが見つかりませんでした。`,
-        'scene.healthBanner': `顔認識 API に接続できません。バックエンドを起動して、もう一度お試しください。`,
         'scene.failed': `シーンのスキャンに失敗しました：{error}`,
-        'scene.menuItemTitle': `シーン内のすべてのパフォーマーを特定します（生成されたスプライトシートまたはプレビュービデオが必要です）`,
-        'scene.wholeScene': `Visage：シーン全体`,
+        'scene.menuItemTitle': `このシーンの全員を探します。生成済みのスプライトシートかプレビュー動画が必要です。`,
+        'scene.wholeScene': `Visage: シーンを識別`,
+        'scene.deepScan': `Visage: ディープスキャン`,
+        'scene.deepScanTitle': `Visage Server でフルサイズの動画フレームをスキャンします。シーンのスキャンより遅いですが、より多くのパフォーマーが見つかります。`,
+        'scene.deepSprite': `スプライトシートで顔を探しています`,
+        'scene.deepFrames': `動画フレームをスキャンしています`,
+        'scene.deepNoFaces': `このシーンの動画フレームにパフォーマーが見つかりませんでした。`,
+        'scene.deepNoFile': `このシーンにはスキャンする動画ファイルがありません。`,
+        'scene.deepNoResult': `ディープスキャンは結果なしで終了しました。もう一度お試しください。`,
+        'scene.deepUpsellTitle': `Visage Server でディープスキャン`,
+        'scene.deepUpsellBody': `ディープスキャンは、ご自身の Stash からフルサイズの動画フレームを読み込みます。共有の Cloud ではなく、プライベートサーバーである Visage Server でのみ動作します。動画はお使いのマシンから出ません。Patreon でのサポートで利用できます。`,
+        'scene.deepRefusedOrigin': `Visage Server は {origin} からのディープスキャンを受け付けません。visage.toml の allowed_origins に "{origin}" を追加し、Visage Server を再起動してください。`,
+        'scene.deepBusy': `Visage Server はすでにディープスキャンを実行中です。終了してからもう一度お試しください。`,
+        'scene.deepUnavailable': `この Visage Server ではディープスキャンが無効です。visage.toml に url を設定し、ffmpeg をインストールしてから Visage Server を再起動してください。`,
+        'batch.deepMenuItem': `Visage でディープスキャン`,
+        'batch.deepTitle': `{count} 件のシーンをディープスキャン中`,
+        'batch.upsellCta': `Patreon で Visage Server を入手`,
+        'batch.upsellHaveServer': `サーバーを持っています`,
+        'batch.upsellClose': `後で`,
         'banner.changeBackend': `バックエンドを変更`,
         'banner.dismiss': `閉じる`,
         'error.dismiss': `閉じる`,
+        'error.retry': `再試行`,
+        'error.undo': `元に戻す`,
+        'error.undone': `変更を元に戻しました。`,
+        'error.undoFailed': `元に戻せませんでした: {error}`,
+        'backend.busy': `顔認識サービスがビジー状態か起動中です。しばらくしてからもう一度お試しください。`,
+        'backend.serverError': `顔認識サービスでこのリクエストの処理中に問題が発生しました。もう一度お試しください。`,
+        'backend.unreachableCloud': `クラウドの顔認識サービスに接続できません。接続を確認して、もう一度お試しください。`,
+        'backend.notBackend': `{url} のサーバーは Visage バックエンドではありません。Visage の設定でアドレスを確認してください。`,
+        'backend.unreachableLocal': `{url} の顔認識サーバーに接続できません。サーバーを起動して、もう一度お試しください。`,
         'firstRun.title': `Visage バックエンドを設定する`,
         'firstRun.subtitle': `Visage は顔画像をバックエンドに送信して認識を行います。実行場所を選択してください。`,
         'firstRun.cloud': `Hugging Face クラウドを使用`,
@@ -15999,6 +19253,53 @@
         'frame.close': `フレームセレクターを閉じる`,
         'frame.seekFail': `ビデオプレーヤーをシークできませんでした。`,
         'frame.selectAt': `{time} 秒の顔フレームを選択`,
+        'card.existing.scenes': `シーン内`,
+        'card.existing.images': `画像内`,
+        'card.existing.performers': `リンク済み`,
+        'faceMatch.title.scenes': `このフレームに写っているのは?`,
+        'faceMatch.title.images': `この画像に写っているのは?`,
+        'faceMatch.title.performers': `このパフォーマーを照合`,
+        'faceMatch.showMore': `さらに{count}件表示`,
+        'faceMatch.showFewer': `表示を減らす`,
+        'faceMatch.allExisting.scenes': `見つかった全員がすでにこのシーンにいます`,
+        'faceMatch.allExisting.images': `見つかった全員がすでにこの画像にいます`,
+        'faceMatch.allExisting.performers': `このパフォーマーはリンク済みです`,
+        'faceMatch.confirm.scenes': `シーンに追加 ({count})`,
+        'faceMatch.confirm.images': `画像に追加 ({count})`,
+        'faceMatch.confirm.performers': `リンク ({count})`,
+        'faceMatch.adding.scenes': `追加中…`,
+        'faceMatch.adding.performers': `リンク中…`,
+        'faceMatch.toast.added.scenes': `{name} をこのシーンに追加しました。`,
+        'faceMatch.toast.added.images': `{name} をこの画像に追加しました。`,
+        'faceMatch.toast.addedMany.scenes': `{count} 人のパフォーマーをこのシーンに追加しました。`,
+        'faceMatch.toast.addedMany.images': `{count} 人のパフォーマーをこの画像に追加しました。`,
+        'sprite.showMore': `可能性の低い候補を{count}件表示`,
+        'sprite.showFewer': `可能性の低い候補を隠す`,
+        'search.overlayHintImage': `顔の周りをドラッグします。クリックまたは Enter で画像全体。Esc でキャンセル。`,
+        'search.noFacesPerformer': `このパフォーマーの画像に顔が見つかりませんでした。`,
+        'search.selectAgain': `もう一度選択`,
+        'search.identifyImage': `Visage: 画像を識別`,
+        'search.imageMenuTitle': `この画像に誰が写っているか調べます。顔の周りを囲むか、クリックで画像全体。`,
+        'faceMatch.adding.images': `追加中…`,
+        'sprite.confirm': `シーンに追加 ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `{url}/health には何もありません。ポート番号より後ろのパスを削除してください。例: http://192.168.1.50:7860`,
+        'backendSettings.saveAnyway': `このまま保存`,
+        'backendSettings.sync.off': `Stash 同期はオフです。サーバーのデータフォルダにある visage.toml に url を追加し、Visage Server を再起動してください。`,
+        'backendSettings.sync.lastError': `前回の同期に失敗しました: {error}`,
+        'scene.deepReady': `ディープスキャン: 使用できます。`,
+        'scene.deepOffNoStash': `ディープスキャン: オフ。visage.toml に Stash の url がありません。`,
+        'scene.deepOffNoFfmpeg': `ディープスキャン: オフ。ffmpeg が見つかりません。ffmpeg をインストールするか、--ffmpeg <path> を付けて Visage Server を起動してください。`,
+        'scene.deepOffStaticFfmpeg': `ディープスキャン: オフ。見つかった ffmpeg は静的ビルドで、https の Stash では失敗します。システムの ffmpeg をインストールしてください。`,
+        'scene.deepUpdateServer': `ディープスキャン: Visage Server を最新バージョンに更新してください。`,
+        'scene.deepNeedsNewerServer': `ディープスキャンには新しい Visage Server が必要です。Visage Server を更新してから、このページを再読み込みしてください。`,
+        'scene.deepOriginWillRefuse': `ディープスキャンはこのページ ({origin}) を拒否します。visage.toml の allowed_origins に追加し、Visage Server を再起動してください。`,
+        'scene.deepOtherStash': `Visage Server はこの Stash ({origin}) ではなく {stash_url} から読み込んでいます。visage.toml の url をこの Stash に設定し、Visage Server を再起動してください。`,
+        'scene.serverScanFailed': `Visage Server はこのシーンをスキャンできませんでした: {error}`,
+        'backend.cspBlocked': `Stash は {origin} へのリクエストをブロックしています。plugins/visage/visage.yml の ui.csp.connect-src に "{origin}" を追加し、Stash を再読み込みしてください。Visage を更新するたびにやり直してください。`,
+        'backend.mixedContent': `Stash が https で開かれているため、ブラウザは http のアドレス {url} をブロックします。Visage Server を https で公開する (例: リバースプロキシ経由) か、Stash を http で開いてください。`,
+        'backend.loopbackRemote': `localhost はこのデバイスを指し、サーバーではありません。Visage の設定でサーバーのネットワークアドレスを使ってください。例: http://192.168.1.50:7860`,
+        'batch.failedReason': `スキャンできませんでした ({count} 件): {reason}`,
     };
 
     // Swedish.
@@ -16014,17 +19315,13 @@
         'backendSettings.hintPrefix': `Vill du att dina bilder ska stanna i ditt nätverk?`,
         'backendSettings.hintLink': `Kör en privat server via Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': "Webbläsarens säkerhetspolicy (CSP) tillåter endast",
-        'backendSettings.csp2': `som standard. För att nå en lokal backend på en annan adress (t.ex. din LAN-IP) måste du lägga till den i`,
-        'backendSettings.csp3': `listan i`,
-        'backendSettings.csp4': `-filen i din Stash plugins-mapp, annars blockeras förfrågningarna. Observera: uppdatering av Visage installerar om`,
-        'backendSettings.csp5': `, så detta måste göras om efter varje uppdatering.`,
         'backendSettings.testing': `Testar anslutning…`,
         'backendSettings.testConnection': `Testa anslutning`,
         'backendSettings.testingShort': `Testar…`,
         'backendSettings.cancel': `Avbryt`,
         'backendSettings.save': `Spara`,
         'backendSettings.feedback.reachable': `Anslutningen lyckades. Backend är redo.`,
+        'backendSettings.feedback.restart': `Anslutningen lyckades. Nya data har laddats ned. Starta om Visage Server för att använda dem.`,
         'backendSettings.feedback.degraded': `Backend är nåbar men försämrad (modeller eller index är inte inlästa).`,
         'backendSettings.feedback.unreachable': `Backend är onåbar. Kontrollera URL:en och att backend körs.`,
         // ---- Stash Sync ----
@@ -16038,10 +19335,7 @@
         'backendSettings.sync.alreadyRunning': `Synkronisering pågår redan`,
         'backendSettings.sync.error': `Synkronisering misslyckades`,
         'backendSettings.sync.connectionLost': `Anslutningen bröts`,
-        'faceMatch.title': `AKTUELL RUTA`,
         'faceMatch.close': `Stäng`,
-        'faceMatch.facesSelected': `{faces} ansikten hittade · {selected} valda`,
-        'faceMatch.inScene': `· {count} i scen`,
         'faceMatch.stashboxMissing': `Ingen stash-box konfigurerad.`,
         'faceMatch.stashboxMissingBody': ` Lägg till en stash-box-leverantör under Inställningar → Metadata-leverantörer för att aktivera performer-import.`,
         'faceMatch.stashboxWrongName': `Ingen "StashDB"-leverantör hittades.`,
@@ -16049,55 +19343,33 @@
         'faceMatch.learnMore': `Läs mer.`,
         'faceMatch.scanning': `Skannar • ansiktsigenkänning…`,
         'faceMatch.faceAlt': `Ansikte {index}`,
-        'faceMatch.minConf': `Min. konf.`,
-        'faceMatch.minConfTitle': `Minsta förtroende: {percent}%`,
         'faceMatch.detected': `Upptäckt`,
         'faceMatch.detectedFaceAlt': `Upptäckt ansikte`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Stöd på Patreon`,
         'faceMatch.ofSelected': `{selected} av {total} valda`,
-        'faceMatch.allInScene': `{total} ansikten hittade · alla i scen`,
-        'faceMatch.clickToSelect': `{total} ansikten hittade · klicka för att välja`,
+        'faceMatch.clickToSelect': `Klicka på en träff för att välja den`,
         'faceMatch.kbSwitch': `Byt ansikten`,
         'faceMatch.kbSelect': `Välj performers`,
         'faceMatch.kbToggle': `Växla markering`,
         'faceMatch.kbAddInstant': `Shift+klick för att lägga till direkt`,
-        'faceMatch.selectBest': `Välj bästa matchningar`,
-        'faceMatch.adding': `Lägger till...`,
-        'faceMatch.done': `Klar ({count})`,
-        'faceMatch.toast.added': `Lade till performer i {target}.`,
         'faceMatch.toast.addError': `Misslyckades att lägga till performer: {error}`,
         'faceMatch.toast.noStashbox': `Ingen stash-box konfigurerad. Lägg till en stash-box-leverantör under Inställningar → Metadata-leverantörer för att aktivera performer-import. Se {url}`,
         'faceMatch.toast.noProvider': `Ingen leverantör med namnet "StashDB" hittades. Byt namn på leverantören till "StashDB" under Inställningar → Metadata-leverantörer för att aktivera performer-import.`,
         'faceMatch.toast.configureProvider': `Konfigurera en stash-box-leverantör under Inställningar → Metadata-leverantörer för att aktivera performer-import.`,
-        'faceMatch.toast.addedMultiple': `Lade till {count} performers i {target}.`,
-        'sprite.title': `SCEN-PERFORMERS`,
+        'faceMatch.toast.linked': `Länkade {count} stash-ID{s} till denna performer.`,
+        'sprite.title': `Vem är i den här scenen?`,
         'sprite.close': `Stäng`,
-        'sprite.foundConfirmed': `{found} hittade · {confirmed} bekräftade`,
-        'sprite.confidence': `förtroende`,
-        'sprite.name': `namn`,
-        'sprite.hits': `träffar`,
-        'sprite.minConf': `Min. konf.`,
-        'sprite.minConfTitle': `Minsta förtroende: {percent}%`,
         'sprite.scanning': `Visage skannar…`,
         'sprite.cancel': `Avbryt`,
         'sprite.empty': `Inga performers identifierades i denna sprite.`,
         'sprite.detectedFaceAlt': `Upptäckt ansikte`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `I scen`,
         'sprite.hitsCount': `{count} träff`,
         'sprite.totalTime': `{time} totalt`,
-        'sprite.alreadyInScene': `Redan i scen`,
-        'sprite.clickToConfirm': `Klicka för att bekräfta`,
-        'sprite.confirmed': `Bekräftad`,
         'sprite.supportPatreon': `Stöd på Patreon`,
         'sprite.confirmedCount': `{confirmed} av {total} bekräftade`,
-        'sprite.shownHint': `{shown} visade ({total} totalt) · klicka för att bekräfta · ←→ navigera · Enter bekräfta`,
         'sprite.confirmHint': `Klicka för att bekräfta · ←→ navigera · Enter bekräfta`,
         'sprite.adding': `Lägger till...`,
-        'sprite.done': `Klar ({count})`,
         'gender.male': `Man`,
         'gender.female': `Kvinna`,
         'gender.transMale': `Transperson man`,
@@ -16110,10 +19382,9 @@
         'card.select': `Välj {name}`,
         'card.deselect': `Avmarkera {name}`,
         'card.openOn': `Öppna på {source}`,
-        'search.overlayHint': `Dra för att välja ett ansikte — Enter för att skanna hela rutan — Esc för att avbryta`,
+        'search.overlayHint': `Dra runt ett ansikte. Klicka eller tryck Enter för hela bildrutan. Esc avbryter.`,
         'search.noFaces': `Inga ansikten hittades i det valet. Prova en tätare beskärning, eller tryck Enter för att skanna hela rutan.`,
         'search.captureMediaFail': `Kunde inte fånga media. Se till att scenen/bilden är fullständigt inläst.`,
-        'search.healthBanner': `Ansiktsigenkännings-API:et är inte nåbart. Starta backend och försök igen.`,
         'search.failed': `Ansiktssökning misslyckades: {error}`,
         'search.fetchImageFail': `Kunde inte hämta bild från Stash.`,
         'search.captureFail': `Kunde inte fånga bild: {error}`,
@@ -16121,17 +19392,45 @@
         'search.captureFrameFail': `Kunde inte fånga den aktuella rutan.`,
         'search.captureFrameFail2': `Misslyckades att fånga den aktuella rutan.`,
         'search.selectFaceVideo': `Välj ett ansikte i videoavspelarområdet.`,
-        'search.menuItemTitle': `Dra en ruta runt ett ansikte, eller tryck Enter för att skanna hela rutan, för att söka StashDB efter matchningar`,
-        'search.currentFrame': `Visage: Aktuell ruta`,
+        'search.menuItemTitle': `Ta reda på vem som är i bildrutan. Dra en ram runt ett ansikte, eller klicka för hela bildrutan.`,
+        'search.currentFrame': `Visage: Identifiera bildruta`,
+        'search.identifyFromImage': `Visage: Identifiera`,
+        'search.identifyMenuTitle': `Jämför den här performerns bild med dina stash-boxar och länka stash-ID:t`,
+        'search.noPerformerImage': `Ingen performer-bild hittades på denna sida.`,
         'scene.noSprite': `Ingen sprite-ark eller förhandsvisningsvideo hittades för denna scen. Generera dem i Scene-inställningarna och försök igen.`,
         'scene.noFaces': `Inga ansikten eller performers hittades i denna scen sprite-ark eller förhandsvisningsvideo.`,
-        'scene.healthBanner': `Ansiktsigenkännings-API:et är inte nåbart. Starta backend och försök igen.`,
         'scene.failed': `Scen-skanning misslyckades: {error}`,
-        'scene.menuItemTitle': `Identifiera varje performer i scenen (kräver ett genererat sprite-ark eller en förhandsvisningsvideo)`,
-        'scene.wholeScene': `Visage: Hela scenen`,
+        'scene.menuItemTitle': `Hitta alla i den här scenen. Kräver ett genererat sprite sheet eller en förhandsvisningsvideo.`,
+        'scene.wholeScene': `Visage: Identifiera scen`,
+        'scene.deepScan': `Visage: Djupskanning`,
+        'scene.deepScanTitle': `Skannar videobilder i full storlek på din Visage Server. Långsammare än scen-skanningen, hittar fler performers.`,
+        'scene.deepSprite': `Söker ansikten i sprite-arket`,
+        'scene.deepFrames': `Skannar videobilder`,
+        'scene.deepNoFaces': `Inga performers hittades i videobilderna i denna scen.`,
+        'scene.deepNoFile': `Denna scen har ingen videofil att skanna.`,
+        'scene.deepNoResult': `Djupskanningen slutade utan resultat. Försök igen.`,
+        'scene.deepUpsellTitle': `Djupskanning med Visage Server`,
+        'scene.deepUpsellBody': `Djupskanning läser videobilder i full storlek från din egen Stash. Den körs bara på Visage Server, din privata server, inte i den delade Cloud-tjänsten. Dina videor stannar på din dator. Ingår med stöd på Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server tar inte emot en djupskanning från {origin}. Lägg till "{origin}" i allowed_origins i visage.toml och starta sedan om Visage Server.`,
+        'scene.deepBusy': `Visage Server kör redan en djupskanning. Försök igen när den är klar.`,
+        'scene.deepUnavailable': `Djupskanning är avstängd på den här Visage Server. Ange url i visage.toml, installera ffmpeg och starta sedan om Visage Server.`,
+        'batch.deepMenuItem': `Djupskanning med Visage`,
+        'batch.deepTitle': `Djupskannar scener: {count}`,
+        'batch.upsellCta': `Skaffa Visage Server på Patreon`,
+        'batch.upsellHaveServer': `Jag har en server`,
+        'batch.upsellClose': `Inte nu`,
         'banner.changeBackend': `Byt backend`,
         'banner.dismiss': `Avvisa`,
         'error.dismiss': `Avvisa`,
+        'error.retry': `Försök igen`,
+        'error.undo': `Ångra`,
+        'error.undone': `Ändringen har ångrats.`,
+        'error.undoFailed': `Kunde inte ångra: {error}`,
+        'backend.busy': `Ansiktsigenkänningstjänsten är upptagen eller startar. Försök igen om en stund.`,
+        'backend.serverError': `Ansiktsigenkänningstjänsten fick ett problem med den här begäran. Försök igen.`,
+        'backend.unreachableCloud': `Det går inte att nå ansiktsigenkänningstjänsten i molnet. Kontrollera anslutningen och försök igen.`,
+        'backend.notBackend': `Servern på {url} är inte en Visage-backend. Kontrollera adressen i Visage-inställningarna.`,
+        'backend.unreachableLocal': `Det går inte att nå din ansiktsigenkänningsserver på {url}. Starta den och försök igen.`,
         'firstRun.title': `Konfigurera din Visage-backend`,
         'firstRun.subtitle': `Visage skickar ansiktsbilder till en backend för igenkänning. Välj var den ska köras.`,
         'firstRun.cloud': `Använd Hugging Face cloud`,
@@ -16147,6 +19446,53 @@
         'frame.close': `Stäng rutväljaren`,
         'frame.seekFail': `Kunde inte söka i videoavspelaren.`,
         'frame.selectAt': `Välj ansiktsruta vid {time}s`,
+        'card.existing.scenes': `I scenen`,
+        'card.existing.images': `På bilden`,
+        'card.existing.performers': `Länkad`,
+        'faceMatch.title.scenes': `Vem är i den här bildrutan?`,
+        'faceMatch.title.images': `Vem är på den här bilden?`,
+        'faceMatch.title.performers': `Matcha den här performern`,
+        'faceMatch.showMore': `Visa {count} till`,
+        'faceMatch.showFewer': `Visa färre`,
+        'faceMatch.allExisting.scenes': `Alla som hittades finns redan i scenen`,
+        'faceMatch.allExisting.images': `Alla som hittades finns redan på bilden`,
+        'faceMatch.allExisting.performers': `Den här performern är redan länkad`,
+        'faceMatch.confirm.scenes': `Lägg till i scen ({count})`,
+        'faceMatch.confirm.images': `Lägg till på bild ({count})`,
+        'faceMatch.confirm.performers': `Länka ({count})`,
+        'faceMatch.adding.scenes': `Lägger till…`,
+        'faceMatch.adding.performers': `Länkar…`,
+        'faceMatch.toast.added.scenes': `{name} har lagts till i scenen.`,
+        'faceMatch.toast.added.images': `{name} har lagts till på bilden.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performers har lagts till i scenen.`,
+        'faceMatch.toast.addedMany.images': `{count} performers har lagts till på bilden.`,
+        'sprite.showMore': `Visa {count} mindre sannolika träffar`,
+        'sprite.showFewer': `Dölj mindre sannolika träffar`,
+        'search.overlayHintImage': `Dra runt ett ansikte. Klicka eller tryck Enter för hela bilden. Esc avbryter.`,
+        'search.noFacesPerformer': `Inget ansikte hittades i den här performerns bild.`,
+        'search.selectAgain': `Välj igen`,
+        'search.identifyImage': `Visage: Identifiera bild`,
+        'search.imageMenuTitle': `Ta reda på vem som är på bilden. Dra en ram runt ett ansikte, eller klicka för hela bilden.`,
+        'faceMatch.adding.images': `Lägger till…`,
+        'sprite.confirm': `Lägg till i scen ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Inget finns på {url}/health. Ta bort eventuell sökväg efter porten, till exempel http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Spara ändå`,
+        'backendSettings.sync.off': `Stash-synkronisering är avstängd. Lägg till url i visage.toml i serverns datamapp och starta sedan om Visage Server.`,
+        'backendSettings.sync.lastError': `Senaste synkroniseringen misslyckades: {error}`,
+        'scene.deepReady': `Djupskanning: redo.`,
+        'scene.deepOffNoStash': `Djupskanning: av. Ingen Stash-url i visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Djupskanning: av. ffmpeg hittades inte. Installera ffmpeg eller starta Visage Server med --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Djupskanning: av. Den hittade ffmpeg är ett statiskt bygge, som misslyckas med Stash över https. Installera systemets ffmpeg.`,
+        'scene.deepUpdateServer': `Djupskanning: uppdatera Visage Server till den senaste versionen.`,
+        'scene.deepNeedsNewerServer': `Djupskanning kräver en nyare Visage Server. Uppdatera Visage Server och ladda sedan om den här sidan.`,
+        'scene.deepOriginWillRefuse': `Djupskanning kommer att neka den här sidan ({origin}). Lägg till den i allowed_origins i visage.toml och starta sedan om Visage Server.`,
+        'scene.deepOtherStash': `Visage Server läser från {stash_url}, inte från den här Stash ({origin}). Peka url i visage.toml på den här Stash och starta sedan om Visage Server.`,
+        'scene.serverScanFailed': `Visage Server kunde inte skanna den här scenen: {error}`,
+        'backend.cspBlocked': `Stash blockerar förfrågningar till {origin}. Lägg till "{origin}" under ui.csp.connect-src i plugins/visage/visage.yml och ladda sedan om Stash. Gör det igen efter varje Visage-uppdatering.`,
+        'backend.mixedContent': `Stash är öppnad över https, så webbläsaren blockerar http-adressen {url}. Kör Visage Server över https (till exempel via din omvända proxy) eller öppna Stash över http.`,
+        'backend.loopbackRemote': `localhost betyder den här enheten, inte din server. Använd serverns nätverksadress i Visage-inställningarna, till exempel http://192.168.1.50:7860.`,
+        'batch.failedReason': `Kunde inte skannas ({count}): {reason}`,
     };
 
     // Italian. Missing keys fall back to English automatically.
@@ -16163,17 +19509,13 @@
         'backendSettings.hintPrefix': `Vuoi che le tue immagini restino nella tua rete?`,
         'backendSettings.hintLink': `Esegui un server privato tramite Patreon`,
         'backendSettings.urlLabel': `URL`,
-        'backendSettings.csp1': `La politica di sicurezza del browser (CSP) consente solo`,
-        'backendSettings.csp2': `per impostazione predefinita. Per raggiungere un backend locale su un altro indirizzo (ad es. il tuo IP LAN), aggiungilo alla`,
-        'backendSettings.csp3': `elenco nel file`,
-        'backendSettings.csp4': `all'interno della tua cartella plugin di Stash, altrimenti le richieste verranno bloccate. Nota: aggiornare Visage reinstallerà`,
-        'backendSettings.csp5': `, quindi questo va riapplicato dopo ogni aggiornamento.`,
         'backendSettings.testing': `Verifica della connessione…`,
         'backendSettings.testConnection': `Verifica connessione`,
         'backendSettings.testingShort': `Verifica…`,
         'backendSettings.cancel': `Annulla`,
         'backendSettings.save': `Salva`,
         'backendSettings.feedback.reachable': `Connessione riuscita. Il backend è pronto.`,
+        'backendSettings.feedback.restart': `Connessione riuscita. Sono stati scaricati nuovi dati. Riavvia Visage Server per usarli.`,
         'backendSettings.feedback.degraded': `Backend raggiungibile ma degradato (modelli o indice non caricati).`,
         'backendSettings.feedback.unreachable': `Backend non raggiungibile. Controlla l'URL e che il backend sia in esecuzione.`,
         // ---- Stash Sync ----
@@ -16188,10 +19530,7 @@
         'backendSettings.sync.error': `Sincronizzazione non riuscita`,
         'backendSettings.sync.connectionLost': `Connessione persa`,
         // ---- FaceMatchModal.tsx ----
-        'faceMatch.title': `FOTO CORRENTE`,
         'faceMatch.close': `Chiudi`,
-        'faceMatch.facesSelected': `{faces} volti trovati · {selected} selezionati`,
-        'faceMatch.inScene': `· {count} nella scena`,
         'faceMatch.stashboxMissing': `Nessuno stash-box configurato.`,
         'faceMatch.stashboxMissingBody': ` Aggiungi un provider stash-box in Impostazioni → Provider di metadati per attivare l'importazione dei performer.`,
         'faceMatch.stashboxWrongName': `Nessun provider chiamato "StashDB" trovato.`,
@@ -16199,56 +19538,34 @@
         'faceMatch.learnMore': `Scopri di più.`,
         'faceMatch.scanning': `Scansione • riconoscimento facciale…`,
         'faceMatch.faceAlt': `Volto {index}`,
-        'faceMatch.minConf': `Conf. min.`,
-        'faceMatch.minConfTitle': `Confidenza minima: {percent}%`,
         'faceMatch.detected': `Rilevato`,
         'faceMatch.detectedFaceAlt': `Volto rilevato`,
         'faceMatch.vs': `vs`,
         'faceMatch.supportPatreon': `Supporta su Patreon`,
         'faceMatch.ofSelected': `{selected} di {total} selezionati`,
-        'faceMatch.allInScene': `{total} volti trovati · tutti nella scena`,
-        'faceMatch.clickToSelect': `{total} volti trovati · fai clic per selezionare`,
+        'faceMatch.clickToSelect': `Clicca su una corrispondenza per selezionarla`,
         'faceMatch.kbSwitch': `Cambia volti`,
         'faceMatch.kbSelect': `Seleziona performer`,
         'faceMatch.kbToggle': `Attiva/disattiva selezione`,
         'faceMatch.kbAddInstant': `Maiusc+clic per aggiungere all'istante`,
-        'faceMatch.selectBest': `Seleziona migliori corrispondenze`,
-        'faceMatch.adding': `Aggiunta...`,
-        'faceMatch.done': `Fatto ({count})`,
-        'faceMatch.toast.added': `Performer aggiunto alla {target}.`,
         'faceMatch.toast.addError': `Impossibile aggiungere il performer: {error}`,
         'faceMatch.toast.noStashbox': `Nessuno stash-box configurato. Aggiungi un provider stash-box in Impostazioni → Provider di metadati per attivare l'importazione dei performer. Vedi {url}`,
         'faceMatch.toast.noProvider': `Nessun provider chiamato "StashDB" trovato. Rinomina il tuo provider in "StashDB" in Impostazioni → Provider di metadati per attivare l'importazione dei performer.`,
         'faceMatch.toast.configureProvider': `Configura un provider stash-box in Impostazioni → Provider di metadati per attivare l'importazione dei performer.`,
-        'faceMatch.toast.addedMultiple': `{count} performer{s} aggiunti alla {target}.`,
+        'faceMatch.toast.linked': `Collegato {count} stash ID{s} a questo performer.`,
         // ---- SpriteResultModal.tsx ----
-        'sprite.title': `PERFORMER DELLA SCENA`,
+        'sprite.title': `Chi c’è in questa scena?`,
         'sprite.close': `Chiudi`,
-        'sprite.foundConfirmed': `{found} trovati · {confirmed} confermati`,
-        'sprite.confidence': `confidenza`,
-        'sprite.name': `nome`,
-        'sprite.hits': `corrispondenze`,
-        'sprite.minConf': `Conf. min.`,
-        'sprite.minConfTitle': `Confidenza minima: {percent}%`,
         'sprite.scanning': `Scansione Visage…`,
         'sprite.cancel': `Annulla`,
         'sprite.empty': `Nessun performer identificato in questo sprite.`,
         'sprite.detectedFaceAlt': `Volto rilevato`,
-        'sprite.spriteLabel': `SPRITE`,
-        'sprite.stashLabel': `STASH`,
-        'sprite.vs': `vs`,
-        'sprite.inScene': `Nella scena`,
         'sprite.hitsCount': `{count} corrispondenza{s}`,
         'sprite.totalTime': `{time} in totale`,
-        'sprite.alreadyInScene': `Già nella scena`,
-        'sprite.clickToConfirm': `Fai clic per confermare`,
-        'sprite.confirmed': `Confermato`,
         'sprite.supportPatreon': `Supporta su Patreon`,
         'sprite.confirmedCount': `{confirmed} di {total} confermati`,
-        'sprite.shownHint': `{shown} mostrati ({total} in totale) · fai clic per confermare · ←→ naviga · Invio conferma`,
         'sprite.confirmHint': `Fai clic per confermare · ←→ naviga · Invio conferma`,
         'sprite.adding': `Aggiunta...`,
-        'sprite.done': `Fatto ({count})`,
         // ---- PerformerCard.tsx ----
         'gender.male': `Maschio`,
         'gender.female': `Femmina`,
@@ -16263,10 +19580,9 @@
         'card.deselect': `Deseleziona {name}`,
         'card.openOn': `Apri su {source}`,
         // ---- FaceSearchButton.tsx ----
-        'search.overlayHint': `Trascina per selezionare un volto — Invio per scansionare l'intera immagine — Esc per annullare`,
+        'search.overlayHint': `Trascina intorno a un volto. Clicca o premi Invio per l’intero fotogramma. Esc per annullare.`,
         'search.noFaces': `Nessun volto trovato in questa selezione. Prova con un ritaglio più stretto oppure premi Invio per scansionare l'intera immagine.`,
         'search.captureMediaFail': `Impossibile acquisire il media. Assicurati che la scena/l'immagine sia completamente caricata.`,
-        'search.healthBanner': `L'API di riconoscimento facciale non è raggiungibile. Avvia il backend e riprova.`,
         'search.failed': `Ricerca volto non riuscita: {error}`,
         'search.fetchImageFail': `Impossibile recuperare l'immagine da Stash.`,
         'search.captureFail': `Impossibile acquisire l'immagine: {error}`,
@@ -16274,20 +19590,48 @@
         'search.captureFrameFail': `Impossibile acquisire il fotogramma corrente.`,
         'search.captureFrameFail2': `Impossibile acquisire il fotogramma corrente.`,
         'search.selectFaceVideo': `Seleziona un volto all'interno dell'area del lettore video.`,
-        'search.menuItemTitle': `Trascina una casella attorno a un volto oppure premi Invio per scansionare l'intera immagine, per cercare corrispondenze in StashDB`,
-        'search.currentFrame': `Visage: Fotogramma corrente`,
+        'search.menuItemTitle': `Scopri chi c’è in questo fotogramma. Trascina un riquadro intorno a un volto, o clicca per l’intero fotogramma.`,
+        'search.currentFrame': `Visage: identifica fotogramma`,
+        'search.identifyFromImage': `Visage: identifica`,
+        'search.identifyMenuTitle': `Confronta l’immagine di questo performer con le tue stash-box e collega lo stash ID`,
+        'search.noPerformerImage': `Nessuna immagine del performer trovata in questa pagina.`,
         // ---- SceneScanButton.tsx ----
         'scene.noSprite': `Nessuno sprite sheet o video di anteprima trovato per questa scena. Generali nelle impostazioni della scena, poi riprova.`,
         'scene.noFaces': `Nessun volto o performer trovato nello sprite sheet o nel video di anteprima di questa scena.`,
-        'scene.healthBanner': `L'API di riconoscimento facciale non è raggiungibile. Avvia il backend e riprova.`,
         'scene.failed': `Scansione della scena non riuscita: {error}`,
-        'scene.menuItemTitle': `Identifica ogni performer nella scena (richiede uno sprite sheet o un video di anteprima generati)`,
-        'scene.wholeScene': `Visage: Intera scena`,
+        'scene.menuItemTitle': `Trova tutti in questa scena. Richiede uno sprite sheet o un video di anteprima generato.`,
+        'scene.wholeScene': `Visage: identifica scena`,
+        'scene.deepScan': `Visage: scansione approfondita`,
+        'scene.deepScanTitle': `Scansiona i fotogrammi del video a dimensione piena sul tuo Visage Server. Più lenta della scansione della scena, trova più performer.`,
+        'scene.deepSprite': `Ricerca dei volti nello sprite sheet`,
+        'scene.deepFrames': `Scansione dei fotogrammi del video`,
+        'scene.deepNoFaces': `Nessun performer trovato nei fotogrammi del video di questa scena.`,
+        'scene.deepNoFile': `Questa scena non ha un file video da scansionare.`,
+        'scene.deepNoResult': `La scansione approfondita è terminata senza risultato. Riprova.`,
+        'scene.deepUpsellTitle': `Scansione approfondita con Visage Server`,
+        'scene.deepUpsellBody': `La scansione approfondita legge i fotogrammi del video a dimensione piena dal tuo Stash. Funziona solo su Visage Server, il tuo server privato, non sul Cloud condiviso. I tuoi video restano sulla tua macchina. Incluso con il supporto su Patreon.`,
+        'scene.deepRefusedOrigin': `Visage Server non accetta una scansione approfondita da {origin}. Aggiungi "{origin}" ad allowed_origins in visage.toml, poi riavvia Visage Server.`,
+        'scene.deepBusy': `Visage Server sta già eseguendo una scansione approfondita. Riprova quando ha finito.`,
+        'scene.deepUnavailable': `La scansione approfondita è disattivata su questo Visage Server. Imposta url in visage.toml, installa ffmpeg, poi riavvia Visage Server.`,
+        'batch.deepMenuItem': `Scansione approfondita con Visage`,
+        'batch.deepTitle': `Scansione approfondita delle scene: {count}`,
+        'batch.upsellCta': `Ottieni Visage Server su Patreon`,
+        'batch.upsellHaveServer': `Ho un server`,
+        'batch.upsellClose': `Non ora`,
         // ---- BackendHealthBanner.tsx ----
         'banner.changeBackend': `Cambia backend`,
         'banner.dismiss': `Ignora`,
         // ---- ErrorDialog.tsx ----
         'error.dismiss': `Ignora`,
+        'error.retry': `Riprova`,
+        'error.undo': `Annulla`,
+        'error.undone': `Modifica annullata.`,
+        'error.undoFailed': `Impossibile annullare: {error}`,
+        'backend.busy': `Il servizio di riconoscimento facciale è occupato o in avvio. Riprova tra un momento.`,
+        'backend.serverError': `Il servizio di riconoscimento facciale ha avuto un problema con questa richiesta. Riprova.`,
+        'backend.unreachableCloud': `Impossibile raggiungere il servizio di riconoscimento facciale nel cloud. Controlla la connessione e riprova.`,
+        'backend.notBackend': `Il server all’indirizzo {url} non è un backend Visage. Controlla l’indirizzo nelle impostazioni di Visage.`,
+        'backend.unreachableLocal': `Impossibile raggiungere il tuo server di riconoscimento facciale all’indirizzo {url}. Avvialo e riprova.`,
         // ---- FirstRunDialog.tsx ----
         'firstRun.title': `Configura il tuo backend Visage`,
         'firstRun.subtitle': `Visage invia immagini di volti a un backend per il riconoscimento. Scegli dove eseguirlo.`,
@@ -16307,6 +19651,53 @@
         'frame.close': `Chiudi selettore fotogramma`,
         'frame.seekFail': `Impossibile cercare nel lettore video.`,
         'frame.selectAt': `Seleziona il volto a {time}s`,
+        'card.existing.scenes': `Nella scena`,
+        'card.existing.images': `Nell’immagine`,
+        'card.existing.performers': `Collegato`,
+        'faceMatch.title.scenes': `Chi c’è in questo fotogramma?`,
+        'faceMatch.title.images': `Chi c’è in questa immagine?`,
+        'faceMatch.title.performers': `Abbina questo performer`,
+        'faceMatch.showMore': `Mostra altri {count}`,
+        'faceMatch.showFewer': `Mostra meno`,
+        'faceMatch.allExisting.scenes': `Tutti i trovati sono già in questa scena`,
+        'faceMatch.allExisting.images': `Tutti i trovati sono già in questa immagine`,
+        'faceMatch.allExisting.performers': `Questo performer è già collegato`,
+        'faceMatch.confirm.scenes': `Aggiungi alla scena ({count})`,
+        'faceMatch.confirm.images': `Aggiungi all’immagine ({count})`,
+        'faceMatch.confirm.performers': `Collega ({count})`,
+        'faceMatch.adding.scenes': `Aggiunta…`,
+        'faceMatch.adding.performers': `Collegamento…`,
+        'faceMatch.toast.added.scenes': `{name} aggiunto a questa scena.`,
+        'faceMatch.toast.added.images': `{name} aggiunto a questa immagine.`,
+        'faceMatch.toast.addedMany.scenes': `{count} performer aggiunti a questa scena.`,
+        'faceMatch.toast.addedMany.images': `{count} performer aggiunti a questa immagine.`,
+        'sprite.showMore': `Mostra {count} corrispondenze meno probabili`,
+        'sprite.showFewer': `Nascondi corrispondenze meno probabili`,
+        'search.overlayHintImage': `Trascina intorno a un volto. Clicca o premi Invio per l’intera immagine. Esc per annullare.`,
+        'search.noFacesPerformer': `Nessun volto trovato nell’immagine di questo performer.`,
+        'search.selectAgain': `Seleziona di nuovo`,
+        'search.identifyImage': `Visage: identifica immagine`,
+        'search.imageMenuTitle': `Scopri chi c’è in questa immagine. Trascina un riquadro intorno a un volto, o clicca per l’intera immagine.`,
+        'faceMatch.adding.images': `Aggiunta…`,
+        'sprite.confirm': `Aggiungi alla scena ({count})`,
+        // ---- connection diagnostics and deep scan reasons ----
+        'backendSettings.feedback.noHealth': `Niente su {url}/health. Rimuovi qualsiasi percorso dopo la porta, per esempio http://192.168.1.50:7860.`,
+        'backendSettings.saveAnyway': `Salva comunque`,
+        'backendSettings.sync.off': `La sincronizzazione con Stash è disattivata. Aggiungi url a visage.toml nella cartella dati del server, poi riavvia Visage Server.`,
+        'backendSettings.sync.lastError': `Ultima sincronizzazione non riuscita: {error}`,
+        'scene.deepReady': `Scansione approfondita: pronta.`,
+        'scene.deepOffNoStash': `Scansione approfondita: disattivata. Nessun url di Stash in visage.toml.`,
+        'scene.deepOffNoFfmpeg': `Scansione approfondita: disattivata. ffmpeg non trovato. Installa ffmpeg o avvia Visage Server con --ffmpeg <path>.`,
+        'scene.deepOffStaticFfmpeg': `Scansione approfondita: disattivata. Il ffmpeg trovato è una build statica, che non funziona con Stash in https. Installa il ffmpeg del tuo sistema.`,
+        'scene.deepUpdateServer': `Scansione approfondita: aggiorna Visage Server all'ultima versione.`,
+        'scene.deepNeedsNewerServer': `La scansione approfondita richiede un Visage Server più recente. Aggiorna Visage Server, poi ricarica questa pagina.`,
+        'scene.deepOriginWillRefuse': `La scansione approfondita rifiuterà questa pagina ({origin}). Aggiungila ad allowed_origins in visage.toml, poi riavvia Visage Server.`,
+        'scene.deepOtherStash': `Visage Server legge da {stash_url}, non da questo Stash ({origin}). Imposta url in visage.toml su questo Stash, poi riavvia Visage Server.`,
+        'scene.serverScanFailed': `Visage Server non è riuscito a scansionare questa scena: {error}`,
+        'backend.cspBlocked': `Stash blocca le richieste verso {origin}. Aggiungi "{origin}" sotto ui.csp.connect-src in plugins/visage/visage.yml, poi ricarica Stash. Ripeti dopo ogni aggiornamento di Visage.`,
+        'backend.mixedContent': `Stash è aperto in https, quindi il browser blocca l'indirizzo http {url}. Servi Visage Server in https (per esempio tramite il tuo reverse proxy), oppure apri Stash in http.`,
+        'backend.loopbackRemote': `localhost indica questo dispositivo, non il tuo server. Nelle impostazioni di Visage usa l'indirizzo di rete del server, per esempio http://192.168.1.50:7860.`,
+        'batch.failedReason': `Scansione non riuscita ({count}): {reason}`,
     };
 
     registerLocale('en', en);
@@ -16352,55 +19743,79 @@
             return String(props.id);
         if ((_b = (_a = props === null || props === void 0 ? void 0 : props.match) === null || _a === void 0 ? void 0 : _a.params) === null || _b === void 0 ? void 0 : _b.id)
             return props.match.params.id;
-        const match = window.location.pathname.match(/\/(scenes|images)\/(\d+)/);
+        const match = window.location.pathname.match(/\/(scenes|images|performers)\/(\d+)/);
         return match ? match[2] : null;
     }
-    function useMenuPortal(renderContent) {
+    // Portal `content` into a host element that Stash renders lazily. `findAnchor`
+    // returns the anchor once its host exists (creating it on first sight), else
+    // null. A MutationObserver retries on every DOM change, and again if Stash
+    // removes the host, so a re-rendered host gets the content back. Unmount takes
+    // the injected anchor out again, so the next mount (a new scene) can inject.
+    function useInjectedPortal(findAnchor, content) {
         const [anchor, setAnchor] = React.useState(null);
         React.useEffect(() => {
-            function tryInject() {
-                for (const menu of document.querySelectorAll('.dropdown-menu')) {
-                    if (!isOpsMenu(menu))
-                        continue;
-                    if (menu.querySelector('.visage-menu-root'))
-                        continue;
-                    const div = injectMenu(menu);
-                    div.className = 'visage-menu-root';
-                    setAnchor(div);
-                    return true;
+            let current = null;
+            const tryInject = () => {
+                if (current === null || current === void 0 ? void 0 : current.isConnected)
+                    return;
+                const found = findAnchor();
+                if (found !== current) {
+                    current = found;
+                    setAnchor(found);
                 }
-                return false;
-            }
-            if (tryInject())
-                return;
-            const poll = setInterval(() => {
-                if (tryInject()) {
-                    clearInterval(poll);
-                    obs.disconnect();
-                }
-            }, 300);
-            const obs = new MutationObserver(() => {
-                if (tryInject()) {
-                    clearInterval(poll);
-                    obs.disconnect();
-                }
-            });
+            };
+            tryInject();
+            const obs = new MutationObserver(tryInject);
             obs.observe(document.body, { childList: true, subtree: true });
-            return () => { clearInterval(poll); obs.disconnect(); };
+            return () => {
+                obs.disconnect();
+                const divider = current === null || current === void 0 ? void 0 : current.nextElementSibling;
+                if (divider === null || divider === void 0 ? void 0 : divider.classList.contains('visage-menu-divider'))
+                    divider.remove();
+                current === null || current === void 0 ? void 0 : current.remove();
+            };
         }, []);
-        if (!anchor)
-            return null;
-        return ReactDOM.createPortal(renderContent(anchor), anchor);
+        return anchor ? ReactDOM.createPortal(content(), anchor) : null;
     }
+    // The deep scan upsell lives outside the menu portal, so a re-anchored menu
+    // does not close it. A scene scan outlives a re-anchored menu too, but not the
+    // scene page: leaving it, or moving to another scene, cancels the running scan
+    // and closes its stream.
     function OperationsMenuPortal() {
-        return useMenuPortal((anchor) => React.createElement(React.Fragment, null, React.createElement(FaceSearchButton, { menuItem: true }), React.createElement(SceneScanButton, { menuItem: true })));
+        const [upsell, setUpsell] = React.useState(false);
+        React.useEffect(() => () => cancelDetection(), []);
+        const menu = useInjectedPortal(findOpsMenuAnchor, () => React.createElement(React.Fragment, null, React.createElement(FaceSearchButton, { menuItem: true }), React.createElement(SceneScanButton, { menuItem: true }), React.createElement(DeepScanButton, { onUpsell: () => setUpsell(true) })));
+        return React.createElement(React.Fragment, null, menu, upsell && ReactDOM.createPortal(React.createElement(DeepScanUpsell, { onClose: () => setUpsell(false) }), document.body));
     }
     function ImageOperationsMenuPortal() {
-        return useMenuPortal((anchor) => React.createElement(FaceSearchButton, { menuItem: true }));
+        return useInjectedPortal(findOpsMenuAnchor, () => React.createElement(FaceSearchButton, { menuItem: true }));
+    }
+    function PerformerActionsPortal() {
+        return useInjectedPortal(findPerformerActionsAnchor, () => React.createElement(IdentifyPerformerButton, null));
+    }
+    // The scene list batch items: sprite scan and deep scan. One modal at a time,
+    // in the mode its item picked. Leaving the list unmounts this root, and the
+    // modal unmount stops a running batch.
+    function SceneBatchRoot() {
+        const [batch, setBatch] = React.useState(null);
+        const [upsellCount, setUpsellCount] = React.useState(0);
+        const [deepUpsell, setDeepUpsell] = React.useState(false);
+        const menuItem = useInjectedPortal(findSceneListMenuAnchor, () => React.createElement(React.Fragment, null, React.createElement(SceneBatchMenuItem, {
+            onStart: (sceneIds) => setBatch({ sceneIds, mode: 'sprite' }),
+            onUpsell: setUpsellCount,
+        }), React.createElement(DeepBatchMenuItem, {
+            onStart: (sceneIds) => setBatch({ sceneIds, mode: 'deep' }),
+            onUpsell: () => setDeepUpsell(true),
+        })));
+        return React.createElement(React.Fragment, null, menuItem, upsellCount > 0 && ReactDOM.createPortal(React.createElement(SceneBatchUpsell, { sceneCount: upsellCount, onClose: () => setUpsellCount(0) }), document.body), deepUpsell && ReactDOM.createPortal(React.createElement(DeepScanUpsell, { onClose: () => setDeepUpsell(false) }), document.body), batch && ReactDOM.createPortal(React.createElement(SceneBatchModal, { ...batch, onClose: () => setBatch(null) }), document.body));
     }
     function ModalRoot() {
         const { state, openSettings, closeSettings } = useVisage();
-        return ReactDOM.createPortal(React.createElement(React.Fragment, null, state.showMatchModal && React.createElement(FaceMatchModal, null), state.showSpriteModal && React.createElement(SpriteResultModal, null), React.createElement(ErrorDialog, null), React.createElement(BackendHealthBanner, { onOpen: openSettings }), state.settingsOpen && React.createElement(BackendSettings, { onClose: closeSettings })), document.body);
+        // Performer pages link stash_ids instead of adding performers to content.
+        const onConfirm = state.scenario === 'performers' && state.scenarioId
+            ? (entries) => linkCandidatesToPerformer(state.scenarioId, entries)
+            : undefined;
+        return ReactDOM.createPortal(React.createElement(React.Fragment, null, state.showMatchModal && React.createElement(FaceMatchModal, { onConfirm }), state.showSpriteModal && React.createElement(SpriteResultModal, null), React.createElement(ErrorDialog, null), React.createElement(BackendHealthBanner, { onOpen: openSettings }), state.settingsOpen && React.createElement(BackendSettings, { onClose: closeSettings })), document.body);
     }
     const ONBOARDED_KEY = 'visage_onboarded';
     function isOnboarded() {
@@ -16423,93 +19838,113 @@
             return null;
         return ReactDOM.createPortal(React.createElement(FirstRunDialog, { onComplete: () => { markOnboarded(); setShow(false); } }), document.body);
     }
+    // Keeps Visage in step with the Stash theme. Theme CSS can load after the
+    // plugin, so this re-applies whenever stylesheets in <head> change.
     function ThemeDetector() {
         React.useEffect(() => {
-            function poll() {
-                const root = getComputedStyle(document.documentElement);
-                const dim = root.getPropertyValue('--color-dim').trim();
-                if (dim) {
-                    const themeVars = detectTheme();
-                    for (const [key, value] of Object.entries(themeVars)) {
-                        document.documentElement.style.setProperty(key, value);
-                    }
-                    return true;
-                }
-                return false;
-            }
-            // Delay initial check slightly to let external theme CSS load
-            const initialCheck = setTimeout(poll, 200);
-            const interval = setInterval(() => {
-                if (poll())
-                    clearInterval(interval);
-            }, 600);
-            const safety = setTimeout(() => clearInterval(interval), 15000);
-            return () => {
-                clearTimeout(initialCheck);
-                clearInterval(interval);
-                clearTimeout(safety);
-            };
+            applyStashTheme();
+            const observer = new MutationObserver(() => applyStashTheme());
+            observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+            return () => observer.disconnect();
         }, []);
         return null;
     }
     function ImageVisageWrapper({ scenarioId }) {
         return React.createElement(VisageProvider, { scenario: 'images', scenarioId }, React.createElement(ThemeDetector, null), React.createElement(ImageOperationsMenuPortal, null), React.createElement(ModalRoot, null));
     }
-    let imageContainer = null;
-    function mountImage(scenarioId) {
-        if (imageContainer) {
-            ReactDOM.unmountComponentAtNode(imageContainer);
-            imageContainer.remove();
+    function PerformerVisageWrapper({ scenarioId }) {
+        return React.createElement(VisageProvider, { scenario: 'performers', scenarioId }, React.createElement(ThemeDetector, null), React.createElement(PerformerActionsPortal, null), 
+        // The performer Scenes tab is a scene list too.
+        React.createElement(SceneBatchRoot, null), React.createElement(ModalRoot, null));
+    }
+    function SceneListVisageWrapper() {
+        return React.createElement(VisageProvider, { scenario: 'scenes' }, React.createElement(ThemeDetector, null), React.createElement(SceneBatchRoot, null), React.createElement(ModalRoot, null));
+    }
+    let pageContainer = null;
+    let mountedKey = null;
+    const WRAPPERS = {
+        images: ImageVisageWrapper,
+        performers: PerformerVisageWrapper,
+        sceneList: SceneListVisageWrapper,
+    };
+    function mountPage(scenario, scenarioId) {
+        // The list URL changes with every filter and page. An open batch must survive that.
+        const key = `${scenario}:${scenarioId}`;
+        if (key === mountedKey)
+            return;
+        mountedKey = key;
+        if (pageContainer) {
+            ReactDOM.unmountComponentAtNode(pageContainer);
+            pageContainer.remove();
         }
-        imageContainer = document.createElement('div');
-        imageContainer.id = 'visage-image-root';
-        imageContainer.style.display = 'contents';
-        document.body.appendChild(imageContainer);
-        ReactDOM.render(React.createElement(ImageVisageWrapper, { scenarioId }), imageContainer);
+        pageContainer = document.createElement('div');
+        pageContainer.id = 'visage-page-root';
+        pageContainer.style.display = 'contents';
+        document.body.appendChild(pageContainer);
+        ReactDOM.render(React.createElement(WRAPPERS[scenario], { scenarioId }), pageContainer);
     }
     function cleanup() {
-        if (imageContainer) {
-            ReactDOM.unmountComponentAtNode(imageContainer);
-            imageContainer.remove();
-            imageContainer = null;
+        mountedKey = null;
+        if (pageContainer) {
+            ReactDOM.unmountComponentAtNode(pageContainer);
+            pageContainer.remove();
+            pageContainer = null;
         }
     }
+    // Keyed by scene: a new scene id mounts a fresh Visage tree (state, modal,
+    // menu), so a scan or result never carries over to the next scene. Stash's own
+    // page stays outside the key and is not remounted.
     PluginApi.patch.after('ScenePage', (props, _, result) => {
         const scenarioId = extractIdFromProps(props);
         if (!scenarioId)
             return result;
-        return React.createElement(VisageProvider, { scenario: 'scenes', scenarioId }, React.createElement(ThemeDetector, null), result, React.createElement(OperationsMenuPortal, null), React.createElement(ModalRoot, null));
+        return React.createElement(React.Fragment, null, result, React.createElement(VisageProvider, { key: scenarioId, scenario: 'scenes', scenarioId }, React.createElement(ThemeDetector, null), React.createElement(OperationsMenuPortal, null), React.createElement(ModalRoot, null)));
     });
     PluginApi.Event.addEventListener('stash:page:image', (e) => {
         var _a, _b, _c;
         const pathname = ((_c = (_b = (_a = e.detail) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.location) === null || _c === void 0 ? void 0 : _c.pathname) || '';
         const match = pathname.match(/\/images\/(\d+)/);
         if (match) {
-            requestAnimationFrame(() => mountImage(match[1]));
+            requestAnimationFrame(() => mountPage('images', match[1]));
         }
     });
-    PluginApi.Event.addEventListener('stash:location', (e) => {
-        var _a, _b, _c;
-        const pathname = ((_c = (_b = (_a = e.detail) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.location) === null || _c === void 0 ? void 0 : _c.pathname) || '';
-        const imageMatch = pathname.match(/\/images\/(\d+)/);
-        if (imageMatch) {
-            requestAnimationFrame(() => mountImage(imageMatch[1]));
+    // Pages with a Stash scene list: the scenes page and the detail pages of
+    // studios, tags and groups (movies on older Stash). Their Scenes tab can be the
+    // default tab with no /scenes in the URL, so match the whole detail page and
+    // let findSceneListMenuAnchor gate on the menu in the DOM.
+    const SCENE_LIST_PATH = /^\/(scenes\/?$|(studios|tags|groups|movies)\/\d+)/;
+    function mountForPath(pathname) {
+        const match = pathname.match(/\/(images|performers)\/(\d+)/);
+        if (match) {
+            const scenario = match[1];
+            requestAnimationFrame(() => mountPage(scenario, match[2]));
+        }
+        else if (SCENE_LIST_PATH.test(pathname)) {
+            requestAnimationFrame(() => mountPage('sceneList', ''));
         }
         else {
             cleanup();
         }
-    });
-    const initialPath = window.location.pathname;
-    const imageMatch = initialPath.match(/\/images\/(\d+)/);
-    if (imageMatch) {
-        requestAnimationFrame(() => mountImage(imageMatch[1]));
     }
+    PluginApi.Event.addEventListener('stash:location', (e) => {
+        var _a, _b, _c;
+        mountForPath(((_c = (_b = (_a = e.detail) === null || _a === void 0 ? void 0 : _a.data) === null || _b === void 0 ? void 0 : _b.location) === null || _c === void 0 ? void 0 : _c.pathname) || '');
+    });
+    mountForPath(window.location.pathname);
     const firstRunRoot = document.createElement('div');
     firstRunRoot.id = 'visage-firstrun-root';
     firstRunRoot.style.display = 'contents';
     document.body.appendChild(firstRunRoot);
-    if (typeof (ReactDOM === null || ReactDOM === void 0 ? void 0 : ReactDOM.render) === 'function') {
-        ReactDOM.render(React.createElement(FirstRunDialogRoot, null), firstRunRoot);
-    }
+    // Load the server wide endpoint first: an endpoint saved in Stash means this
+    // Stash is set up, so a browser with cleared storage skips onboarding.
+    // Read Stash's CSP now, so a blocked backend call can name the cause at once.
+    loadStashCsp();
+    syncApiEndpointFromStash().then((hasEndpoint) => {
+        if (hasEndpoint)
+            markOnboarded();
+        if (typeof (ReactDOM === null || ReactDOM === void 0 ? void 0 : ReactDOM.render) === 'function') {
+            ReactDOM.render(React.createElement(FirstRunDialogRoot, null), firstRunRoot);
+        }
+    });
 
 })();
