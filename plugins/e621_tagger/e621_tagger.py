@@ -24,6 +24,19 @@ DEFAULT_USER_AGENT = "Stash-e621-Tagger/1.1 (by anonymous on e621)"
 DEFAULT_DELAY_MS = 1000
 MIN_DELAY_MS = 500  # e621 hard-caps at 2 req/s
 
+E621_CATEGORY_NAMES = {
+    0: "general",
+    1: "artist",
+    2: "contributor",
+    3: "copyright",
+    4: "character",
+    5: "species",
+    6: "invalid",
+    7: "meta",
+    8: "lore",
+}
+TAG_LOOKUP_BATCH = 100
+
 # Custom GraphQL fragments to avoid stashapi's default fragments which reference
 # fields that have been removed/renamed in newer Stash versions:
 #   - `Folder.basename`   (removed)
@@ -90,9 +103,14 @@ class E621Blocked(Exception):
     """
 
 
+class E621SchemaError(E621Blocked):
+    """e621 answered, but not in a shape this plugin understands."""
+
+
 E621_SESSION = requests.Session()
 _request_delay = DEFAULT_DELAY_MS / 1000.0
 _last_request_ts = 0.0
+_TAG_CATEGORY_CACHE = {}
 
 
 def configure_e621(user_agent, delay_ms) -> None:
@@ -128,16 +146,14 @@ def _throttle() -> None:
     _last_request_ts = time.monotonic()
 
 
-def e621_lookup(md5: str) -> Optional[dict]:
-    """Return the post dict for an md5, or None if e621 has no such post.
+def _e621_get(path: str, params: dict):
+    """GET an e621 JSON endpoint. Returns None on 404.
 
     Raises E621Blocked when the request is refused at the transport level.
     """
     _throttle()
     try:
-        r = E621_SESSION.get(
-            "https://e621.net/posts.json", params={"md5": md5}, timeout=15
-        )
+        r = E621_SESSION.get(f"https://e621.net/{path}", params=params, timeout=15)
     except requests.RequestException as e:
         raise E621Blocked(f"network error: {e}") from e
 
@@ -152,15 +168,102 @@ def e621_lookup(md5: str) -> Optional[dict]:
         raise E621Blocked("non-JSON response (block page)")
 
     try:
-        body = r.json()
+        return r.json()
     except ValueError as e:
         raise E621Blocked(f"malformed JSON: {e}") from e
 
-    post = body.get("post")
-    if post:
-        return post
-    posts = body.get("posts") or []
-    return posts[0] if posts else None
+
+def _preview(value) -> str:
+    text = value if isinstance(value, str) else json.dumps(value)
+    return text[:300]
+
+
+def _check_post_schema(post, body) -> None:
+    if not isinstance(post, dict) or not isinstance(post.get("id"), int):
+        raise E621SchemaError(f"posts.json: no post id in {_preview(body)}")
+    tags = post.get("tags")
+    if isinstance(tags, list) and all(isinstance(t, str) for t in tags):
+        return
+    if isinstance(tags, dict):
+        return
+    raise E621SchemaError(f"posts.json: post {post['id']} has unreadable tags: {_preview(tags)}")
+
+
+def e621_lookup(md5: str) -> Optional[dict]:
+    """Return the post dict for an md5, or None if e621 has no such post.
+
+    Raises E621SchemaError when the reply is not a shape this plugin knows,
+    so an API change aborts the run instead of mass-marking not found.
+    """
+    body = _e621_get("posts.json", {"md5": md5})
+    if body is None:
+        log.info(f"e621 has no post for md5 {md5} (HTTP 404)")
+        return None
+    if not isinstance(body, dict):
+        raise E621SchemaError(f"posts.json: expected an object, got {_preview(body)}")
+
+    if "post" in body:
+        post = body["post"]
+    elif "posts" in body:
+        posts = body["posts"]
+        if not isinstance(posts, list):
+            raise E621SchemaError(f"posts.json: 'posts' is not a list: {_preview(body)}")
+        if not posts:
+            log.info(f"e621 has no post for md5 {md5} (empty posts list)")
+            return None
+        post = posts[0]
+    else:
+        # e621 now returns the bare post, without the {"post": ...} wrapper
+        post = body
+
+    _check_post_schema(post, body)
+    return post
+
+
+def _lookup_tag_categories(names: List[str]) -> None:
+    missing = [n for n in dict.fromkeys(names) if n not in _TAG_CATEGORY_CACHE]
+    for start in range(0, len(missing), TAG_LOOKUP_BATCH):
+        batch = missing[start : start + TAG_LOOKUP_BATCH]
+        body = _e621_get(
+            "tags.json", {"search[name]": ",".join(batch), "limit": len(batch)}
+        )
+        if body is None:
+            raise E621SchemaError("tags.json returned HTTP 404")
+        # An empty result may come back as {"tags": []} instead of []
+        if isinstance(body, dict) and "tags" in body:
+            body = body["tags"]
+        if not isinstance(body, list):
+            raise E621SchemaError(f"tags.json: expected a list, got {_preview(body)}")
+
+        requested = set(batch)
+        for tag in body:
+            if not isinstance(tag, dict):
+                raise E621SchemaError(f"tags.json: unexpected entry {_preview(tag)}")
+            name = tag.get("name")
+            category = tag.get("category")
+            # A tag we never asked for means e621 ignored the name filter
+            if name not in requested:
+                raise E621SchemaError(f"tags.json: got unrequested tag {name!r}")
+            if category not in E621_CATEGORY_NAMES:
+                raise E621SchemaError(f"tags.json: tag {name!r} has unknown category {category!r}")
+            _TAG_CATEGORY_CACHE[name] = E621_CATEGORY_NAMES[category]
+
+        # Tags missing from the reply (e.g. aliased away) fall back to general
+        for name in batch:
+            _TAG_CATEGORY_CACHE.setdefault(name, "general")
+
+
+def _post_tags_by_category(post: dict) -> dict:
+    tags = post.get("tags") or {}
+    if isinstance(tags, dict):
+        return tags
+    # e621 now sends a flat list; categories come from a separate tags.json lookup
+    names = [t.strip() for t in tags if t and t.strip()]
+    _lookup_tag_categories(names)
+    by_category = {}
+    for name in names:
+        by_category.setdefault(_TAG_CATEGORY_CACHE[name], []).append(name)
+    return by_category
 
 
 # ---------------------------------------------------------------------------
@@ -374,7 +477,7 @@ def _mark_with_tag(
 def _apply_post(
     stash: StashInterface, item_type: str, item_id: str, obj: dict, post: dict
 ) -> bool:
-    post_tags = post.get("tags") or {}
+    post_tags = _post_tags_by_category(post)
     post_url = f"https://e621.net/posts/{post['id']}"
 
     done_tag = get_or_create_tag(stash, TAG_DONE)
@@ -407,10 +510,11 @@ def _apply_post(
         "organized": True,
         "urls": [post_url],
         "tag_ids": list(tag_ids),
-        "performer_ids": performer_ids,
     }
     if studio_id:
         payload["studio_id"] = studio_id
+    if performer_ids:
+        payload["performer_ids"] = performer_ids
 
     try:
         _update_item(stash, item_type, payload)
@@ -604,6 +708,14 @@ def main() -> None:
 
                     try:
                         updated = process_item(stash, item_type, item_id, skip_tag_ids)
+                    except E621SchemaError as e:
+                        log.error(
+                            f"e621 sent a response this plugin does not understand "
+                            f"on {item_type} {item_id} ({e}). Aborting -- the API "
+                            f"format probably changed."
+                        )
+                        blocked = True
+                        break
                     except E621Blocked as e:
                         log.error(
                             f"e621 refused the request ({e}). Aborting -- no items "
