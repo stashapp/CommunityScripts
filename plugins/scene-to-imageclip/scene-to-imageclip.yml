@@ -8,27 +8,15 @@ exec:
 interface: raw
 tasks:
   - name: Convert tagged scenes to image clips (rename, scan, transfer)
-    description: >
-      One click for the three tasks below. Renames the files of scenes tagged imageclip,
-      then queues a scan of just those files and the transfer task behind it, and ends.
-      Stash runs the queued jobs in order, so the transfer starts once the scan is done.
-      Safe to run again; a file renamed earlier but not yet scanned is picked up.
+    description: One click for the three tasks below. Renames the files of scenes tagged imageclip, then queues a scan of just those files and the transfer task behind it, and ends. Stash runs the queued jobs in order, so the transfer starts once the scan is done. Safe to run again; a file renamed earlier but not yet scanned is picked up.
     defaultArgs:
       mode: convert
   - name: Rename imageclip Scenes to clip files
-    description: >
-      Adds the image clip extension (default vclip) to image_extensions, reconciles
-      imageclip tag variants, and renames tagged scene files to filename.ext.vclip
-      (or filename.ext.<image clip extension>).
-      Run a library scan afterward to reclassify as image clips.
+    description: Adds the image clip extension (default vclip) to image_extensions, reconciles imageclip tag variants, and renames tagged scene files to filename.ext.vclip (or filename.ext.<image clip extension>). Run a library scan afterward to reclassify as image clips.
     defaultArgs:
       mode: rename
   - name: Transfer metadata and clean up original scenes
-    description: >
-      For each image clip named .vclip (or with the image clip extension), moves
-      the original scene entry onto it the way Convert to clip does (metadata,
-      galleries, O count, and the scene-only data saved in a custom field), then
-      removes the scene from the database. Run after renaming files and scanning.
+    description: For each image clip named .vclip (or with the image clip extension), moves the original scene entry onto it the way Convert to clip does (metadata, galleries, O count, and the scene-only data saved in a custom field), then removes the scene from the database. Run after renaming files and scanning.
     defaultArgs:
       mode: transfer
   - name: Recover interrupted toggles
