@@ -23,13 +23,14 @@ def processPerformer(performer):
             if f"{domain}/performers/" in url and f"{domain}/graphql" not in stash_boxes:
                 try:
                     stash_box_id = url.rstrip("/").rsplit("/", 1)[1]
-                    stash_box_id = str(uuid.UUID(stash_box_id, version=4))
+                    stash_box_id = str(uuid.UUID(stash_box_id))
                 except ValueError:
                     continue
 
                 performer_update["stash_ids"].append(
                     {"endpoint": f"{domain}/graphql", "stash_id": stash_box_id}
                 )
+                stash_boxes.append(f"{domain}/graphql")
                 needs_update = True
                 log.info("Adding stashbox %s to performer %s" % (domain, performer["id"]))
 
