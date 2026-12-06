@@ -1,0 +1,24 @@
+name: Stash Fisheye VR Player (SFVRP)
+description: |-
+  Extends Stash's built-in video.js/videojs-vr player with stereoscopic fisheye projections alongside 180-degree LR and 360-degree TB panoramas. Adds desktop zoom, WebXR immersive playback, Alpha/Chroma Key passthrough, Queue navigation, in-headset marker/tag editing, and projected thumbnail generation.
+
+  Setup: assign VR and appropriate projection tags; VR Quality Tags is recommended for automatic tagging (manual tags also work). Headset playback requires trusted HTTPS and a compatible WebXR Layers browser; passthrough additionally requires immersive AR support. Source codecs and resolutions must be supported by the device. Enable only one SFVRP version.
+version: 1.0.0
+url: https://github.com/stashapp/CommunityScripts
+ui:
+  javascript:
+    - stash-fisheye-ar.js
+    - stash-fisheye-scene.js
+    - stash-fisheye-vr-player.js
+    - stash-fisheye-compositor.js
+    - stash-fisheye-theme.js
+    - stash-fisheye-metadata.js
+    - stash-fisheye-xr-controls.js
+    - stash-fisheye-spatialbeam.js
+    - stash-fisheye-nativeui.js
+    - stash-fisheye-handoff.js
+    - stash-fisheye-activity.js
+    - stash-fisheye-webxr.js
+    - stash-fisheye-entry.js
+    - stash-fisheye-thumbnails.js
+    - stash-fisheye-desktop.js
