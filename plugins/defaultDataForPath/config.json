@@ -1,0 +1,76 @@
+[
+  {
+    "name": "Galleries",
+    "paths": ["\\regular\\Galleries"],
+    "tags": ["Photoshoot"],
+    "children": [
+      {
+        "name": "Studio from folder",
+        "paths": [
+          "regex:(?:^|\\\\)regular\\\\Galleries\\\\(?!(?:\\[00\\] Seen|\\[01\\] Unsorted|\\[02\\] Photoshoots|itc_2050_scarlet_skies_4500px|sl_2026_09_18_kelly_collins_a_quiet_window_8192px|straplez_2024_09_19_joy_ride)(?:\\\\|$))([^\\\\]+)(?:\\\\|$)"
+        ],
+        "studio": "$1",
+        "children": [
+          {
+            "name": "Performer from folder",
+            "matchDirectory": true,
+            "paths": [
+              "regex:(?:^|\\\\)regular\\\\Galleries\\\\(?!(?:\\[00\\] Seen|\\[01\\] Unsorted|\\[02\\] Photoshoots|itc_2050_scarlet_skies_4500px|sl_2026_09_18_kelly_collins_a_quiet_window_8192px|straplez_2024_09_19_joy_ride)(?:\\\\|$))[^\\\\]+\\\\([^\\\\]+)\\\\[^\\\\]+(?:\\\\|$)"
+            ],
+            "performers": ["$1"]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SiteRip",
+    "paths": ["regex:^D:\\\\Stash\\\\SiteRip(?:\\\\|$)"],
+    "tags": ["Amateur"],
+    "children": [
+      {
+        "name": "Studio and performer from folders",
+        "matchDirectory": true,
+        "paths": [
+          "regex:^D:\\\\Stash\\\\SiteRip\\\\([^\\\\]+)\\\\(?:u_)?([^\\\\]+)(?:\\\\|$)"
+        ],
+        "studio": "$1",
+        "performers": ["$2"]
+      }
+    ]
+  },
+  {
+    "name": "Metadata",
+    "paths": ["C:\\Stash\\regular\\Metadata\\FullBodyPictures"],
+    "tags": ["Misc: Full Body View"],
+    "organized": true
+  },
+  {
+    "name": "Favourite",
+    "children": [
+      {
+        "name": "Clip",
+        "paths": ["C:\\Stash\\regular\\Favourite\\Clip"],
+        "tags": ["Short Video"]
+      },
+      {
+        "name": "Animated",
+        "paths": ["C:\\Stash\\regular\\Favourite\\Animated"],
+        "tags": ["Animated"]
+      },
+      {
+        "name": "Reddit",
+        "paths": ["C:\\Stash\\regular\\Favourite\\Images\\Reddit"],
+        "studio": "Reddit",
+        "children": [
+          {
+            "name": "Reddit performer from folder",
+            "matchDirectory": true,
+            "paths": ["regex:^C:\\\\Stash\\\\regular\\\\Favourite\\\\Images\\\\Reddit\\\\([^\\\\]+)(?:\\\\|$)"],
+            "performers": ["$1"]
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -13,6 +13,23 @@ settings:
     displayName: Configuration (JSON)
     description: JSON array of path rules. Stored in Stash config so it survives plugin updates. See README for format.
     type: STRING
+  createUnknownStudios:
+    displayName: Create unknown studios
+    description: Create studios that do not already exist. Disabled by default.
+    type: BOOLEAN
+  createUnknownPerformers:
+    displayName: Create unknown performers
+    description: Create performers that do not already exist. Disabled by default.
+    type: BOOLEAN
+  createUnknownTags:
+    displayName: Create unknown tags
+    description: Create tags that do not already exist. Disabled by default.
+    type: BOOLEAN
+tasks:
+  - name: Run on every non-organized file
+    description: Apply path defaults to unorganized scenes, images, and galleries.
+    defaultArgs:
+      mode: unorganized
 hooks:
   - name: Add Configured Data on Scan
     description: Adds configured tags/performers/studio on Task->Scan creation.

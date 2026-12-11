@@ -1,10 +1,13 @@
 var PLUGIN_ID = "defaultDataForPath";
 var jsonData = [];
+var pluginSettings = {};
+var taskLookupCache = null;
 
 function loadJsonData() {
   var result = gql.Do("query { configuration { plugins } }", {});
   var plugins = result.configuration.plugins || {};
   var settings = plugins[PLUGIN_ID] || {};
+  pluginSettings = settings;
   var raw = settings.jsonData;
   if (!raw) {
     log.Warn(
@@ -28,11 +31,12 @@ function ok() {
 }
 
 function main() {
-  var hookContext = input.Args.hookContext;
+  var args = input.Args || {};
+  var hookContext = args.hookContext || {};
   var type = hookContext.type;
   var ID = hookContext.id;
 
-  if (!type || !ID) {
+  if ((!type || !ID) && args.mode !== "unorganized") {
     // just return
     return ok();
   }
@@ -43,20 +47,87 @@ function main() {
   }
   jsonData = loaded;
 
-  var itemPath;
+  if (args.mode === "unorganized") {
+    runOnUnorganized();
+    return ok();
+  }
+
+  applyDefaults(type, ID);
+  return ok();
+}
+
+function runOnUnorganized() {
+  taskLookupCache = Object.create(null);
+  var counts = gql.Do("query unorganizedCounts { " +
+    "findScenes(scene_filter: { organized: false }, filter: { per_page: 1 }) { count } " +
+    "findImages(image_filter: { organized: false }, filter: { per_page: 1 }) { count } " +
+    "findGalleries(gallery_filter: { organized: false }, filter: { per_page: 1 }) { count } }", {});
+  var total = counts.findScenes.count + counts.findImages.count + counts.findGalleries.count;
+  var types = [
+    { type: "Scene.Create.Post", field: "findScenes", items: "scenes", filter: "scene_filter", paths: "files { path }" },
+    { type: "Image.Create.Post", field: "findImages", items: "images", filter: "image_filter", paths: "visual_files { ... on ImageFile { path } ... on VideoFile { path } }" },
+    { type: "Gallery.Create.Post", field: "findGalleries", items: "galleries", filter: "gallery_filter", paths: "folder { path } files { path }" },
+  ];
+  var processed = 0;
+  var failed = 0;
+  var skipped = 0;
+  var examined = 0;
+  log.Progress(0);
+  log.Info("[DefaultDataForPath]: Starting task for " + total + " unorganized items.");
+  for (var index = 0; index < types.length; index++) {
+    var config = types[index];
+    var page = 1;
+    var items;
+    do {
+      var query = "query unorganizedItems($filter: FindFilterType!) { " + config.field +
+        "(" + config.filter + ": { organized: false }, filter: $filter) { " + config.items +
+        " { id " + config.paths + " studio { id } tags { id } performers { id } } } }";
+      var result = gql.Do(query, { filter: { page: page, per_page: 100, sort: "id", direction: "ASC" } });
+      items = result[config.field][config.items];
+      for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
+        var item = items[itemIndex];
+        var files = item.files || item.visual_files || [];
+        var itemPath = item.folder ? item.folder.path : (files[0] && files[0].path);
+        if (!itemPath) {
+          log.Warn("[DefaultDataForPath]: No path for " + config.type + " " + item.id);
+          skipped++;
+        } else {
+          try {
+            applyDefaults(config.type, item.id, itemPath, item);
+            processed++;
+          } catch (error) {
+            failed++;
+            log.Error("[DefaultDataForPath]: Failed to process " + config.type + " " + item.id + ": " + error);
+          }
+        }
+        examined++;
+        if (examined % 25 === 0) {
+          log.Progress(total ? Math.min(examined / total, 0.99) : 0);
+          log.Info("[DefaultDataForPath]: Examined " + examined + " of " + total +
+            " unorganized items; " + skipped + " skipped, " + failed + " failed.");
+        }
+      }
+      page++;
+    } while (items.length === 100);
+  }
+  log.Progress(1);
+  log.Info("[DefaultDataForPath]: Processed " + processed + " unorganized items; " + skipped + " skipped, " + failed + " failed.");
+}
+
+function applyDefaults(type, ID, itemPath, existing) {
   var name = "";
   if (type === "Scene.Create.Post") {
-    itemPath = getScenePath(ID);
+    if (!itemPath) itemPath = getScenePath(ID);
     name = "scene";
   } else if (type === "Gallery.Create.Post") {
-    itemPath = getGalleryPath(ID);
+    if (!itemPath) itemPath = getGalleryPath(ID);
     name = "gallery";
   } else if (type === "Image.Create.Post") {
-    itemPath = getImagePath(ID);
+    if (!itemPath) itemPath = getImagePath(ID);
     name = "image";
   }
 
-  var defaultData = getDefaultData(itemPath);
+  var defaultData = getDefaultData(itemPath, type);
 
   // create tags
   var defaultTags = [];
@@ -76,8 +147,8 @@ function main() {
   var defaultStudio;
   for (var p = 0; p < defaultData.length; p++) {
     var studio = defaultData[p].studio;
-    if (studio) {
-      var studioId = getStudioId(studio);
+    if (studio && !(existing && existing.studio)) {
+      var studioId = lookupId("studio", studio, getStudioId, existing);
       if (studioId) {
         defaultStudioId = studioId;
         addStudio = true;
@@ -104,7 +175,7 @@ function main() {
   var defaultTagIds = [];
   if (defaultTags) {
     for (var i = defaultTags.length - 1; i >= 0; i--) {
-      var tagId = getTagId(defaultTags[i]);
+      var tagId = lookupId("tag", defaultTags[i], getTagId, existing);
       tagId ? defaultTagIds.push(tagId) : defaultTags.pop();
     }
     if (defaultTagIds && defaultTagIds.length != 0) {
@@ -117,7 +188,7 @@ function main() {
   var defaultPerformerIds = [];
   if (defaultPerformers) {
     for (var i = defaultPerformers.length - 1; i >= 0; i--) {
-      var tagId = getPerformerId(defaultPerformers[i]);
+      var tagId = lookupId("performer", defaultPerformers[i], getPerformerId, existing);
       tagId ? defaultPerformerIds.push(tagId) : defaultPerformers.pop();
     }
     if (defaultPerformerIds && defaultPerformerIds.length != 0) {
@@ -129,6 +200,17 @@ function main() {
   var tags = addTags ? defaultTagIds : null;
   var studio = addStudio ? defaultStudioId : null;
   var performers = addPerformers ? defaultPerformerIds : null;
+
+  if (existing) {
+    var existingTags = existing.tags.map(function (tag) { return tag.id; });
+    var existingPerformers = existing.performers.map(function (performer) { return performer.id; });
+    var mergedTags = mergeIds(existingTags, tags);
+    var mergedPerformers = mergeIds(existingPerformers, performers);
+    if (mergedTags.length === existingTags.length && mergedPerformers.length === existingPerformers.length && !studio) return;
+    tags = mergedTags;
+    performers = mergedPerformers;
+    studio = existing.studio ? existing.studio.id : studio;
+  }
 
   if (type === "Scene.Create.Post") {
     setSceneData(ID, tags, studio, performers);
@@ -168,6 +250,21 @@ function main() {
           ID
       )
     : "";
+}
+
+function mergeIds(existing, additions) {
+  var result = existing.slice();
+  for (var index = 0; additions && index < additions.length; index++) {
+    if (result.indexOf(additions[index]) === -1) result.push(additions[index]);
+  }
+  return result;
+}
+
+function lookupId(type, name, lookup, existing) {
+  if (!existing || !taskLookupCache) return lookup(name);
+  var key = type + ":" + name;
+  if (!(key in taskLookupCache)) taskLookupCache[key] = lookup(name);
+  return taskLookupCache[key];
 }
 
 function getScenePath(ID) {
@@ -250,23 +347,23 @@ query findGallery($id: ID!) {\
 function getTagId(tagName) {
   var query =
     "\
-    query findTagId($filter: FindFilterType!) {\
-        findTags(filter: $filter) {\
+    query findTagId($filter: FindFilterType!, $entityFilter: TagFilterType) {\
+      findTags(filter: $filter, tag_filter: $entityFilter) {\
             tags {\
                 id\
+              name\
             }\
         }\
     }";
 
-  var variables = {
-    filter: {
-      q: tagName,
-    },
-  };
+  var variables = getLookupVariables(tagName, pluginSettings.createUnknownTags);
 
   var result = gql.Do(query, variables);
-  if (result.findTags.tags[0]) {
-    return result.findTags.tags[0].id;
+  var tagId = findExistingId(result.findTags.tags, tagName, pluginSettings.createUnknownTags);
+  if (tagId) {
+    return tagId;
+  } else if (pluginSettings.createUnknownTags === true) {
+    return createNamedEntity("tag", "TagCreateInput", tagName);
   } else {
     log.Error("TAG " + tagName + " DOES NOT EXIST IN STASH!");
     return null;
@@ -276,23 +373,23 @@ function getTagId(tagName) {
 function getPerformerId(performerName) {
   var query =
     "\
-    query findPerformerId($filter: FindFilterType!) {\
-        findPerformers(filter: $filter) {\
+    query findPerformerId($filter: FindFilterType!, $entityFilter: PerformerFilterType) {\
+      findPerformers(filter: $filter, performer_filter: $entityFilter) {\
             performers {\
                 id\
+              name\
             }\
         }\
     }";
 
-  var variables = {
-    filter: {
-      q: performerName,
-    },
-  };
+  var variables = getLookupVariables(performerName, pluginSettings.createUnknownPerformers);
 
   var result = gql.Do(query, variables);
-  if (result.findPerformers.performers[0]) {
-    return result.findPerformers.performers[0].id;
+  var performerId = findExistingId(result.findPerformers.performers, performerName, pluginSettings.createUnknownPerformers);
+  if (performerId) {
+    return performerId;
+  } else if (pluginSettings.createUnknownPerformers === true) {
+    return createNamedEntity("performer", "PerformerCreateInput", performerName);
   } else {
     log.Error("PERFORMER " + performerName + " DOES NOT EXIST IN STASH!");
     return null;
@@ -302,27 +399,53 @@ function getPerformerId(performerName) {
 function getStudioId(studioName) {
   var query =
     "\
-    query findStudioId($filter: FindFilterType!) {\
-        findStudios(filter: $filter) {\
+    query findStudioId($filter: FindFilterType!, $entityFilter: StudioFilterType) {\
+      findStudios(filter: $filter, studio_filter: $entityFilter) {\
             studios {\
                 id\
+              name\
             }\
         }\
     }";
 
-  var variables = {
-    filter: {
-      q: studioName,
-    },
-  };
+  var variables = getLookupVariables(studioName, pluginSettings.createUnknownStudios);
 
   var result = gql.Do(query, variables);
-  if (result.findStudios.studios[0]) {
-    return result.findStudios.studios[0].id;
+  var studioId = findExistingId(result.findStudios.studios, studioName, pluginSettings.createUnknownStudios);
+  if (studioId) {
+    return studioId;
+  } else if (pluginSettings.createUnknownStudios === true) {
+    return createNamedEntity("studio", "StudioCreateInput", studioName);
   } else {
     log.Error("STUDIO " + studioName + " DOES NOT EXIST IN STASH!");
     return null;
   }
+}
+
+function getLookupVariables(name, createUnknown) {
+  if (createUnknown !== true) return { filter: { q: name } };
+  var criterion = { value: name, modifier: "EQUALS" };
+  return {
+    filter: { per_page: -1 },
+    entityFilter: { name: criterion, OR: { aliases: criterion } },
+  };
+}
+
+function findExistingId(items, name, createUnknown) {
+  if (createUnknown !== true) return items[0] ? items[0].id : null;
+  var normalizedName = name.toLowerCase();
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].name.toLowerCase() === normalizedName) return items[i].id;
+  }
+  return items[0] ? items[0].id : null;
+}
+
+function createNamedEntity(entity, inputType, name) {
+  var operation = entity + "Create";
+  var mutation = "mutation " + operation + "($input: " + inputType + "!) { " +
+    operation + "(input: $input) { id } }";
+  var result = gql.Do(mutation, { input: { name: name } });
+  return result[operation] ? result[operation].id : null;
 }
 
 function stringNotAlreadyPresent(text, itemArray) {
@@ -336,7 +459,8 @@ function stringNotAlreadyPresent(text, itemArray) {
 
 function addAllData(
   obj,
-  lowerItemPath,
+  itemPath,
+  directoryPath,
   defaultData,
   pTags,
   pPerformers,
@@ -345,24 +469,34 @@ function addAllData(
   if (obj) {
     if (obj.paths) {
       var paths = obj.paths;
-      if (containsPath(paths, lowerItemPath)) {
+      var captures = containsPath(paths, obj.matchDirectory ? directoryPath : itemPath);
+      if (captures) {
+        var matchedData = {
+          studio: resolveCaptures(obj.studio, captures),
+          tags: obj.tags && obj.tags.map(function (tag) {
+            return resolveCaptures(tag, captures);
+          }),
+          performers: obj.performers && obj.performers.map(function (performer) {
+            return resolveCaptures(performer, captures);
+          }),
+        };
         // inject data from parent if avail
         if (pTags) {
-          if (!obj.tags) {
-            obj.tags = [];
+          if (!matchedData.tags) {
+            matchedData.tags = [];
           }
-          obj.tags = obj.tags.concat(pTags);
+          matchedData.tags = matchedData.tags.concat(pTags);
         }
         if (pPerformers) {
-          if (!obj.performers) {
-            obj.performers = [];
+          if (!matchedData.performers) {
+            matchedData.performers = [];
           }
-          obj.performers = obj.performers.concat(pPerformers);
+          matchedData.performers = matchedData.performers.concat(pPerformers);
         }
         if (pStudio) {
-          obj.studio = pStudio;
+          matchedData.studio = pStudio;
         }
-        defaultData.push(obj);
+        defaultData.push(matchedData);
       }
     } else {
       // add defaults to children
@@ -388,7 +522,8 @@ function addAllData(
       for (var o = 0; o < obj.children.length; o++) {
         defaultData = addAllData(
           obj.children[o],
-          lowerItemPath,
+          itemPath,
+          directoryPath,
           defaultData,
           pTags,
           pPerformers,
@@ -400,12 +535,16 @@ function addAllData(
   return defaultData;
 }
 
-function getDefaultData(itemPath) {
+function getDefaultData(itemPath, type) {
   var defaultData = [];
-  var lowerItemPath = itemPath.toLowerCase();
+  var directoryPath = itemPath;
+  if (type === "Image.Create.Post" || type === "Scene.Create.Post") {
+    var separator = Math.max(itemPath.lastIndexOf("/"), itemPath.lastIndexOf("\\"));
+    directoryPath = itemPath.substring(0, separator);
+  }
   for (var i = 0; i < jsonData.length; i++) {
     var obj = jsonData[i];
-    defaultData = addAllData(obj, lowerItemPath, defaultData, null, null, null);
+    defaultData = addAllData(obj, itemPath, directoryPath, defaultData, null, null, null);
   }
 
   return defaultData;
@@ -413,13 +552,32 @@ function getDefaultData(itemPath) {
 
 function containsPath(paths, inputPath) {
   for (var p = 0; p < paths.length; p++) {
-    var path = paths[p].toLowerCase() + "";
-    if (stringContains(inputPath, path)) {
+    var path = paths[p] + "";
+    var captures = null;
+    if (path.indexOf("regex:") === 0) {
+      try {
+        captures = new RegExp(path.substring(6), "i").exec(inputPath);
+      } catch (error) {
+        log.Error("[DefaultDataForPath]: Invalid path regex " + path + ": " + error);
+      }
+    } else if (stringContains(inputPath, path)) {
+      captures = [];
+    }
+    if (captures) {
       log.Info("[DefaultDataForPath]: " + inputPath + " MATCH " + path);
-      return true;
+      return captures;
     }
   }
-  return false;
+  return null;
+}
+
+function resolveCaptures(value, captures) {
+  if (!value) return value;
+  return value.replace(/\$(\d+)/g, function (reference, index) {
+    return index > 0 && index < captures.length && captures[index] !== undefined
+      ? captures[index]
+      : reference;
+  });
 }
 
 function stringContains(value, searchFor) {
