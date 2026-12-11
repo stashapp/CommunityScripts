@@ -10,10 +10,10 @@ Big thanks to @WithoutPants - I based this entire script off of yours (markerTag
 
 ## Installation
 
-- Download the whole folder 'defaultDataForPath' (defaultDataForPath.js, defaultDataForPath.yml)
+- Download the whole folder 'defaultDataForPath' (defaultDataForPath.js, defaultDataForPath.yml, defaultDataForPath.ui.js)
 - Place it in your **plugins** folder
-- Reload plugins (Settings > Plugins)
-- Default Data For Path (1.0) should appear. 
+- Reload plugins (Settings > Plugins), then reload the page so the settings editor loads
+- Default Data For Path (1.2) should appear. 
 
 ## Usage
 
@@ -21,13 +21,20 @@ Big thanks to @WithoutPants - I based this entire script off of yours (markerTag
 
 ## Configuration
 
-- Edit **_jsonData_** array. Refer to Examples.
+- Go to Settings > Plugins > Default Data For Path, click **Edit** on **Configuration (JSON)** and paste/edit your JSON array in the multiline input. Refer to Examples.
+- The configuration is stored in Stash's own config, not in the plugin folder, so it is kept when the plugin is updated.
+- The value must be strict JSON: double quotes only, no trailing commas, no comments.
+- If the setting is empty a warning is logged; if it is invalid JSON an error is logged. In both cases nothing is applied and the scan continues.
+
+### Upgrading from 1.1 or earlier
+
+- Versions up to 1.1 stored the config in the `jsonData` variable inside `defaultDataForPath.js`, which was overwritten on every update. Copy the array (from `[` to `]`) from your old file into the setting, converting it to strict JSON if needed (quote the keys, remove trailing commas).
 
 ## Notes
-- Remember to escape file paths!
+- Remember to escape backslashes in file paths (`\\`)!
 - Note this script only works on NEWLY created Scenes/Images/Galleries. To run on existing content, the content will need to be removed from Stash and then rescanned.
 - There is NO validation of tags/performers/studios being performed. They must exist in Stash and be spelled exactly the same to work.  These values are not updated when they are updated in Stash. They will have to manually be configured. If there is a mismatch, an error will be logged and the affected file will not have any default data added. The Scan task will continue to execute however.
-- If you misconfigure the script, the Task->Scan will complete and files will be created, but you can remove those files from Stash, fix the script, and try again.
+- If you misconfigure the plugin, the Task->Scan will complete and files will be created, but you can remove those files from Stash, fix the configuration, and try again.
 - I recommend using VS Code but any text editor should do. I especially recommend an editor with collapse functionality as your config JSON grows.
 - This requires a decent bit of manual effort and verbosity to configure, but only needs to be maintained after that. 
 - This may slow down your Task->Scan. This script is probably sloppily written, I was not sober when I wrote it, and haven't looked much at it since it works ¯\\\_(ツ)_/¯ 
@@ -39,8 +46,8 @@ Big thanks to @WithoutPants - I based this entire script off of yours (markerTag
 <br>**_'paths'_** is optional and defines what file paths the current Object config should apply to. If it is not included, then no files will be matched to this config, unless **_'children'_** is used, in which case, those files in **_'children'_** will be matched to this config. See next example.
 <br>**_'studio'_** is optional and defines a Studio to apply to file matches. The Studio must exist in Stash and be spelled the same.
 <br>**_'tags'_** is optional and defines Tags to apply to file matches. The Tags must exist in Stash and be spelled the same.
-```
-var jsonData = [
+```json
+[
     {
         "name": "OPTIONAL NAME - NOT USED IN SCRIPT",
         "paths": [
@@ -52,7 +59,7 @@ var jsonData = [
             "Default_Data_For_Path_Tagged"
         ]
     }
-];
+]
 ```
 
 > This config introduces a new concept. Note the _'Instagram Root'_ config object has no paths. It defines a studio and then children. This means all child config object of this will recieve the Studio _'Instagram'_ (it will overwrite any child config object studio definitions if different). You may also specify Performers and Tags in this way, those will be appended to child config objects definitions. See the _'Celebrities_' config object is used in a similar way to add the tag _'PERFORMER - Celebrity_' to its underlying children (which also recieve the _Instagram_ studio as it is their ancestor). It saves you from having to add the tag to each config object seperately and allows for more logical config groupings to be created. 
@@ -69,7 +76,7 @@ var jsonData = [
 <br />
 
 ```
-var jsonData = [
+[
 	{
 		"name": "Default Tag - Matches all scanned files",
 		"paths": [
@@ -111,7 +118,7 @@ var jsonData = [
 							"Katy Perry"
 						],
 						"tags": [
-							"PERFORMER - Caucasian,
+							"PERFORMER - Caucasian",
 							"PERFORMER - Big Tits"
 						]
 					}
@@ -120,7 +127,7 @@ var jsonData = [
 			{
 				"name": "Pornstars",
 				"tags": [
-					"PERFORMER - Pornstar
+					"PERFORMER - Pornstar"
 				],
 				"children": [
 					{
@@ -144,11 +151,11 @@ var jsonData = [
 		"name": "PornHub Root",
 		"paths": [
 			"C:\\Users\\UserName\\Desktop\\PornHub"
-		]
+		],
 		"studio": "PornHub",
 		"children": [
 			(etc...)
 		]
 	}
-];
+]
 ```

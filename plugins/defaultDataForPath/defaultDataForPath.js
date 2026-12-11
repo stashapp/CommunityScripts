@@ -1,14 +1,25 @@
-var jsonData = [
-  {
-    name: "OPTIONAL NAME - NOT USED IN SCRIPT",
-    paths: [
-      "C:\\Users\\UserName\\Desktop\\NOTPORN\\Brazzers",
-      "D:\\SecretStorage\\Porn\\Brazzers",
-    ],
-    studio: "Brazzers",
-    tags: ["Default_Data_For_Path_Tagged"],
-  },
-];
+var PLUGIN_ID = "defaultDataForPath";
+var jsonData = [];
+
+function loadJsonData() {
+  var result = gql.Do("query { configuration { plugins } }", {});
+  var plugins = result.configuration.plugins || {};
+  var settings = plugins[PLUGIN_ID] || {};
+  var raw = settings.jsonData;
+  if (!raw) {
+    log.Warn(
+      "[DefaultDataForPath]: jsonData setting is empty, configure it in Settings > Plugins"
+    );
+    return null;
+  }
+  try {
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [parsed];
+  } catch (e) {
+    log.Error("[DefaultDataForPath]: invalid JSON in jsonData setting: " + e);
+    return null;
+  }
+}
 
 function ok() {
   return {
@@ -25,6 +36,12 @@ function main() {
     // just return
     return ok();
   }
+
+  var loaded = loadJsonData();
+  if (!loaded) {
+    return ok();
+  }
+  jsonData = loaded;
 
   var itemPath;
   var name = "";
