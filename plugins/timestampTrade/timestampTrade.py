@@ -1294,16 +1294,12 @@ def funscript_index(path):
               conn.commit()
 
 
-"""
-Check if a marker should be excluded.
-
-.. notes::
-- primary_tag is split and normalized
-- accepts a list, a JSON/Python-style list string, or comma/newline text
-"""
-
 def _parse_excluded_words(value):
-    """Accept a real list, a JSON/Python-style list string, or comma/newline text."""
+    """Return the raw exclusion entries from the plugin setting.
+
+    Accepts a real list, a JSON/Python-style list string, or plain
+    comma/newline separated text.
+    """
     if not value:
         return []
     if isinstance(value, (list, tuple, set)):
@@ -1322,45 +1318,84 @@ def _parse_excluded_words(value):
             items = re.split(r"[,\n]", text)
 
     return [
-        item.strip().strip("'\"").strip().lower()
+        item.strip().strip("'\"").strip()
         for item in items
         if item.strip().strip("'\"").strip()
     ]
 
 
-def _normalise(text):
-    # \w in Python 3 already keeps Cyrillic/accented letters
+def _normalise_marker_text(text):
+    """Lowercase text and remove punctuation, keeping Unicode letters/digits."""
     return re.sub(r"[^\w\s]", " ", (text or "").lower()).strip()
 
 
-def excluded_marker_tag(marker):
-    excluded = _parse_excluded_words(settings.get("excludedMarkerWords", ""))
-    if not excluded:
+_excluded_words_cache = {}
+
+
+def _get_excluded_words():
+    """Parse and cache the exclusion list from settings."""
+    raw = settings.get("excludedMarkerWords", "")
+    key = repr(raw)
+    if key not in _excluded_words_cache:
+        _excluded_words_cache[key] = [
+            word
+            for word in (_normalise_marker_text(w) for w in _parse_excluded_words(raw))
+            if len(word) >= 4
+        ]
+    return _excluded_words_cache[key]
+
+
+def _matches_excluded_words(text, excluded_words):
+    """Return True if normalised text matches any exclusion entry."""
+    marker_text = _normalise_marker_text(text)
+    marker_words = marker_text.split()
+    if not marker_words:
         return False
 
-    primary = _normalise(marker.get("primary_tag"))
-    primary_words = primary.split()
-    if not primary_words:
-        return False
-
-    for phrase in excluded:
-        norm_phrase = _normalise(phrase)
-        if len(norm_phrase) < 4:
-            continue
-
-        # whole phrase / substring match (handles multi-word entries)
-        if norm_phrase in primary:
-            log.info(f'EXCLUDE: {marker["primary_tag"]} @ {marker["seconds"]}')
+    for word in excluded_words:
+        # Whole phrase / substring match (handles multi-word entries)
+        if word in marker_text:
             return True
 
-        # single-word entries: allow small inflectional endings, as before
-        phrase_words = norm_phrase.split()
-        if len(phrase_words) == 1:
-            word = phrase_words[0]
-            for tag_word in primary_words:
-                if tag_word.startswith(word) and len(tag_word) - len(word) <= 3:
-                    log.info(f'EXCLUDE: {marker["primary_tag"]} @ {marker["seconds"]}')
+        # Single-word entries: allow small inflectional endings
+        if len(word.split()) == 1:
+            for marker_word in marker_words:
+                if marker_word.startswith(word) and len(marker_word) - len(word) <= 3:
                     return True
+
+    return False
+
+
+def excluded_marker_tag(marker):
+    """
+    Check if a marker should be excluded.
+
+    The exclusion list is matched against both the marker title and the
+    primary tag, so a marker is skipped if either one is excluded. This
+    matters because timestamp.trade returns a separate ``tag_name`` and
+    ``name``; the primary tag may be allowed while the title is on the
+    exclusion list (or vice versa).
+
+    .. notes::
+        - matching is case-insensitive and ignores punctuation
+        - multi-word and non-ASCII (e.g. Cyrillic) entries are supported
+        - startswith and len diff <= 3 is for inflectional endings, not perfect
+    """
+    excluded_words = _get_excluded_words()
+    if not excluded_words:
+        return False
+
+    for field in ("primary_tag", "title"):
+        if _matches_excluded_words(marker.get(field), excluded_words):
+            log.info(
+                "EXCLUDE: %s / %s @ %s"
+                % (
+                    marker.get("primary_tag"),
+                    marker.get("title"),
+                    marker.get("seconds"),
+                )
+            )
+            return True
 
     return False
 
