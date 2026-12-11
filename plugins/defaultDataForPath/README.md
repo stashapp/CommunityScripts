@@ -26,6 +26,56 @@ Big thanks to @WithoutPants - I based this entire script off of yours (markerTag
 - The value must be strict JSON: double quotes only, no trailing commas, no comments.
 - If the setting is empty a warning is logged; if it is invalid JSON an error is logged. In both cases nothing is applied and the scan continues.
 
+### Regular expressions and capture groups
+
+Paths normally use case-insensitive substring matching. Prefix a path with `regex:` to use a case-insensitive JavaScript regular expression instead. Expressions are evaluated against the original file or gallery path, so captured text keeps its original capitalization. Anchor expressions with `^` and use folder boundaries when appropriate.
+
+#### Matching directories
+
+By default, rules match the complete path provided by Stash. For images and scenes, that path includes a filename; for galleries, it is a directory path. Set `"matchDirectory": true` on a rule to remove the filename from image and scene paths before matching. Gallery paths are unchanged.
+
+| Item | Default path matched | Path matched with `matchDirectory: true` |
+| --- | --- | --- |
+| Image | `Galleries\Studio\Beach\photo.jpg` | `Galleries\Studio\Beach` |
+| Scene | `Galleries\Studio\Beach\video.mp4` | `Galleries\Studio\Beach` |
+| Gallery | `Galleries\Studio\Beach` | `Galleries\Studio\Beach` |
+
+This matters when matching folder depth. For example, a rule expecting `Galleries\Studio\Performer\Gallery` could mistake `Beach` for a performer and `photo.jpg` for a gallery. With `matchDirectory: true`, the filename is removed and the direct gallery path does not match that layout.
+
+The option works with literal and regex paths. It applies only to the rule where it is set, not to its children; omitting it or setting it to `false` keeps the default behavior.
+
+#### Using captures
+
+In the matching rule's `studio`, `tags`, and `performers` values, `$1`, `$2`, etc. refer to that rule's capture groups. References with no matching group, including unmatched optional groups, are left unchanged. Capture groups from a parent cannot be referenced in children: each child must match its own expression to use its own captures. Existing parent defaults and literal paths continue to work as before.
+
+If a rule has several paths, the first matching path determines its captures. Use the same number and order of capture groups in each path so the references mean the same thing regardless of which path matches; this is not enforced by the plugin. An invalid regex is logged and skipped.
+
+For example, this assigns the Photoshoot tag under either Galleries folder. For paths arranged as `Galleries\Studio\Performer\Gallery`, it captures the studio as `$1` and the performer as `$2`:
+
+```json
+[
+	{
+		"name": "All Galleries",
+		"paths": ["C:\\Stash\\Galleries", "D:\\Media\\Galleries"],
+		"tags": ["Photoshoot"],
+		"children": [
+			{
+				"name": "Studio and performer from folders",
+				"matchDirectory": true,
+				"paths": [
+					"regex:^C:\\\\Stash\\\\Galleries\\\\([^\\\\]+)\\\\([^\\\\]+)\\\\[^\\\\]+(?:\\\\|$)",
+					"regex:^D:\\\\Media\\\\Galleries\\\\([^\\\\]+)\\\\([^\\\\]+)\\\\[^\\\\]+(?:\\\\|$)"
+				],
+				"studio": "$1",
+				"performers": ["$2"]
+			}
+		]
+	}
+]
+```
+
+JSON requires backslashes to be escaped, including the backslashes used by the regular expression. This rule matches only paths with at least three folders under Galleries and treats the first two as a studio and performer. It cannot determine whether a folder is actually a performer rather than a nested gallery. The resulting studio, performer, and tag must already exist in Stash. Studio and performer lookups use the first Stash search result, which may not be an exact name match.
+
 ### Upgrading from 1.1 or earlier
 
 - Versions up to 1.1 stored the config in the `jsonData` variable inside `defaultDataForPath.js`, which was overwritten on every update. Copy the array (from `[` to `]`) from your old file into the setting, converting it to strict JSON if needed (quote the keys, remove trailing commas).

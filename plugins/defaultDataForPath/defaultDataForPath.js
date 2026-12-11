@@ -56,7 +56,7 @@ function main() {
     name = "image";
   }
 
-  var defaultData = getDefaultData(itemPath);
+  var defaultData = getDefaultData(itemPath, type);
 
   // create tags
   var defaultTags = [];
@@ -336,7 +336,8 @@ function stringNotAlreadyPresent(text, itemArray) {
 
 function addAllData(
   obj,
-  lowerItemPath,
+  itemPath,
+  directoryPath,
   defaultData,
   pTags,
   pPerformers,
@@ -345,24 +346,34 @@ function addAllData(
   if (obj) {
     if (obj.paths) {
       var paths = obj.paths;
-      if (containsPath(paths, lowerItemPath)) {
+      var captures = containsPath(paths, obj.matchDirectory ? directoryPath : itemPath);
+      if (captures) {
+        var matchedData = {
+          studio: resolveCaptures(obj.studio, captures),
+          tags: obj.tags && obj.tags.map(function (tag) {
+            return resolveCaptures(tag, captures);
+          }),
+          performers: obj.performers && obj.performers.map(function (performer) {
+            return resolveCaptures(performer, captures);
+          }),
+        };
         // inject data from parent if avail
         if (pTags) {
-          if (!obj.tags) {
-            obj.tags = [];
+          if (!matchedData.tags) {
+            matchedData.tags = [];
           }
-          obj.tags = obj.tags.concat(pTags);
+          matchedData.tags = matchedData.tags.concat(pTags);
         }
         if (pPerformers) {
-          if (!obj.performers) {
-            obj.performers = [];
+          if (!matchedData.performers) {
+            matchedData.performers = [];
           }
-          obj.performers = obj.performers.concat(pPerformers);
+          matchedData.performers = matchedData.performers.concat(pPerformers);
         }
         if (pStudio) {
-          obj.studio = pStudio;
+          matchedData.studio = pStudio;
         }
-        defaultData.push(obj);
+        defaultData.push(matchedData);
       }
     } else {
       // add defaults to children
@@ -388,7 +399,8 @@ function addAllData(
       for (var o = 0; o < obj.children.length; o++) {
         defaultData = addAllData(
           obj.children[o],
-          lowerItemPath,
+          itemPath,
+          directoryPath,
           defaultData,
           pTags,
           pPerformers,
@@ -400,12 +412,16 @@ function addAllData(
   return defaultData;
 }
 
-function getDefaultData(itemPath) {
+function getDefaultData(itemPath, type) {
   var defaultData = [];
-  var lowerItemPath = itemPath.toLowerCase();
+  var directoryPath = itemPath;
+  if (type === "Image.Create.Post" || type === "Scene.Create.Post") {
+    var separator = Math.max(itemPath.lastIndexOf("/"), itemPath.lastIndexOf("\\"));
+    directoryPath = itemPath.substring(0, separator);
+  }
   for (var i = 0; i < jsonData.length; i++) {
     var obj = jsonData[i];
-    defaultData = addAllData(obj, lowerItemPath, defaultData, null, null, null);
+    defaultData = addAllData(obj, itemPath, directoryPath, defaultData, null, null, null);
   }
 
   return defaultData;
@@ -413,13 +429,32 @@ function getDefaultData(itemPath) {
 
 function containsPath(paths, inputPath) {
   for (var p = 0; p < paths.length; p++) {
-    var path = paths[p].toLowerCase() + "";
-    if (stringContains(inputPath, path)) {
+    var path = paths[p] + "";
+    var captures = null;
+    if (path.indexOf("regex:") === 0) {
+      try {
+        captures = new RegExp(path.substring(6), "i").exec(inputPath);
+      } catch (error) {
+        log.Error("[DefaultDataForPath]: Invalid path regex " + path + ": " + error);
+      }
+    } else if (stringContains(inputPath, path)) {
+      captures = [];
+    }
+    if (captures) {
       log.Info("[DefaultDataForPath]: " + inputPath + " MATCH " + path);
-      return true;
+      return captures;
     }
   }
-  return false;
+  return null;
+}
+
+function resolveCaptures(value, captures) {
+  if (!value) return value;
+  return value.replace(/\$(\d+)/g, function (reference, index) {
+    return index > 0 && index < captures.length && captures[index] !== undefined
+      ? captures[index]
+      : reference;
+  });
 }
 
 function stringContains(value, searchFor) {
