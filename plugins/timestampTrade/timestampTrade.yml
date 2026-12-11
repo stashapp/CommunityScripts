@@ -1,6 +1,6 @@
 name: Timestamp Trade
 description: Sync Markers with timestamp.trade, a new database for sharing markers.
-version: 0.8.2
+version: 0.8.3
 url: https://discourse.stashapp.cc/t/timestamp-trade/1415
 exec:
   - python

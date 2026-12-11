@@ -12,6 +12,7 @@ import sqlite3
 import hashlib
 import shutil
 import re
+import ast
 
 per_page = 100
 request_s = requests.Session()
@@ -695,18 +696,18 @@ def submitScene(query):
         )
         for s in scenes:
             log.debug("submitting scene: " + str(s))
-            
+
             if settings["submitFunscriptHash"]:
                 log.debug(s)
                 s["funscriptHashes"] = []
-                
+
                 with db_migrations() as conn:
                     cur = conn.cursor()
                     res = cur.execute(
                         "select id, filename, metadata, scene_id, md5 from script_index where scene_id=?",
                         (s["id"],),
                     )
-                    
+
                     for row in res.fetchall():
                         s["funscriptHashes"].append(
                             {
@@ -715,11 +716,11 @@ def submitScene(query):
                                 "md5": row[4],
                             }
                         )
-            
+
             s.pop("id")
             log.debug(s)
             request_s.post("https://timestamp.trade/submit-stash", json=s)
-            
+
             i += 1
             log.progress((i / count))
             time.sleep(0.5)
@@ -1277,7 +1278,7 @@ def funscript_index(path):
           )
           i = 0
           for s in scenes:
-  
+
               for f in s["files"]:
                   if Path(filename).stem == Path(f["basename"]).stem:
                       log.info(
@@ -1293,29 +1294,109 @@ def funscript_index(path):
               conn.commit()
 
 
+def _parse_excluded_words(value):
+    """Return the raw exclusion entries from the plugin setting.
+
+    Accepts a real list, a JSON/Python-style list string, or plain
+    comma/newline separated text.
+    """
+    if not value:
+        return []
+    if isinstance(value, (list, tuple, set)):
+        items = [str(x) for x in value]
+    else:
+        text = str(value).strip()
+        items = None
+        if text[:1] in "[(" and text[-1:] in ")]":
+            try:
+                parsed = ast.literal_eval(text)
+                if isinstance(parsed, (list, tuple, set)):
+                    items = [str(x) for x in parsed]
+            except (ValueError, SyntaxError):
+                items = None
+        if items is None:
+            items = re.split(r"[,\n]", text)
+
+    return [
+        item.strip().strip("'\"").strip()
+        for item in items
+        if item.strip().strip("'\"").strip()
+    ]
+
+
+def _normalise_marker_text(text):
+    """Lowercase text and remove punctuation, keeping Unicode letters/digits."""
+    return re.sub(r"[^\w\s]", " ", (text or "").lower()).strip()
+
+
+_excluded_words_cache = {}
+
+
+def _get_excluded_words():
+    """Parse and cache the exclusion list from settings."""
+    raw = settings.get("excludedMarkerWords", "")
+    key = repr(raw)
+    if key not in _excluded_words_cache:
+        _excluded_words_cache[key] = [
+            word
+            for word in (_normalise_marker_text(w) for w in _parse_excluded_words(raw))
+            if len(word) >= 4
+        ]
+    return _excluded_words_cache[key]
+
+
+def _matches_excluded_words(text, excluded_words):
+    """Return True if normalised text matches any exclusion entry."""
+    marker_text = _normalise_marker_text(text)
+    marker_words = marker_text.split()
+    if not marker_words:
+        return False
+
+    for word in excluded_words:
+        # Whole phrase / substring match (handles multi-word entries)
+        if word in marker_text:
+            return True
+
+        # Single-word entries: allow small inflectional endings
+        if len(word.split()) == 1:
+            for marker_word in marker_words:
+                if marker_word.startswith(word) and len(marker_word) - len(word) <= 3:
+                    return True
+
+    return False
+
+
 def excluded_marker_tag(marker):
     """
     Check if a marker should be excluded.
 
+    The exclusion list is matched against both the marker title and the
+    primary tag, so a marker is skipped if either one is excluded. This
+    matters because timestamp.trade returns a separate ``tag_name`` and
+    ``name``; the primary tag may be allowed while the title is on the
+    exclusion list (or vice versa).
+
     .. notes::
-        - basic user input val is only alpha and len >= 4
+        - matching is case-insensitive and ignores punctuation
+        - multi-word and non-ASCII (e.g. Cyrillic) entries are supported
         - startswith and len diff <= 3 is for inflectional endings, not perfect
-        - primary_tag is split and cleaned of non-alphanumeric chars for comparison
     """
-    clean_input_pattern = re.compile(r"^[a-zA-Z]+$")
-    excluded_words = {
-        word.strip().lower()
-        for word in settings.get("excludedMarkerWords", "").split(",")
-        if len(word.strip()) >= 4 and clean_input_pattern.match(word.strip())
-    }
-    primary_tag_words = re.sub(r"[^\w\s]", "", marker["primary_tag"].lower()).split()
-    if any(
-        tag_word.startswith(word) and len(tag_word) - len(word) <= 3
-        for word in excluded_words
-        for tag_word in primary_tag_words
-    ):
-        log.info(f'EXCLUDE: {marker["primary_tag"]} @ {marker["seconds"]}')
-        return True
+    excluded_words = _get_excluded_words()
+    if not excluded_words:
+        return False
+
+    for field in ("primary_tag", "title"):
+        if _matches_excluded_words(marker.get(field), excluded_words):
+            log.info(
+                "EXCLUDE: %s / %s @ %s"
+                % (
+                    marker.get("primary_tag"),
+                    marker.get("title"),
+                    marker.get("seconds"),
+                )
+            )
+            return True
+
     return False
 
 
