@@ -81,7 +81,7 @@ function runOnUnorganized() {
     do {
       var query = "query unorganizedItems($filter: FindFilterType!) { " + config.field +
         "(" + config.filter + ": { organized: false }, filter: $filter) { " + config.items +
-        " { id " + config.paths + " studio { id } tags { id } performers { id } } } }";
+        " { id organized " + config.paths + " studio { id } tags { id } performers { id } } } }";
       var result = gql.Do(query, { filter: { page: page, per_page: 100, sort: "id", direction: "ASC" } });
       items = result[config.field][config.items];
       for (var itemIndex = 0; itemIndex < items.length; itemIndex++) {
@@ -157,6 +157,14 @@ function applyDefaults(type, ID, itemPath, existing) {
     }
   }
 
+  var organize = false;
+  for (var p = 0; p < defaultData.length; p++) {
+    if (defaultData[p].organized === true) {
+      organize = true;
+      break;
+    }
+  }
+
   // create performers
   var defaultPerformers = [];
   for (var p = 0; p < defaultData.length; p++) {
@@ -206,18 +214,18 @@ function applyDefaults(type, ID, itemPath, existing) {
     var existingPerformers = existing.performers.map(function (performer) { return performer.id; });
     var mergedTags = mergeIds(existingTags, tags);
     var mergedPerformers = mergeIds(existingPerformers, performers);
-    if (mergedTags.length === existingTags.length && mergedPerformers.length === existingPerformers.length && !studio) return;
+    if (mergedTags.length === existingTags.length && mergedPerformers.length === existingPerformers.length && !studio && !(organize && !existing.organized)) return;
     tags = mergedTags;
     performers = mergedPerformers;
     studio = existing.studio ? existing.studio.id : studio;
   }
 
   if (type === "Scene.Create.Post") {
-    setSceneData(ID, tags, studio, performers);
+    setSceneData(ID, tags, studio, performers, organize);
   } else if (type === "Gallery.Create.Post") {
-    setGalleryData(ID, tags, studio, performers);
+    setGalleryData(ID, tags, studio, performers, organize);
   } else if (type === "Image.Create.Post") {
-    setImageData(ID, tags, studio, performers);
+    setImageData(ID, tags, studio, performers, organize);
   }
 
   for (var o = 0; o < defaultTags.length; o++) {
@@ -250,6 +258,9 @@ function applyDefaults(type, ID, itemPath, existing) {
           ID
       )
     : "";
+  if (organize && !(existing && existing.organized)) {
+    log.Info("[DefaultDataForPath]: Marked " + name + " " + ID + " organized");
+  }
 }
 
 function mergeIds(existing, additions) {
@@ -464,7 +475,8 @@ function addAllData(
   defaultData,
   pTags,
   pPerformers,
-  pStudio
+  pStudio,
+  pOrganized
 ) {
   if (obj) {
     if (obj.paths) {
@@ -473,6 +485,7 @@ function addAllData(
       if (captures) {
         var matchedData = {
           studio: resolveCaptures(obj.studio, captures),
+          organized: obj.organized === true || pOrganized === true,
           tags: obj.tags && obj.tags.map(function (tag) {
             return resolveCaptures(tag, captures);
           }),
@@ -517,6 +530,9 @@ function addAllData(
       if (obj.studio) {
         pStudio = obj.studio;
       }
+      if (obj.organized === true) {
+        pOrganized = true;
+      }
     }
     if (obj.children) {
       for (var o = 0; o < obj.children.length; o++) {
@@ -527,7 +543,8 @@ function addAllData(
           defaultData,
           pTags,
           pPerformers,
-          pStudio
+          pStudio,
+          pOrganized
         );
       }
     }
@@ -544,7 +561,7 @@ function getDefaultData(itemPath, type) {
   }
   for (var i = 0; i < jsonData.length; i++) {
     var obj = jsonData[i];
-    defaultData = addAllData(obj, itemPath, directoryPath, defaultData, null, null, null);
+    defaultData = addAllData(obj, itemPath, directoryPath, defaultData, null, null, null, false);
   }
 
   return defaultData;
@@ -599,7 +616,7 @@ function containsElem(items, elem) {
   return false;
 }
 
-function setSceneData(sceneID, tagIDs, studioID, performerIds) {
+function setSceneData(sceneID, tagIDs, studioID, performerIds, organized) {
   var mutation =
     "\
 mutation sceneUpdate($input: SceneUpdateInput!) {\
@@ -614,13 +631,14 @@ mutation sceneUpdate($input: SceneUpdateInput!) {\
       tag_ids: tagIDs,
       studio_id: studioID,
       performer_ids: performerIds,
+      organized: organized ? true : null,
     },
   };
 
   gql.Do(mutation, variables);
 }
 
-function setImageData(sceneID, tagIDs, studioID, performerIds) {
+function setImageData(sceneID, tagIDs, studioID, performerIds, organized) {
   var mutation =
     "\
 mutation imageUpdate($input: ImageUpdateInput!) {\
@@ -635,13 +653,14 @@ mutation imageUpdate($input: ImageUpdateInput!) {\
       tag_ids: tagIDs,
       studio_id: studioID,
       performer_ids: performerIds,
+      organized: organized ? true : null,
     },
   };
 
   gql.Do(mutation, variables);
 }
 
-function setGalleryData(sceneID, tagIDs, studioID, performerIds) {
+function setGalleryData(sceneID, tagIDs, studioID, performerIds, organized) {
   var mutation =
     "\
 mutation galleryUpdate($input: GalleryUpdateInput!) {\
@@ -656,6 +675,7 @@ mutation galleryUpdate($input: GalleryUpdateInput!) {\
       tag_ids: tagIDs,
       studio_id: studioID,
       performer_ids: performerIds,
+      organized: organized ? true : null,
     },
   };
 
