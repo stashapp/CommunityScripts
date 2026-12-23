@@ -626,16 +626,21 @@ mutation sceneUpdate($input: SceneUpdateInput!) {\
 }";
 
   var variables = {
-    input: {
-      id: sceneID,
-      tag_ids: tagIDs,
-      studio_id: studioID,
-      performer_ids: performerIds,
-      organized: organized ? true : null,
-    },
+    input: buildUpdateInput(sceneID, tagIDs, studioID, performerIds, organized),
   };
 
   gql.Do(mutation, variables);
+}
+
+function buildUpdateInput(id, tagIDs, studioID, performerIds, organized) {
+  var input = {
+    id: id,
+    tag_ids: tagIDs,
+    studio_id: studioID,
+    performer_ids: performerIds,
+  };
+  if (organized) input.organized = true;
+  return input;
 }
 
 function setImageData(sceneID, tagIDs, studioID, performerIds, organized) {
@@ -648,13 +653,7 @@ mutation imageUpdate($input: ImageUpdateInput!) {\
 }";
 
   var variables = {
-    input: {
-      id: sceneID,
-      tag_ids: tagIDs,
-      studio_id: studioID,
-      performer_ids: performerIds,
-      organized: organized ? true : null,
-    },
+    input: buildUpdateInput(sceneID, tagIDs, studioID, performerIds, organized),
   };
 
   gql.Do(mutation, variables);
@@ -670,13 +669,7 @@ mutation galleryUpdate($input: GalleryUpdateInput!) {\
 }";
 
   var variables = {
-    input: {
-      id: sceneID,
-      tag_ids: tagIDs,
-      studio_id: studioID,
-      performer_ids: performerIds,
-      organized: organized ? true : null,
-    },
+    input: buildUpdateInput(sceneID, tagIDs, studioID, performerIds, organized),
   };
 
   gql.Do(mutation, variables);
