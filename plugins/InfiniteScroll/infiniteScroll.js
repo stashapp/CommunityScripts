@@ -105,6 +105,7 @@
     hidePageJumper: false,
     disableWindowing: false,
     disablePinnedHeader: false,
+    leftAlignGrids: false,
     // percent of a screen: Stash's own number box drops decimals, so "1.5
     // screens" couldn't be typed
     prefetchPercent: 150,
@@ -1680,6 +1681,24 @@
   const detailHeaderSpace = (el) =>
     el.closest(".detail-body") && !window.matchMedia("(max-width: 576px)").matches ? DETAIL_HEADER_HEIGHT : 0;
 
+  // first or last card of a grid row; cells are display: contents, so look
+  // through them to the card inside
+  function edgeCard(row, last) {
+    let el = last ? row.lastElementChild : row.firstElementChild;
+    while (el && el.classList.contains("isc-cell")) el = last ? el.lastElementChild : el.firstElementChild;
+    return el;
+  }
+
+  // Tag a list whose cards all fit on one row (see the CSS for why).
+  function markOneRow(listEl) {
+    if (!listEl) return;
+    const row = listEl.querySelector(".row.justify-content-center, .wall.justify-content-center");
+    const first = row && edgeCard(row, false);
+    const last = row && edgeCard(row, true);
+    const one = !!first && !!last && Math.abs(first.getBoundingClientRect().top - last.getBoundingClientRect().top) < 2;
+    if (listEl.hasAttribute("data-isc-one-row") !== one) listEl.toggleAttribute("data-isc-one-row", one);
+  }
+
   function pinListHeader(listEl, onBottom) {
     const pane = listEl.parentElement;
     const find = () =>
@@ -2459,6 +2478,26 @@
       });
     }, [enabled]);
 
+    // --- left-aligned grids (a setting) ------------------------------------
+    // With the setting on, the stylesheet left-aligns grids so a part-filled
+    // last row keeps its columns. A list that fits on one row has no columns
+    // to keep, so it stays centred like Stash's own (a filter with a few
+    // results).
+
+    const leftAlign = enabled && settings.leftAlignGrids;
+
+    React.useLayoutEffect(() => {
+      if (leftAlign) markOneRow(containerRef.current);
+    });
+
+    React.useEffect(() => {
+      const c = containerRef.current;
+      if (!leftAlign || !c) return undefined;
+      const ro = new ResizeObserver(() => markOneRow(c));
+      ro.observe(c);
+      return () => ro.disconnect();
+    }, [leftAlign]);
+
     // --- videos -------------------------------------------------------------
 
     React.useEffect(() => {
@@ -2490,7 +2529,7 @@
 
     return h(
       "div",
-      { className: "isc-list isc-enabled", ref: containerRef, "data-isc-mode": mode },
+      { className: leftAlign ? "isc-list isc-enabled isc-left" : "isc-list isc-enabled", ref: containerRef, "data-isc-mode": mode },
       h(TopLoader, {
         st,
         run,

@@ -171,6 +171,22 @@
   pointer-events: none;
 }
 
+/* "Keep cards in their columns" setting (off by default, so grids stay
+   centred as in Stash). Stash centres its card grids, so a part-filled last
+   row sits in the middle and its cards jump sideways as the next batch
+   fills the row. Left-aligned, each card keeps its column. Bootstrap's rule
+   is !important.
+   (.isc-cell is display: contents, so its cards are the flex items.)
+   Full rows move a little left: Stash sizes cards to leave about 30px spare
+   per row, which now sits on the right. Padding can't even that out:
+   Stash measures the row's content box and would shrink the cards.
+   A list that fits on one row has no columns to keep, so the script marks
+   it and it stays centred (a filter with only a few results). */
+.isc-left:not([data-isc-one-row]) .row.justify-content-center:has(> .isc-cell, > .grid-card, > [data-isc-item]),
+.isc-left:not([data-isc-one-row]) .wall.justify-content-center {
+  justify-content: flex-start !important;
+}
+
 /* stand-in for an off-screen card; sized from the card it replaced */
 .isc-ph {
   flex: none;

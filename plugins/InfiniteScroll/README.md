@@ -25,6 +25,7 @@ If a Stash update removes something the plugin relies on, that part switches its
 | Disable on detail pages | off | Use normal pages for lists inside performer, studio, tag, group and gallery pages. |
 | Hide the page jumper | off | Hide the page buttons above the list. |
 | Don't pin the list header | off | Let the toolbar, filter tags, page buttons and count scroll away. |
+| Keep cards in their columns | off | Left-align grids so the last row lines up with the columns above and its cards don't slide sideways as more load. A list that fits on one row stays centred. |
 | Keep every card mounted | off | Turn off the Grid placeholders. |
 | Load-ahead distance (% of a screen) | 150 | The least that's kept loaded below the view, in percent of the screen's height; fast scrolling loads further. |
 | Tagger confirmation threshold | 40 | When "Scrape All" asks first. |

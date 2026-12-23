@@ -1,6 +1,6 @@
 name: Infinite Scroll
 description: Replaces pagination with infinite scrolling in every list (grid, list, wall and tagger views), including the lists on performer, studio, tag, group and gallery pages.
-version: 1.1.6
+version: 1.1.8
 ui:
   javascript:
     - infiniteScroll.js
@@ -38,6 +38,10 @@ settings:
   disablePinnedHeader:
     displayName: Don't pin the list header
     description: By default the toolbar, filter tags, page buttons and count stay at the top while the list scrolls under them.
+    type: BOOLEAN
+  leftAlignGrids:
+    displayName: Keep cards in their columns
+    description: Left-align grids, so the last, part-filled row lines up with the columns above and its cards don't slide sideways as more load. A list that fits on one row stays centred. By default grids are centred, as in Stash.
     type: BOOLEAN
   prefetchPercent:
     displayName: Load-ahead distance (% of a screen)
