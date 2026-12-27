@@ -1,0 +1,28 @@
+.phash-compare-header {
+  min-width: 0;
+  align-items: center;
+  display: flex;
+}
+
+.phash-compare-header > :not(.phash-compare-square) {
+  min-width: 0;
+}
+
+.phash-compare-square {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 2px;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 0.9em;
+  margin-right: 0.5em;
+  width: 0.9em;
+}
+
+.phash-compare-square.identical { background-color: #28a745; }
+.phash-compare-square.close { background-color: #ffc107; }
+.phash-compare-square.near { background-color: #fd7e14; }
+.phash-compare-square.far { background-color: #dc3545; }
+.phash-compare-square.unknown {
+  background-color: transparent;
+  border-style: dashed;
+}
