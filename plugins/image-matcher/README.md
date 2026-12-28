@@ -1,11 +1,13 @@
 # Image Matcher
 
+> [!NOTE]
+> This plugin was made using AI-generated code. Review the code and permissions carefully before installing. Use it at your own risk.
+
 A Stash UI plugin that finds images that look the same and lets you act on them:
 
 - **Merge**: the look-alikes become one image in Stash. Every file stays where it is on disk, the better copy is the one shown, and the image appears in each folder's gallery.
 - **Delete**: keep one copy, delete the others from disk. Their tags, ratings and details move to the kept copy first.
-- **Folder sets**: when two folders share several look-alikes ("the same set in two places"), merge or dedupe the whole pair in one decision, and choose which folder wins.
-  Each set card says how close its pairs are ("25 same hash · 9 within 2 bits") and *Show all* lists every pair with its distance, furthest first. The hash describes how a picture looks; files with the same hash can still differ in size or quality.
+- **Folder sets**: when two folders share several look-alikes ("the same set in two places"), merge or dedupe the whole pair in one decision, and choose which folder wins. Each set card says how close its pairs are ("25 same hash · 9 within 2 bits") and *Show all* lists every pair with its distance, furthest first. The hash describes how a picture looks; files with the same hash can still differ in size or quality.
 - **Leave out**: any pair on a set card, or any image in a group, can be left out of a merge or delete. A group with two pictures in each folder is shown as two pairs, never merged into one image.
 - **One detail different**: the page compares the two thumbnails of every pair. A resized or recompressed copy differs a little everywhere; two drawings that differ in one detail differ a lot in one place. Those are marked "differs in one area" with a red box on the spot and are left out until you put them back. A very small or faint change can still pass.
 - **Folders to ignore**: under Folder rules, one folder per line (end a line with `/*` to cover its subfolders). Images in those folders are left out of every match on both tabs, so nothing there can be merged or deleted.
