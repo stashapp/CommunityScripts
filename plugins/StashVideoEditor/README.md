@@ -1,5 +1,8 @@
 # Stash Video Editor
 
+> [!NOTE]
+> This plugin was made using AI-generated code. Review the code and permissions carefully before installing. Use it at your own risk.
+
 Crop, stretch or trim a scene's video from the scene page. The edit is made server-side with ffmpeg, written to a new file next to the original, and set as the scene's primary file. The original stays on the scene as a second file: nothing is overwritten or deleted.
 
 ## Requirements
