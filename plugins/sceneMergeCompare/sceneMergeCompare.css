@@ -1,0 +1,38 @@
+.scene-merge-compare {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+.scene-merge-compare dl {
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: max-content 1fr;
+  margin-bottom: 0;
+}
+
+.scene-merge-compare dd {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.scene-merge-compare .worst-file {
+  font-size: 0.85em;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+
+.scene-merge-compare-square {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 2px;
+  display: inline-block;
+  height: 0.9em;
+  margin-right: 0.5em;
+  vertical-align: -0.1em;
+  width: 0.9em;
+}
+
+.scene-merge-compare-square.identical { background-color: #28a745; }
+.scene-merge-compare-square.close { background-color: #ffc107; }
+.scene-merge-compare-square.near { background-color: #fd7e14; }
+.scene-merge-compare-square.far { background-color: #dc3545; }

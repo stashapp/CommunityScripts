@@ -1,0 +1,9 @@
+name: Scene Merge Compare
+description: In the scene merge dialog, shows the largest PHash distance and the largest length difference between the source scenes' files and the destination scene's primary file.
+version: 1.0
+url: https://github.com/stashapp/CommunityScripts/tree/main/plugins/sceneMergeCompare
+ui:
+  javascript:
+    - sceneMergeCompare.js
+  css:
+    - sceneMergeCompare.css
