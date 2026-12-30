@@ -1,0 +1,9 @@
+name: PHash Compare
+description: On a scene's file list, shows a coloured square next to each non-primary file indicating how close its PHash is to the primary file's.
+version: 1.0
+url: https://github.com/stashapp/CommunityScripts/tree/main/plugins/phashCompare
+ui:
+  javascript:
+    - phashCompare.js
+  css:
+    - phashCompare.css
