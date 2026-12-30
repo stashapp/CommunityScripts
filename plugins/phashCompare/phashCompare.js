@@ -92,10 +92,33 @@
     return args[args.length - 1];
   }
 
-  // SceneFileInfoPanel is the only patchable component around the file list,
-  // so decorate the file headers by walking the element tree it renders.
+  // Stash versions with the SceneFileInfoPanel.FileHeader patch point: add
+  // the square in front of the file name.
+  PluginApi.patch.after("SceneFileInfoPanel.FileHeader", function (props, ...rest) {
+    const result = lastOf(rest);
+    const files = (props.scene && props.scene.files) || [];
+    if (files.length < 2 || props.file.id === files[0].id) {
+      return result;
+    }
+    const { cls, title } = classify(getPhash(files[0]), getPhash(props.file));
+    return React.createElement(
+      "span",
+      { className: "phash-compare-header" },
+      React.createElement("span", { className: `phash-compare-square ${cls}`, title }),
+      result
+    );
+  });
+
+  // Older Stash versions: decorate the file headers by walking the element
+  // tree that the whole panel renders.
   PluginApi.patch.after("SceneFileInfoPanel", function (props, ...rest) {
     const result = lastOf(rest);
+    // The FileHeader patch above handles it. The component registers itself
+    // when the panel's module loads, so this is known by the time it renders.
+    if ((PluginApi.components || {})["SceneFileInfoPanel.FileHeader"]) {
+      return result;
+    }
+
     const files = (props.scene && props.scene.files) || [];
     if (files.length < 2) {
       return result;
