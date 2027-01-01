@@ -1,0 +1,10 @@
+name: SimilarJAV Quick Lookup
+description: Adds a "Find Similar on SimilarJAV" button on Performer pages to discover similar JAV actresses on similarjav.com.
+version: 1.0.0
+url: https://www.similarjav.com/
+ui:
+  javascript:
+    - similarjavLookup.js
+  csp:
+    connect-src:
+      - https://www.similarjav.com
