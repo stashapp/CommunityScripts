@@ -1,0 +1,105 @@
+name: Stash Browser
+description: Discover scenes from StashDB, other stash-boxes and ThePornDB that you don't have locally. View missing scenes for performers, studios and tags, with optional Whisparr v3 integration (StashDB scenes) for automated downloading.
+version: 1.1.0
+url: https://github.com/tamvcspk/stash-browser
+
+# UI plugin: the Stash Browser page (/plugins/stash-browser) and its buttons in Stash's own
+# pages (the top navigation, performer/studio/tag pages). Built from ui/src.
+ui:
+  javascript:
+    - stash-browser.js
+  css:
+    - stash-browser.css
+
+# Plugin settings configurable in Stash UI (Settings > Plugins)
+# Note: Stash doesn't support YAML defaults. Defaults are handled in code.
+settings:
+  # Stash-box endpoint selection
+  stashBoxEndpoint:
+    displayName: Default Stash-Box Endpoint
+    description: Default stash-box endpoint selected in the UI dropdown. Leave empty to use the first configured endpoint. Enter the full GraphQL URL (e.g., https://stashdb.org/graphql).
+    type: STRING
+
+  # Whisparr integration (optional)
+  whisparrUrl:
+    displayName: Whisparr URL
+    description: Optional. Address of your Whisparr v3 instance (e.g., 192.168.1.10:6969 or http://host:6969/whisparr; include the URL Base if set). Leave empty to disable Whisparr integration.
+    type: STRING
+  whisparrApiKey:
+    displayName: Whisparr API Key
+    description: Optional. API key for Whisparr (found in Settings > General > Security).
+    type: STRING
+  whisparrQualityProfile:
+    displayName: Whisparr Quality Profile ID
+    description: Optional. Quality profile ID to use when adding scenes (default is 1). Find IDs in Whisparr Settings > Profiles.
+    type: NUMBER
+  whisparrRootFolder:
+    displayName: Whisparr Root Folder
+    description: Optional. Root folder path for downloaded scenes (e.g., /data/videos). Must match a root folder configured in Whisparr.
+    type: STRING
+  whisparrSkipTlsVerify:
+    displayName: "Whisparr: Skip TLS Verification"
+    description: Only for an HTTPS Whisparr with a self-signed certificate. Turns off certificate checks for Whisparr requests. Other services are always verified.
+    type: BOOLEAN
+  whisparrSearchOnAdd:
+    displayName: Search on Add
+    description: Automatically search for scenes when adding to Whisparr. Off by default, so adding a scene doesn't start a download.
+    type: BOOLEAN
+
+  # StashDB API settings (advanced - for rate limiting and error handling)
+  stashbox_request_delay:
+    displayName: Request Delay (seconds)
+    description: Delay between paginated StashDB requests to avoid rate limiting. Default is 0.5 seconds. Increase if you see 429 errors.
+    type: NUMBER
+  stashbox_max_retries:
+    displayName: Max Retries
+    description: Number of times to retry failed StashDB requests (for 504, 503, connection errors). Default is 3.
+    type: NUMBER
+  stashbox_cache_ttl:
+    displayName: Answer Cache (seconds)
+    description: How long stash-box answers (scene lists, performers, studios, tags, one scene) are kept on disk, so paging back and forth does not call the stash-box again. Default is 300. Set 0 to turn the cache off.
+    type: NUMBER
+
+  # Content filtering
+  excludedTags:
+    displayName: Excluded Tags
+    description: Comma-separated list of StashDB Tag UUIDs to exclude from all Missing Scenes results. Find tag UUIDs on StashDB tag pages (e.g., https://stashdb.org/tags/uuid).
+    type: STRING
+  favoriteLimit:
+    displayName: Favorite Limit
+    description: Maximum number of favorites to use per filter type (default 100). Favorites are sorted by engagement (performers by last activity, studios/tags by scene count).
+    type: NUMBER
+
+  # Fingerprint index
+  ignoreFingerprintMatches:
+    displayName: Ignore Fingerprint Matches
+    description: Off by default, so a stash-box scene counts as owned when one of your scenes without its stash ID (untagged, or tagged on another stash-box) matches it by phash, oshash or md5. The matches come from the Build Fingerprint Index task. Turn on to count only scenes linked by stash ID.
+    type: BOOLEAN
+
+# Tasks that can be run manually or scheduled
+tasks:
+  - name: Test Whisparr Connection
+    description: Check the Whisparr URL, API key, version, root folder and quality profile, and log what is wrong.
+    defaultArgs:
+      mode: test_whisparr
+  - name: Build Fingerprint Index
+    description: For every configured stash-box, look up your scenes that have no stash ID for it (untagged, or tagged on another box) by phash, oshash and md5, so Missing Scenes counts the scenes they match as owned. Later runs only look up new or changed scenes. Can take a while on a large library.
+    defaultArgs:
+      mode: build_fingerprint_index
+
+# Hooks: keep the local indexes current
+hooks:
+  - name: Refresh Local Indexes
+    description: When a scene's stash IDs change, refresh the local indexes so its stash IDs and fingerprint matches count as owned.
+    triggeredBy:
+      - Scene.Update.Post
+  - name: Forget Deleted Scenes
+    description: When a scene is deleted, drop it from the local indexes so its stash IDs and fingerprint matches stop counting as owned.
+    triggeredBy:
+      - Scene.Destroy.Post
+
+# Python backend for StashDB queries (called via runPluginOperation from JS)
+exec:
+  - python
+  - "{pluginDir}/entry.py"
+interface: raw
